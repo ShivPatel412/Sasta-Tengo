@@ -81,3 +81,24 @@ test('V7 reports current proposal scoring separately from final approval and cor
  assert.equal(result.jobs[0].staging_status,'WAITING_EDITORIAL_APPROVAL');
  assert.deepEqual(gamingV7(result,now),result);
 });
+
+
+test('V7 optional renderer diagnostics remain bounded and distinct from quality approval',()=>{
+ const result=gamingV7({...input,jobs:[{...input.jobs[0],requested_renderer:'auto',actual_renderer:'hyperframes',
+  stage:'composition_frame',composition_completed_frames:120,composition_fps:12.5,encoding_progress:0,
+  fallback_status:'NOT_NEEDED',quality_status:'NOT_REPORTED',composition_path:'/private/project'}]},now);
+ const job=result.jobs[0];
+ assert.equal(job.requested_renderer,'auto');assert.equal(job.actual_renderer,'hyperframes');
+ assert.equal(job.composition_completed_frames,120);assert.equal(job.composition_fps,12.5);
+ assert.equal(job.encoding_progress,0);assert.equal(job.quality_status,'NOT_REPORTED');
+ assert.equal(job.composition_path,undefined);assert.deepEqual(gamingV7(result,now),result);
+});
+test('V7 reports fallback without accepting arbitrary diagnostics or invalid FPS',()=>{
+ const job=gamingV7({...input,jobs:[{...input.jobs[0],requested_renderer:'hyperframes',actual_renderer:'ffmpeg',
+  stage:'renderer_fallback',fallback_status:'SUCCEEDED',fallback_reason:'BROWSER_CRASH',
+  composition_fps:Infinity,encoding_progress:2}]},now).jobs[0];
+ assert.equal(job.fallback_reason,'BROWSER_CRASH');assert.equal(job.actual_renderer,'ffmpeg');
+ assert.equal(job.fallback_status,'SUCCEEDED');assert.equal(job.composition_fps,null);assert.equal(job.encoding_progress,null);
+ const unsafe=gamingV7({...input,jobs:[{...input.jobs[0],fallback_reason:'/private/token'}]},now).jobs[0];
+ assert.equal(unsafe.fallback_reason,null);
+});

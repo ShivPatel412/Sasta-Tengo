@@ -4,7 +4,7 @@ import {gamingV7} from '../../../lib/gaming-v7.mjs';
 
 const label = value => String(value || '').toLowerCase().replaceAll('_',' ');
 const number = value => value === null || value === undefined ? 'Not reported' : value;
-const stageNames = {production_qa_started:'Audiovisual QA in progress',production_qa_verified:'Audiovisual QA passed',
+const stageNames = {renderer_selected:'Renderer selected',renderer_fallback:'Using FFmpeg fallback',composition_started:'Composing fixed panels',composition_frame:'Composing fixed panels',composition_verified:'Composition verified',encoding_started:'Encoding composition',encoding_verified:'Encoding verified',production_qa_started:'Audiovisual QA in progress',production_qa_verified:'Audiovisual QA passed',
   audio_normalization:'Normalizing the original mix',encode:'Rendering',cut_verified:'Finalizing render',verified:'Render verified',reuse:'Verified checkpoint reused',start:'Starting render'};
 
 export default function GamingV7Progress({snapshot}) {
@@ -36,6 +36,10 @@ export default function GamingV7Progress({snapshot}) {
     {data.jobs.length > 0 && <ul>{data.jobs.map(job => <li key={job.mode + job.id}>
       <strong>{job.mode === 'real' ? 'Real candidate' : 'Mock fixture'} {job.id.slice(0, 8)}</strong>
       <p>{label(job.status)} · Active {data.fresh && job.active !== null ? job.active ? 'yes' : 'no' : 'unconfirmed'} · Attempt {job.attempts ?? 'unknown'}/3</p>
+      {job.requested_renderer && <p>Renderer · {label(job.requested_renderer)} requested / {label(job.actual_renderer) || 'not reported'} actual</p>}
+      {job.composition_completed_frames !== null && job.expected_frames && <p>Composition {job.composition_completed_frames}/{job.expected_frames} frames{job.composition_fps !== null ? ' · '+job.composition_fps.toFixed(2)+' FPS' : ''}</p>}
+      {job.encoding_progress !== null && <p>Composition encoding {Math.round(job.encoding_progress*100)}%</p>}
+      {job.fallback_status && job.fallback_status !== 'NOT_NEEDED' && <p role="status">Fallback · {label(job.fallback_status)}{job.fallback_reason ? ' · '+label(job.fallback_reason) : ''}</p>}
       {job.corrective_repairs !== null && <p>Technical corrections {job.corrective_repairs}/2</p>}
       {job.staging_status && <p>Staging gate · {label(job.staging_status)}</p>}
       {job.staging_error && <p role="status">{job.staging_error}</p>}
