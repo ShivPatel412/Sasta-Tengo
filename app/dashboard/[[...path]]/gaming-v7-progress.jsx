@@ -33,6 +33,7 @@ export default function GamingV7Progress({snapshot}) {
     {data.candidate_import.status === 'READY_FOR_FRAMING' && <p role="status">Reviewed framing coverage is required before rendering.</p>}
     {source.reviews_invalid > 0 && <p role="status">{source.reviews_invalid} review receipts failed source or boundary validation.</p>}
     <p>Real reels ready {data.counts.real.complete}/{data.counts.real.total} · Isolated mock tests {data.counts.mock.complete}/{data.counts.mock.total}</p>
+    <p>Worker updated {data.updated_utc}</p>
     <p>Fixed 70:30 · 1080 × 1920 · 60 FPS · Public release disabled</p>
     {data.jobs.length > 0 && <ul>{data.jobs.map(job => <li key={job.mode + job.id}>
       <strong>{job.mode === 'real' ? 'Real candidate' : 'Mock fixture'} {job.id.slice(0, 8)}</strong>
@@ -45,7 +46,7 @@ export default function GamingV7Progress({snapshot}) {
       {job.staging_status && <p>Staging gate · {label(job.staging_status)}</p>}
       {job.staging_error && <p role="status">{job.staging_error}</p>}
       {job.stage && <p>{stageNames[job.stage]}</p>}
-      <p>QA · {label(job.quality_status)}</p>
+      <p>QA · {label(job.quality_status)} · Editorial · {label(job.editorial_status)}</p>
       {job.expected_frames && <label>Rendered frames {job.completed_frames ?? 0}/{job.expected_frames}
         <progress max={job.expected_frames} value={job.completed_frames ?? 0} />
       </label>}
@@ -54,8 +55,11 @@ export default function GamingV7Progress({snapshot}) {
     {data.recovery&&<><h3>Recovery and candidate approvals</h3>
       <p>Initial emotional receipt inventory {number(data.recovery.initial_inventory)} · Current proposal inventory {number(data.recovery.current_proposals)} · Corrective reviews {number(data.recovery.corrective)}</p>
       {data.recovery.initial_inventory!==data.recovery.current_proposals&&<p role="status">Historical emotional receipts and current proposals differ. Reconciliation requires the exact missing proposal provenance.</p>}
+      <p>Initial accepted {number(data.recovery.initial_accepted)} / rejected {number(data.recovery.initial_rejected)} · Corrective accepted {number(data.recovery.corrective_accepted)} / rejected {number(data.recovery.corrective_rejected)}</p>
+      <p>Boundary failures {number(data.recovery.boundary_failures)} · Unrecoverable {number(data.recovery.unrecoverable)}</p>
       <p>R2 technical recoveries {number(data.recovery.R2)} · R3 technical recoveries {number(data.recovery.R3)}</p>
       <p>R4 reviewed {number(data.recovery.R4.attempted)}/{number(data.recovery.R4.total)} · Accepted review receipts {number(data.recovery.R4.accepted)} · Rejected {number(data.recovery.R4.rejected)} · Unresolved {number(data.recovery.R4.unresolved)} · Pending {number(data.recovery.R4.pending)} · Invalid {number(data.recovery.R4.invalid)}</p>
+      <p>Revision {data.recovery.revision_id||'Not selected'} · Draft candidates {number(data.recovery.draft_candidates)} · Approved {number(data.recovery.approved_candidates)} · Unique selected shortlist {number(data.recovery.shortlist)}</p>
       <p>R5 reconciliation {label(data.recovery.R5)} · R6 authenticated decisions {label(data.recovery.R6)}</p>
       <p>{Object.entries(data.recovery.framing).map(([state,n])=>label(state)+' '+n).join(' · ')}</p>
       <p>Technical recovery and audiovisual acceptance do not grant framing, editorial or publishing approval.</p>

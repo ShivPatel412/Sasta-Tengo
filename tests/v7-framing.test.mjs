@@ -22,3 +22,13 @@ test('revocation creates new event without editorial grant',()=>{const {d,head,i
 test('changed draft derives stale state',()=>{const {d,head}=fixture();assert.equal(publicDossier(d,{...head,revision_digest:'0'.repeat(64)},null).current_status,'STALE');});
 test('canonical geometry is deterministic',()=>{assert.equal(canonical({b:1,a:[2,true]}),'{"a": [2, true], "b": 1}');});
 
+
+import {gamingV7} from '../lib/gaming-v7.mjs';
+test('recovery counters preserve partial reviews and revoked decisions',()=>{
+ const source='a'.repeat(64),data=gamingV7({schema:'v7-production-progress-v1',updated_utc:new Date().toISOString(),jobs:[],upstream:{source_sha256:source},recovery:{schema:'v7-recovery-progress-v1',source_sha256:source,R4:{total:59,attempted:5,accepted:5,pending:54,unresolved:0,invalid:0},R5:{status:'NOT_SELECTED',approved_candidates:0},R6:{mirror_status:'CURRENT',decisions:{REVOKED:1}}}});
+ assert.equal(data.recovery.R4.pending,54);assert.equal(data.recovery.framing.REVOKED,1);assert.equal(data.recovery.R5,'NOT_SELECTED');assert.equal(data.public_release_enabled,false);
+});
+test('wrong-source recovery and invalid counters do not imply completion',()=>{
+ const source='a'.repeat(64),input={schema:'v7-production-progress-v1',updated_utc:new Date().toISOString(),jobs:[],upstream:{source_sha256:source},recovery:{schema:'v7-recovery-progress-v1',source_sha256:'b'.repeat(64),R4:{pending:-1}}};
+ assert.equal(gamingV7(input).recovery,null);input.recovery.source_sha256=source;assert.equal(gamingV7(input).recovery.R4.pending,null);
+});
