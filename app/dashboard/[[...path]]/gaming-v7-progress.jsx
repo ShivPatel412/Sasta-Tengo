@@ -1,5 +1,6 @@
 'use client';
 
+import GamingV7Framing from './gaming-v7-framing';
 import {gamingV7} from '../../../lib/gaming-v7.mjs';
 
 const label = value => String(value || '').toLowerCase().replaceAll('_',' ');
@@ -11,7 +12,7 @@ export default function GamingV7Progress({snapshot}) {
   const data = gamingV7(snapshot);
   if (!data) return <section className="gaming-card"><h2>V7 production</h2><p>Waiting for the V7 worker status feed.</p></section>;
   const source = data.upstream;
-  return <section className="gaming-card">
+  return <><section className="gaming-card">
     <div className="gaming-row"><h2>V7 production</h2><span className="gaming-pill">{data.fresh ? 'Recent worker status' : 'Worker status stale'}</span></div>
     <dl className="gaming-facts">
       <div><dt>Analysis checkpoints</dt><dd>{number(source.analysis_complete)}/{number(source.analysis_total)}</dd></div>
@@ -50,6 +51,15 @@ export default function GamingV7Progress({snapshot}) {
       </label>}
       {job.error && <p role="status">{job.error}</p>}
     </li>)}</ul>}
+    {data.recovery&&<><h3>Recovery and candidate approvals</h3>
+      <p>Initial emotional receipt inventory {number(data.recovery.initial_inventory)} · Current proposal inventory {number(data.recovery.current_proposals)} · Corrective reviews {number(data.recovery.corrective)}</p>
+      {data.recovery.initial_inventory!==data.recovery.current_proposals&&<p role="status">Historical emotional receipts and current proposals differ. Reconciliation requires the exact missing proposal provenance.</p>}
+      <p>R2 technical recoveries {number(data.recovery.R2)} · R3 technical recoveries {number(data.recovery.R3)}</p>
+      <p>R4 reviewed {number(data.recovery.R4.attempted)}/{number(data.recovery.R4.total)} · Accepted review receipts {number(data.recovery.R4.accepted)} · Rejected {number(data.recovery.R4.rejected)} · Unresolved {number(data.recovery.R4.unresolved)} · Pending {number(data.recovery.R4.pending)} · Invalid {number(data.recovery.R4.invalid)}</p>
+      <p>R5 reconciliation {label(data.recovery.R5)} · R6 authenticated decisions {label(data.recovery.R6)}</p>
+      <p>{Object.entries(data.recovery.framing).map(([state,n])=>label(state)+' '+n).join(' · ')}</p>
+      <p>Technical recovery and audiovisual acceptance do not grant framing, editorial or publishing approval.</p>
+    </>}
     <h3>Private platform staging</h3>
     {['instagram','youtube'].map(platform => {
       const states = Object.entries(data.publishing.real[platform]);
@@ -57,6 +67,6 @@ export default function GamingV7Progress({snapshot}) {
         ? states.map(([status,total]) => label(status)+' '+total).join(' · ')
         : 'No real assets registered'}</p>;
     })}
-  </section>;
+  </section><GamingV7Framing/></>;
 }
 
