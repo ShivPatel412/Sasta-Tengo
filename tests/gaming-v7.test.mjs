@@ -65,3 +65,19 @@ test('V7 exposes measured audiovisual windows without inventing an emotional sco
  assert.equal(result.upstream.emotional_analysis_percentage,undefined);
  assert.deepEqual(gamingV7(result,now),result);
 });
+
+
+test('V7 reports current proposal scoring separately from final approval and correction repairs',()=>{
+ const result=gamingV7({...input,jobs:[{...input.jobs[0],status:'REJECTED',corrective_repairs:2,
+  stage:'audio_normalization',staging_status:'WAITING_EDITORIAL_APPROVAL'}],upstream:{
+  emotional_reviews_total:268,emotional_reviews_complete:69,emotional_reviews_accepted:33,
+  emotional_reviews_rejected:36,emotional_reviews_invalid:0,emotional_reviews_pending:199,
+  approved_candidates:null}},now);
+ assert.equal(result.upstream.emotional_reviews_complete,69);
+ assert.equal(result.upstream.approved_candidates,null);
+ assert.equal(result.jobs[0].status,'REJECTED');
+ assert.equal(result.jobs[0].corrective_repairs,2);
+ assert.equal(result.jobs[0].stage,'audio_normalization');
+ assert.equal(result.jobs[0].staging_status,'WAITING_EDITORIAL_APPROVAL');
+ assert.deepEqual(gamingV7(result,now),result);
+});

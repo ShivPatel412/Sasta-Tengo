@@ -5,7 +5,7 @@ import {gamingV7} from '../../../lib/gaming-v7.mjs';
 const label = value => String(value || '').toLowerCase().replaceAll('_',' ');
 const number = value => value === null || value === undefined ? 'Not reported' : value;
 const stageNames = {production_qa_started:'Audiovisual QA in progress',production_qa_verified:'Audiovisual QA passed',
-  encode:'Rendering',cut_verified:'Finalizing render',verified:'Render verified',reuse:'Verified checkpoint reused',start:'Starting render'};
+  audio_normalization:'Normalizing the original mix',encode:'Rendering',cut_verified:'Finalizing render',verified:'Render verified',reuse:'Verified checkpoint reused',start:'Starting render'};
 
 export default function GamingV7Progress({snapshot}) {
   const data = gamingV7(snapshot);
@@ -22,6 +22,8 @@ export default function GamingV7Progress({snapshot}) {
       <div><dt>Successfully corrected reviews</dt><dd>{number(source.reviews_corrected)}</dd></div>
       <div><dt>Unresolved reviews</dt><dd>{number(source.reviews_unresolved)}</dd></div>
       <div><dt>Provisional context proposals</dt><dd>{number(source.context_proposals)}</dd></div>
+      <div><dt>Contextual emotional scoring</dt><dd>{number(source.emotional_reviews_complete)}/{number(source.emotional_reviews_total)}</dd></div>
+      <div><dt>Passed scoring / rejected / invalid</dt><dd>{number(source.emotional_reviews_accepted)} / {number(source.emotional_reviews_rejected)} / {number(source.emotional_reviews_invalid)}</dd></div>
       <div><dt>Approved export candidates</dt><dd>{source.approved_candidates === null ? 'Awaiting approval gate' : source.approved_candidates}</dd></div>
     </dl>
     <p>Contextual emotional scoring · {source.export_gate === 'EXPORTED' ? 'Approved export available' : 'Awaiting separately approved score export'}</p>
@@ -34,6 +36,9 @@ export default function GamingV7Progress({snapshot}) {
     {data.jobs.length > 0 && <ul>{data.jobs.map(job => <li key={job.mode + job.id}>
       <strong>{job.mode === 'real' ? 'Real candidate' : 'Mock fixture'} {job.id.slice(0, 8)}</strong>
       <p>{label(job.status)} · Active {data.fresh && job.active !== null ? job.active ? 'yes' : 'no' : 'unconfirmed'} · Attempt {job.attempts ?? 'unknown'}/3</p>
+      {job.corrective_repairs !== null && <p>Technical corrections {job.corrective_repairs}/2</p>}
+      {job.staging_status && <p>Staging gate · {label(job.staging_status)}</p>}
+      {job.staging_error && <p role="status">{job.staging_error}</p>}
       {job.stage && <p>{stageNames[job.stage]}</p>}
       <p>QA · {label(job.quality_status)}</p>
       {job.expected_frames && <label>Rendered frames {job.completed_frames ?? 0}/{job.expected_frames}
