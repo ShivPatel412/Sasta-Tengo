@@ -17,13 +17,14 @@ export default function GamingV7Progress({snapshot}) {
       <div><dt>Analysis checkpoints</dt><dd>{number(source.analysis_complete)}/{number(source.analysis_total)}</dd></div>
       <div><dt>Timecoded audiovisual windows completed</dt><dd>{number(source.analysis_windows_complete)}</dd></div>
       <div><dt>Windows requiring review / invalid receipts</dt><dd>{number(source.analysis_windows_review_required)} / {number(source.analysis_windows_invalid)}</dd></div>
-      <div><dt>Emotional analysis review</dt><dd>{label(source.emotional_analysis_status)}</dd></div>
+      <div><dt>Audiovisual correction review</dt><dd>{label(source.emotional_analysis_status)}</dd></div>
       <div><dt>Quality reviews attempted</dt><dd>{number(source.reviews_attempted)}</dd></div>
       <div><dt>Successfully corrected reviews</dt><dd>{number(source.reviews_corrected)}</dd></div>
       <div><dt>Unresolved reviews</dt><dd>{number(source.reviews_unresolved)}</dd></div>
       <div><dt>Provisional context proposals</dt><dd>{number(source.context_proposals)}</dd></div>
       <div><dt>Approved export candidates</dt><dd>{source.approved_candidates === null ? 'Awaiting approval gate' : source.approved_candidates}</dd></div>
     </dl>
+    <p>Contextual emotional scoring · {source.export_gate === 'EXPORTED' ? 'Approved export available' : 'Awaiting separately approved score export'}</p>
     <p>Candidate gate · {label(data.candidate_import.status || source.export_gate)}</p>
     {source.export_gate === 'WAITING_EXPORT' && <p role="status">Waiting for the approved real candidate export. Rendering remains gated.</p>}
     {data.candidate_import.status === 'READY_FOR_FRAMING' && <p role="status">Reviewed framing coverage is required before rendering.</p>}
