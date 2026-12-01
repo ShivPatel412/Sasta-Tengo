@@ -1,5 +1,6 @@
 import { admin, sameOrigin } from '../../../../lib/auth.mjs';
 import { assertWritable, body, handle, HttpError } from '../../../../lib/db.mjs';
+import {prepareJob} from '../../../../lib/job-hunter-actions.mjs';
 import {
   getDashboardJobs,
   getDashboardJobDetails,
@@ -12,6 +13,7 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 180;
 
 export async function GET(request) {
   return handle(async () => {
@@ -79,9 +81,13 @@ export async function POST(request) {
     const data = await body(request, 16000);
     const { action, job_id, skill, message, reason } = data;
 
-    if (action === 'agent_task' || action === 'analyze_job') {
-      const taskSkill = skill || (action === 'analyze_job' ? 'score' : 'help');
-      const taskMsg = message || (action === 'analyze_job' ? `Analyze compatibility for job ${job_id}` : 'Agent request');
+    if(action==='analyze_job' || action==='generate_draft') {
+      return Response.json(await prepareJob({job_id,skill:action==='analyze_job'?'score':skill}),{headers:{'Cache-Control':'no-store'}});
+    }
+
+    if (action === 'agent_task') {
+      const taskSkill = skill || 'help';
+      const taskMsg = message || 'Agent request';
       const taskReason = reason || 'Dashboard manual trigger';
 
       if (!process.env.SHIV_JOB_API_TOKEN || process.env.SHIV_JOB_API_TOKEN.length < 32) throw new HttpError(503, 'Job Hunter task integration is not configured.');
@@ -105,7 +111,7 @@ export async function POST(request) {
       // Persist the approved task request only. No workflow execution is confirmed here.
       const queued = await queueJobTask(syntheticReq);
       if (!queued.ok) return queued;
-      return Response.json({ ...await queued.json(), execution_started: false, message: 'Task saved for the Job Hunter runner. Workflow execution has not started.' }, { headers: { 'Cache-Control': 'no-store' } });
+      return Response.json({ ...await queued.json(), execution_started: false, message: taskSkill==='help'?'Note saved for review':'Request saved for review' }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     throw new HttpError(422, 'Invalid post action.');

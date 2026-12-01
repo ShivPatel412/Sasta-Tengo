@@ -57,3 +57,28 @@ An empty reminder list succeeds without writes. Repeated reminders are ignored.
 
 These routes store data only. They do not call an AI provider, dispatch tasks, submit applications, or activate workflows.
 Keep all seven workflows unpublished until AI credentials and the verified candidate profile are configured separately.
+
+### Manual dashboard preparation
+
+The signed-in dashboard at `/dashboard/jobs` can now run explicit preparation actions through
+`POST /api/admin/jobs`: `analyze_job` or `generate_draft` with a `job_id` and a
+`skill` of `resume`, `application`, or `interview`. Session authentication, exact-origin checking,
+and the existing writable-mode gate apply before dispatch. The server loads the canonical job from
+Supabase; browser-supplied profiles, descriptions, workflow IDs, and destinations are not accepted.
+
+`lib/job-hunter-actions.mjs` calls the fixed authenticated n8n webhook
+`/webhook/shiv-job-hunter-dashboard-actions-v1`, using the existing server-only
+`SHIV_JOB_API_TOKEN` and n8n's matching Header Auth account 2 credential. The supporting workflow is
+`JOB-UI - Dashboard preparation actions` (`GsXxkyhQbiRIxuwb`). It has no schedule and accepts only
+score, CV, application-draft, and interview preparation. It returns success only after confirming
+the result was saved. Failures and timeouts remain visible; uncertain requests are never automatically retried.
+
+The dashboard's CV branch copies the current verified-profile and Gemini preparation steps and saves
+directly to Supabase. It does not depend on the separate optional Google Docs/Drive export in JOB-03.
+Keep its verified profile synchronized when the candidate approves future CV updates.
+All documents still require review. Text download and browser Print / PDF work locally; no document,
+application, recruiter message, or email is submitted by these buttons. Mark as applied records an
+external application only after the user supplies a date and explicitly confirms.
+
+Notes use the existing durable task queue and are labeled as saved notes, not completed AI work.
+Publishing the dashboard bridge does not change the publication state of the original seven workflows.

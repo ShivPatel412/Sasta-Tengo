@@ -115,7 +115,7 @@ test('status transitions keep approved and applied strictly separated', async t 
   assert.equal(appliedResult.success, true);
   const appliedBody = JSON.parse(calls[1].options.body);
   assert.equal(appliedBody.status, 'applied');
-  assert.equal(appliedBody.applied_at, '2026-11-20T12:00:00Z');
+  assert.equal(appliedBody.applied_at, '2026-11-20T12:00:00.000Z');
   assert.equal(appliedBody.application_notes, 'Submitted via company website');
 });
 

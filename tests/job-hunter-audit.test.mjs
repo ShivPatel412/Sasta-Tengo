@@ -10,12 +10,12 @@ function configured(t){
  t.after(()=>{for(const[key,value]of Object.entries(before))value===undefined?delete process.env[key]:process.env[key]=value;});
 }
 
-test('successful PostgREST empty PATCH responses do not become dashboard failures',async t=>{
+test('status updates require a returned row while draft updates allow minimal PATCH responses',async t=>{
  configured(t);
  const calls=[];
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   calls.push({url,options});
-  return options.method==='PATCH'?new Response(null,{status:204}):Response.json([{id:verificationJobId,kind:'resume'}]);
+  return options.method==='PATCH'&&!options.headers.Prefer?new Response(null,{status:204}):Response.json([{id:verificationJobId,kind:'resume'}]);
  });
  assert.equal((await updateJobStatus(verificationJobId,'approved')).success,true);
  assert.equal((await updateJobDraft(verificationJobId,resume)).success,true);
