@@ -11,6 +11,6 @@ try{
     if(!columns.some(column=>column.Field===name))await pool.query(`ALTER TABLE next_dashboard_preferences ADD COLUMN \`${name}\` ${definition}`);
   }
   console.log('Dashboard appearance and typography fields are ready. Existing colors and website content were preserved.');
-}catch{
-  console.error('Appearance migration failed. Check database configuration and CREATE permission privately.');process.exitCode=1;
+}catch(error){
+  console.error('Appearance migration failed:',error.code||error.name);process.exitCode=1;
 }finally{await pool?.end();}

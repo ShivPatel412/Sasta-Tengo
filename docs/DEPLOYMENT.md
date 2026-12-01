@@ -52,7 +52,7 @@ Complete `ACCEPTANCE.md`, backup/restore rehearsal and the write-freeze procedur
 
 ## Official references
 
-Dashboard appearance: run `node --env-file=.env.local scripts/migrate-dashboard-appearance.mjs` against an existing dashboard database before enabling appearance saves. The migration adds the main black and white color fields alongside the existing accent and tint storage. Fresh database setup includes them. Settings saves four hex colors and shared typography per admin account.
+Dashboard appearance: run `node --env-file=.env.local scripts/migrate-dashboard-appearance.mjs` against an existing dashboard database before enabling appearance saves. The migration adds the main black and white color fields alongside the existing accent and tint storage. Fresh database setup includes them. Settings saves four hex colors and shared typography per admin account. To apply the migration using the production Vercel build, temporarily set the production-only `WORKSPACE_ALLOW_MIGRATION` variable to `appearance` and restore its previous value after the build confirms success.
 
 - [GitHub: adding locally hosted code](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)
 - [Vercel Git deployment](https://vercel.com/docs/git) and [environment separation](https://vercel.com/docs/deployments/environments)
