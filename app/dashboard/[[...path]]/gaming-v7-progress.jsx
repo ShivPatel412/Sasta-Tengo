@@ -35,7 +35,7 @@ export default function GamingV7Progress({snapshot}) {
     <p>Real reels ready {data.counts.real.complete}/{data.counts.real.total} · Isolated mock tests {data.counts.mock.complete}/{data.counts.mock.total}</p>
     <p>Worker updated {data.updated_utc}</p>
     <p>Fixed 70:30 · 1080 × 1920 · 60 FPS · Public release disabled</p>
-    {data.jobs.length > 0 && <ul>{data.jobs.map(job => <li key={job.mode + job.id}>
+    {data.jobs.length > 0 && <ul className="gaming-production-jobs">{data.jobs.map(job => <li key={job.mode + job.id}>
       <strong>{job.mode === 'real' ? 'Real candidate' : 'Mock fixture'} {job.id.slice(0, 8)}</strong>
       <p>{label(job.status)} · Active {data.fresh && job.active !== null ? job.active ? 'yes' : 'no' : 'unconfirmed'} · Attempt {job.attempts ?? 'unknown'}/3</p>
       {job.requested_renderer && <p>Renderer · {label(job.requested_renderer)} requested / {label(job.actual_renderer) || 'not reported'} actual</p>}

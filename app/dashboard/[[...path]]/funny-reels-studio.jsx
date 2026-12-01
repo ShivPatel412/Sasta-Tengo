@@ -15,7 +15,7 @@ const time = value => Number.isFinite(Date.parse(value)) ? date.format(new Date(
 const label = value => value ? String(value).toLowerCase().replaceAll('_',' ') : 'Not reported';
 const videoId = id => /^[\w-]{11}$/.test(id || '') ? id : null;
 const sourceLink = id => videoId(id) && 'https://www.youtube.com/watch?v='+id;
-const sectionTabs = {dashboard:'Master dashboard',execution:'Current execution',reels:'Generated reels',logs:'Logs'};
+const sectionTabs = {dashboard:'Overview',execution:'Execution',reels:'Reels',production:'V7 production',logs:'Logs'};
 const reelTabs = {ready:'Ready to publish',published:'Published',processing:'Processing',scheduled:'Scheduled'};
 const platformNames = {instagram:'Instagram',youtube:'YouTube'};
 const monthFormat = new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -258,7 +258,7 @@ function Reel({clip,onRun}) {
     </details>}
   </article>;
 }
-export default function FunnyReelsStudio({initial,refresh}) {
+export default function FunnyReelsStudio({initial}) {
   const [data,setData]=useState(initial),[error,setError]=useState(''),[now,setNow]=useState(0);
   const [section,setSection]=useState('dashboard'),[filter,setFilter]=useState('ready'),[limit,setLimit]=useState(8),[severity,setSeverity]=useState('All'),[revision,reload]=useState(0);
   const [month,setMonth]=useState(()=>studioDay(new Date()).slice(0,7));
@@ -283,7 +283,7 @@ export default function FunnyReelsStudio({initial,refresh}) {
     document.addEventListener('visibilitychange',visible);
     poll();
     return ()=>{disposed=true;controller?.abort();clearTimeout(timer);document.removeEventListener('visibilitychange',visible);};
-  },[refresh,revision]);
+  },[revision]);
   const age=now-Date.parse(data?.version);
   const fresh=Boolean(data?.fresh && !error && (!now || age >= -30000 && age < 120000));
   const active=(data?.jobs || []).filter(isProcessing),queue=(data?.jobs || []).filter(isQueued).sort((a,b)=>(a.priority ?? Infinity)-(b.priority ?? Infinity) || Date.parse(a.requested_at || a.createdAt)-Date.parse(b.requested_at || b.createdAt));
@@ -298,18 +298,45 @@ export default function FunnyReelsStudio({initial,refresh}) {
   const activity=(data?.events || []).filter(event=>severity==='All' || (severity==='Errors'&&/FAIL|ERROR/i.test(event.event_type)) ||
     (severity==='Warnings'&&/WARN|RETRY/i.test(event.event_type)) || (severity==='Milestones'&&!/FAIL|ERROR|WARN|RETRY/i.test(event.event_type)));
   return <div className="gaming-studio">
-    <div className="gaming-row gaming-status"><div role="status"><span className="gaming-pill">{fresh?'Collector online':data?.available?'Collector stale':error||data?'Collector unavailable':'Connecting to collector'}</span>{data?.version && <time dateTime={data.version}>{time(data.version)} IST</time>}</div><button type="button" onClick={()=>reload(value=>value+1)}><RefreshCw size={15} aria-hidden="true"/> Refresh</button></div>
+    <div className="gaming-row gaming-status">
+      <div role="status">
+        <span className="gaming-pill" data-online={fresh}>{fresh?'Collector online':data?.available?'Collector stale':error||data?'Collector unavailable':'Connecting to collector'}</span>
+        {data?.version && <span>Updated <time dateTime={data.version}>{time(data.version)} IST</time></span>}
+      </div>
+      <button type="button" onClick={()=>reload(value=>value+1)}><RefreshCw size={15} aria-hidden="true"/> Refresh</button>
+    </div>
     {error && <p className="gaming-alert" role="alert">{error}</p>}
     <Tabs label="Gaming Studio" items={sectionTabs} value={section} onChange={setSection}>
       {section==='dashboard' && <>
+        <div className="gaming-summary">
+          {[[Activity,'Processing',active.length],[ListVideo,'In queue',queue.length],[Clapperboard,'Published',clips.filter(isReelPublished).length]].map(([Icon,name,count])=><section className="gaming-card" key={name}>
+            <span className="gaming-metric-icon"><Icon size={18} aria-hidden="true"/></span>
+            <h2>{name}</h2><strong>{data?.available?count:'—'}</strong>
+          </section>)}
+        </div>
+        {job && isProcessing(job) && <Execution job={job} fresh={fresh} now={now} compact/>}
+        <div className="gaming-overview">
+          <ScheduleCalendar clips={clips} month={month} setMonth={setMonth} available={data?.available}/>
+          <div className="gaming-side">
+            <section className="gaming-card">
+              <div className="gaming-row"><h2>Upcoming queue</h2><span className="gaming-pill">Intake paused</span></div>
+              {queue.length ? <ol className="gaming-queue">{queue.map(item=><li key={item.job_id}>
+                <strong>{item.title || item.video_id || item.job_id}</strong>
+                <p>{time(item.requested_at || item.createdAt)} · {label(item.state)}</p>
+                <External href={sourceLink(item.video_id)}>Open source</External>
+              </li>)}</ol> : <p>{data?.available?'No queued videos.':'Queue data unavailable.'}</p>}
+            </section>
+            <section className="gaming-card">
+              <h2>System health</h2>
+              <dl className="gaming-facts">{[['n8n',data?.n8nFresh&&fresh?'Recent status':'Status unavailable'],['Docker / n8n container',fresh&&data?.resources?.docker?'Running':'Not confirmed']].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+              <Progress name="Disk used" value={data?.resources?.disk} waiting={!fresh || data?.resources?.disk==null}/>
+            </section>
+          </div>
+        </div>
+      </>}
+      {section==='production' && <>
         <GamingV7Intake/>
         <GamingV7Progress snapshot={data?.v7}/>
-        <div className="gaming-summary">{[[Activity,'Processing',active.length],[ListVideo,'In queue',queue.length],[Clapperboard,'Published',clips.filter(isReelPublished).length]].map(([Icon,name,count])=><section className="gaming-card" key={name}><div className="gaming-row"><h2>{name}</h2><Icon size={18} aria-hidden="true"/></div><strong>{data?.available?count:'—'}</strong></section>)}</div>
-        {job && isProcessing(job) && <Execution job={job} fresh={fresh} now={now} compact/>}
-        <ScheduleCalendar clips={clips} month={month} setMonth={setMonth} available={data?.available}/>
-        <div className="gaming-side"><section className="gaming-card"><div className="gaming-row"><h2>Upcoming queue</h2><span className="gaming-pill">Intake paused</span></div>{queue.length ? <ol>{queue.map(item=><li key={item.job_id}><strong>{item.title || item.video_id || item.job_id}</strong><p>{time(item.requested_at || item.createdAt)} · {label(item.state)}</p><External href={sourceLink(item.video_id)}>Open source</External></li>)}</ol> : <p>No queued videos.</p>}</section>
-          <section className="gaming-card"><h2>System health</h2><dl className="gaming-facts">{[['n8n',data?.n8nFresh&&fresh?'Recent status':'Status unavailable'],['Docker / n8n container',fresh&&data?.resources?.docker?'Running':'Not confirmed']].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><Progress name="Disk used" value={data?.resources?.disk} waiting={!fresh || data?.resources?.disk==null}/></section>
-        </div>
       </>}
       {section==='execution' && <>
         <ExecutionHistory runs={runs} value={String(viewedRun?.execution_id)===runId?runId:''} onChange={setRunId}/>
