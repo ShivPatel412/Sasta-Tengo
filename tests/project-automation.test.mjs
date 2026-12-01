@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { automationAuth, automationDraft, ingestDraft, reviewDraft, ingestAutomation } from '../lib/project-automation.mjs';
+import { automationAuth, automationDraft, ingestDraft, reviewDraft, ingestAutomation, listDrafts } from '../lib/project-automation.mjs';
 
 process.env.PROJECT_GITHUB_OWNER='octocat';
 const project={title:'Example',description:'A real description',technologies:['JavaScript'],category:'web',github_url:'https://github.com/octocat/example',live_url:null,poster:'https://media.example/cover.jpg',gallery:[],order:0,is_featured:false};
@@ -165,4 +165,12 @@ test('a full gallery rejects screenshot recovery without discarding edited media
   const store=db(sql=>sql.startsWith('SELECT')?[{id:2,status:'pending',revision:input.revision,payload:JSON.stringify(saved),provenance:input.provenance}]:{});
   await assert.rejects(ingestDraft({...input,recovery:true,project:{...project,live_url,gallery:['https://media.example/new.jpg']},provenance:{...input.provenance,screenshot_url:live_url,captured_at:input.provenance.generated_at}},store.run),/gallery is full/);
   assert(!store.calls.some(c=>c.sql.startsWith('UPDATE')));
+});
+
+test('approval queue selects pending drafts before applying the limit',async()=>{
+  const rows=await listDrafts(async sql=>{
+    assert.match(sql,/WHERE status='pending' ORDER BY updated_at DESC,id DESC LIMIT 100/);
+    return [{id:1,status:'pending',payload:'{"title":"New project"}',provenance:'{"warnings":[]}'}];
+  });
+  assert.deepEqual(rows,[{id:1,status:'pending',payload:{title:'New project'},provenance:{warnings:[]}}]);
 });
