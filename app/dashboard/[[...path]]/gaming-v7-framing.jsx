@@ -11,7 +11,7 @@ export default function GamingV7Framing(){
  async function act(status){if(!c||!choice||busy)return;setBusy(true);try{const r=await fetch('/api/admin/gaming-v7/framing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source_sha256:c.source_sha256,candidate_id:c.candidate_id,revision_id:c.revision_id,revision_digest:c.revision_digest,dossier_digest:c.dossier_digest,expected_event_sequence:c.last_event_sequence,idempotency_key:crypto.randomUUID(),alternative_id:choice.id,status,notes,full_interval_reviewed:ack})});if(!r.ok){const e=await r.json();throw Error(e.error||'Decision was not saved. Refresh before retrying.');}await load();}catch(e){setError(e.message);}finally{setBusy(false);}}
  useEffect(()=>{function key(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight'){e.preventDefault();next();}}window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[index,data]);
  return <section className="gaming-card"><h2>Candidate framing review</h2>{error&&<p role="alert">{error}</p>}
- {!c?<p>No candidate dossiers available. Fresh audiovisual review and reconciliation remain separate approval gates.</p>:<>
+ {!c?<p>No candidates to review.</p>:<>
  <div className="gaming-row"><strong>{c.candidate_id}</strong><span>{c.current_status.replaceAll('_',' ')}</span></div>
  <p>Revision {c.revision_id} · {(c.interval.start_ms/1000).toFixed(2)}–{(c.interval.end_ms/1000).toFixed(2)}s · {(c.duration_ms/1000).toFixed(2)}s</p>
  <p>Emotion {c.emotion} · Score {c.quality_score}/100 · Confidence {c.confidence} · Recovery {c.recovery_status} · Duplicates {c.duplicate_status}</p>
@@ -20,11 +20,11 @@ export default function GamingV7Framing(){
  <ul>{[...new Set([...(c.warnings||[]),...(choice?.warnings||[])])].map(w=><li key={w}>{w.replaceAll('_',' ')}</li>)}</ul>
  <button type="button" onClick={()=>setSourceView(!sourceView)}>{sourceView?'Inspect fixed crop':'Inspect original source frames'}</button>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginTop:12}}>{c.samples.map(s=><figure key={s.label} style={{margin:0}}><img alt={s.label+' '+(sourceView?'source':'fixed framing')} loading="lazy" style={{width:'100%',height:'auto'}} src={'/api/admin/gaming-v7/framing/assets/'+(sourceView?s.source_asset.asset_id:s.preview_assets[choice.id].asset_id)}/><figcaption>{s.label} · {(s.at_ms/1000).toFixed(2)}s</figcaption></figure>)}</div>
- <p>These four stills do not establish continuous visibility. Watch the entire exact source interval in your authorized player, checking dialogue, subject, HUD, facecam and crop before approving.</p>
+ <p>Before approving, watch the full source interval in your authorized player. Check dialogue, subject, HUD, facecam and crop.</p>
  <label><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)}/> I watched the full interval and verified the selected fixed framing.</label>
  <label>Review notes<textarea maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)} style={{display:'block',width:'100%'}}/></label>
  <div className="gaming-row">{Object.entries(labels).map(([state,label])=><button key={state} type="button" disabled={busy||(state==='APPROVED'&&(!c.approval_eligible||!choice?.render_supported||!ack))} onClick={()=>act(state)}>{label}</button>)}<button type="button" onClick={next} disabled={busy||(!data.has_more&&index+1>=data.candidates.length)}>Next candidate →</button></div>
- {!c.approval_eligible&&<p>Approval is blocked until the current reconciliation revision and mandatory evidence checks pass.</p>}</>}
+ {!c.approval_eligible&&<p>Approval requires the current revision and passing evidence checks.</p>}</>}
  <button type="button" disabled={busy} onClick={()=>load()}>Refresh reviews</button></section>;
 }
 

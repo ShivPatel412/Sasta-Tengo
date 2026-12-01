@@ -5,9 +5,8 @@ import {appearanceSchema,defaultAppearance,dashboardColors,dashboardFonts} from 
 export default function AppearanceSettings({value,onChange,onSave,busy,readOnly}){
   const valid = appearanceSchema.safeParse(value).success;
   return <section className="workspace-panel appearance-editor">
-    <div className="panel-heading"><h2>Dashboard appearance</h2></div>
+    <div className="panel-heading"><h2>Appearance</h2></div>
     <form onSubmit={onSave}>
-      <p className="appearance-description">Preview your colors and typography as you edit. Save to use them across your dashboard on every device.</p>
       <fieldset disabled={busy}>
         <legend>Colors</legend>
         <div className="appearance-colors">
@@ -21,12 +20,12 @@ export default function AppearanceSettings({value,onChange,onSave,busy,readOnly}
         </div>
         <section className="appearance-typography">
           <h3>Typography</h3>
-          <label htmlFor="appearance-font">Font style</label>
+          <label htmlFor="appearance-font">Font</label>
           <select id="appearance-font" value={value.fontStyle} onChange={e=>onChange({...value,fontStyle:e.target.value})}>
             {Object.entries(dashboardFonts).map(([key,font])=><option value={key} key={key}>{font.label}</option>)}
           </select>
           <div className="typography-size-grid">
-            {[['textSize','Normal text size',12,20],['headingSize','Heading size',24,44]].map(([key,label,min,max])=><div key={key}>
+            {[['textSize','Text size',12,20],['headingSize','Heading size',24,44]].map(([key,label,min,max])=><div key={key}>
               <label htmlFor={'appearance-'+key}>{label}</label>
               <select id={'appearance-'+key} value={value[key]} onChange={e=>onChange({...value,[key]:Number(e.target.value)})}>
                 {Array.from({length:max-min+1},(_,i)=>min+i).map(size=><option value={size} key={size}>{size} px</option>)}
@@ -39,7 +38,7 @@ export default function AppearanceSettings({value,onChange,onSave,busy,readOnly}
         <button type="button" className="button secondary" disabled={busy} onClick={()=>onChange({...defaultAppearance})}><RotateCcw size={14}/>Reset preview</button>
         <button type="submit" className="button primary" disabled={busy||readOnly||!valid}><Check size={15}/>{busy?'Saving…':'Save appearance'}</button>
       </div>
-      {readOnly&&<p className="appearance-help">You can try colors in review mode. Saving is disabled.</p>}
+      {readOnly&&<p className="appearance-help">Preview only.</p>}
     </form>
   </section>;
 }

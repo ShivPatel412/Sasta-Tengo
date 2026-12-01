@@ -185,3 +185,59 @@
 
 .master-login .login-story .workspace-brand{color:var(--on-dark-muted)}
 .master-login .login-form-side :is(.mini-label,.login-back,form>p){color:var(--muted)}
+
+.master-workspace .sidebar-website{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:8px 12px;
+  color:var(--on-dark-muted);
+}
+.master-workspace .sidebar-website:hover{color:var(--surface)}
+.master-workspace .workspace-heading h1{margin:0}
+.master-workspace .workspace-heading .heading-actions{justify-content:flex-end}
+.master-workspace .workspace-panel>.panel-heading{padding:0;margin-bottom:16px}
+.master-workspace :is(.activity-summary,.activity-chart,.pipeline,.recent-inquiries,.overview-projects,.experience-summary){padding-inline:0}
+.master-workspace .bottom-grid{margin-top:24px}
+.master-workspace .bottom-grid:last-child{margin-bottom:0}
+.master-workspace .metric-card>small{border:0;padding-top:0;margin-top:0}
+.master-workspace .empty-state:has(>h3:last-child){min-height:0;padding-block:24px}
+.master-workspace .empty-state>h3:last-child{margin-bottom:0}
+.master-workspace .workspace-main:has(.gaming-studio) .workspace-heading{margin-bottom:16px}
+@media(min-width:901px){
+  .workspace.master-workspace .workspace-topbar{display:none}
+}
+@media(max-width:900px){
+  .workspace.master-workspace .workspace-topbar{height:60px;min-height:60px}
+}
+@media(max-width:600px){
+  .workspace.master-workspace .workspace-heading .heading-actions{justify-content:flex-start;width:auto}
+}
+
+.workspace-login.glass-login{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  place-items:center;
+  min-height:100svh;
+  padding:20px;
+  background:var(--canvas);
+}
+.workspace-login.glass-login .login-form-side{
+  width:min(100%,420px);
+  padding:clamp(20px,5vw,36px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--surface);
+}
+.workspace-login .login-form-side form{max-width:none}
+.workspace-login .login-form-side h1{
+  margin:0 0 24px;
+  font-size:var(--dashboard-heading-size);
+  line-height:1.15;
+}
+.workspace-login .login-form-side input{
+  border-color:var(--line);
+  font-size:max(16px,var(--dashboard-text-size));
+}
+.workspace-login .login-links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}

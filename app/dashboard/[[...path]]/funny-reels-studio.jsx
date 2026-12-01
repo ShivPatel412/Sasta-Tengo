@@ -165,7 +165,7 @@ function ExecutionHistory({runs,value,onChange}) {
 function Execution({job,events=[],fresh,now,compact=false}) {
   const [selected,setSelected]=useState(null);
   const progressId=useId();
-  if (!job) return <section className="gaming-card"><h2>Execution</h2><p>No execution reported.</p></section>;
+  if (!job) return <section className="gaming-card"><h2>Execution</h2><p>No execution yet.</p></section>;
   const running = isProcessing(job);
   const cancelled = ['CANCELED','CANCELLED'].includes(job.state);
   const age = now-Date.parse(job.last_heartbeat_at);
@@ -202,8 +202,8 @@ function Execution({job,events=[],fresh,now,compact=false}) {
       {!compact && clip && <Progress name="Clip position" value={Math.floor(clip.number/clip.total*100)} detail={`${clip.number}/${clip.total}`}/>}
       {progress != null && (!analysis || compact && step?.stage!=='ANALYZING') && <Progress name="Step progress" value={progress}/>}
       {analysis && <Progress name="Segments analysed" value={analysis.percent} detail={`${analysis.completed} / ${analysis.total}`}/>}
-      {!compact && history?.startedAt && <p>First recorded {time(history.startedAt)}{history.durationSeconds!=null && ` · Observed duration ${Math.floor(history.durationSeconds/60)}m ${history.durationSeconds%60}s`}</p>}
-      {!compact && !verification && !clip && !analysis && progress == null && <p>No progress reported for this step.</p>}
+      {!compact && history?.startedAt && <p>Recorded {time(history.startedAt)}{history.durationSeconds!=null && ` · Duration ${Math.floor(history.durationSeconds/60)}m ${history.durationSeconds%60}s`}</p>}
+      {!compact && !verification && !clip && !analysis && progress == null && <p>Progress unavailable.</p>}
       {!compact && verification && <SegmentList segments={job.segments} live={running&&fresh&&heartbeatFresh}/>}
     </div>
     {job.overall != null && <Progress name="Overall progress" value={job.overall}/>}
@@ -344,7 +344,7 @@ export default function FunnyReelsStudio({initial}) {
       </>}
       {section==='reels' && <Tabs label="Reel status" items={reelTabs} value={filter} onChange={value=>{setFilter(value);setLimit(8);}}>
         <section className="gaming-card">
-          {filteredClips.length ? <div className="gaming-library">{filteredClips.slice(0,limit).map(clip=><Reel key={clip.id} clip={clip} onRun={openRun}/>)}</div>:<p>{data?.available?'No reels in this view.':'Reel data unavailable.'}</p>}
+          {filteredClips.length ? <div className="gaming-library">{filteredClips.slice(0,limit).map(clip=><Reel key={clip.id} clip={clip} onRun={openRun}/>)}</div>:<p>{data?.available?'No reels.':'Reel data unavailable.'}</p>}
           {filteredClips.length>limit && <button type="button" onClick={()=>setLimit(n=>n+8)}>Show more reels</button>}
         </section>
       </Tabs>}

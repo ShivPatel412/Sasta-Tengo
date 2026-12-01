@@ -135,3 +135,7 @@
 .gaming-production-jobs{display:grid;gap:10px;list-style:none;padding:0}
 .gaming-production-jobs li{padding:12px;border:1px solid var(--gaming-line);border-radius:8px;background:var(--gaming-bg)}
 .gaming-production-jobs strong{color:var(--gaming-ink)}
+
+.gaming-recovery{border-block:1px solid var(--gaming-line)}
+.gaming-recovery p+p{margin-top:8px}
+.gaming-recovery p:last-child{margin-bottom:12px}

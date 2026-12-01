@@ -54,7 +54,7 @@ function TaskBoard({readOnly,refresh}){
     catch(e){board.setError(e.message);}finally{setBusy(false);}
   }
   return <section className="management-panel"><BoardTools board={board}><button className="button primary" disabled={readOnly||busy} onClick={()=>setEditing({title:'',description:'',project_name:'',status:'todo',priority:'normal',due_date:null})}>Add task</button></BoardTools>
-    <p className="panel-footnote">Group tasks by project name. Drag cards between columns or use each card’s Move to menu.</p>
+    <p className="panel-footnote">Drag a card or use its Move to menu.</p>
     {board.error&&<p className="feedback error" role="alert">{board.error}</p>}
     <Kanban rows={board.rows} columns={taskColumns} statusKey="status" busy={busy||board.loading} readOnly={readOnly} onMove={move} renderCard={row=><><span className={`task-priority priority-${row.priority}`}>{row.priority} priority</span><button className="kanban-title" onClick={()=>setEditing(row)}>{row.title}</button>{row.project_name&&<p className="task-project">{row.project_name}</p>}{row.description&&<p className="task-summary">{row.description}</p>}{row.due_date&&<small>Due {dateLabel(row.due_date)}</small>}</>}/>
     <BoardFooter board={board}/>{editing&&<TaskEditor initial={editing} readOnly={readOnly} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);board.reload();}}/>}
@@ -113,12 +113,10 @@ function WhatsAppInboundLeads({readOnly,refresh}){
   return <section className="workspace-panel">
     <div className="panel-heading">
       <div>
-        <span className="mini-label">WHATSAPP AUTOMATION & CRM</span>
-        <h2>WhatsApp Inbound Leads</h2>
+        <h2>WhatsApp leads</h2>
       </div>
       <button type="button" className="button secondary small" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Refresh WhatsApp leads</button>
     </div>
-    <p className="panel-footnote">Contacts, service requests, budgets and timelines collected via WhatsApp. Review follow-up dates and manually take over when needed.</p>
     <label className="master-search">Search WhatsApp leads <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name, phone or requested service…"/></label>
     {error&&<p role="alert" className="feedback error">{error}</p>}
     <div className="records-table"><table><thead><tr><th>Contact</th><th>Service / request</th><th>Budget / timeline</th><th>Stage</th><th>Follow-up</th></tr></thead>
@@ -163,7 +161,7 @@ function CRMBoard({readOnly,refresh}){
     try{await api(`crm/${row.resource}/${row.id}`,jsonRequest('PATCH',{lead_status}));board.reload();}
     catch(e){board.setError(e.message);}finally{setBusy(false);}
   }
-  return <section className="management-panel"><FormsNavigation crm/><BoardTools board={board}/><p className="panel-footnote">Contact, service and landing page enquiries share this pipeline. Open a lead to edit its stage, internal notes, read state or request status. Original form answers are preserved.</p>{board.error&&<p className="feedback error" role="alert">{board.error}</p>}
+  return <section className="management-panel"><FormsNavigation crm/><BoardTools board={board}/>{board.error&&<p className="feedback error" role="alert">{board.error}</p>}
     <Kanban rows={board.rows} columns={leadColumns} statusKey="lead_status" busy={busy||board.loading} readOnly={readOnly} onMove={move} renderCard={row=><><span className="task-priority">{formSources[row.form_source]||'Website enquiry'}</span><Link className="kanban-title" href={`/dashboard/${row.resource}/${row.id}`}>{row.name}</Link><p>{row.email}</p>{row.phone&&<p>{row.phone}</p>}{row.summary&&<p className="task-summary">{row.summary}</p>}<small>{dateLabel(row.created_at,true)}</small></>}/><BoardFooter board={board}/>
     {process.env.NEXT_PUBLIC_LEADS_ENABLED==='1'&&<LeadConversations readOnly={readOnly} refresh={refresh}/>}
     <WhatsAppInboundLeads readOnly={readOnly} refresh={refresh}/>
@@ -174,11 +172,10 @@ function FormsInbox({refresh,source=''}){
   const board=useBoard('forms',refresh,source);
   return <section className="management-panel forms-inbox">
     <FormsNavigation source={source}/>
-    <section className="workspace-panel"><h2>What happens after someone submits?</h2><p className="panel-footnote">The enquiry is saved here, then an email notification is sent to you and an acknowledgement to the visitor. Open a submission for every original answer, notes and status. Track follow up in <Link href="/dashboard/crm">Lead CRM</Link>.</p></section>
     <BoardTools board={board}/>
     {board.error&&<p className="feedback error" role="alert">{board.error}</p>}
     <div className="records-table" aria-busy={board.loading}><table><thead><tr><th>Form</th><th>Sender</th><th>Subject / project</th><th>Stage</th><th>Received</th><th>Details</th></tr></thead><tbody>{board.rows.map(row=><tr key={recordKey(row)}><td>{formSources[row.form_source]||'Website enquiry'}</td><td><Link className="record-name" href={`/dashboard/${row.resource}/${row.id}`}>{row.name}</Link><small>{row.email}</small>{row.phone&&<small>{row.phone}</small>}</td><td>{row.summary||'Service enquiry'}</td><td>{row.lead_status||'new'}</td><td>{dateLabel(row.created_at,true)}</td><td><Link className="button secondary small" href={`/dashboard/${row.resource}/${row.id}`}>View submission</Link></td></tr>)}</tbody></table></div>
-    {!board.rows.length&&!board.loading&&!board.error&&<div className="empty-state"><h3>No submissions yet</h3><p>{source?formSources[source]+' submissions will appear here.':'Submissions from all three website forms will appear here.'}</p></div>}
+    {!board.rows.length&&!board.loading&&!board.error&&<div className="empty-state"><h3>No submissions yet</h3></div>}
     <BoardFooter board={board}/>
   </section>;
 }
@@ -196,7 +193,7 @@ function LeadConversations({readOnly,refresh}){
     catch(e){setError(e.message);}finally{setBusy(false);setRevision(value=>value+1);}
   }
   return <section className="workspace-panel"><h2>WhatsApp follow-up</h2>
-    <p className="panel-footnote">Latest 100 conversations. Accepted means n8n acknowledged the event. Requested call times require a person to confirm availability.</p>
+    <p className="panel-footnote">Latest 100 conversations. Confirm requested call times manually.</p>
     <button className="button secondary" disabled={busy} onClick={()=>setRevision(value=>value+1)}>Refresh conversations</button>
     {error&&<p className="feedback error" role="alert">{error}</p>}
     {rows.map(row=><article className="kanban-card" key={row.id}>
@@ -205,7 +202,7 @@ function LeadConversations({readOnly,refresh}){
       <button className="button secondary" disabled={readOnly||busy||['human_takeover','opted_out'].includes(row.state)} onClick={()=>stop(row,'human_takeover')}>Take over</button>
       <button className="button secondary" disabled={readOnly||busy||row.state==='opted_out'} onClick={()=>stop(row,'opted_out')}>Stop WhatsApp</button>
     </article>)}
-    {!rows.length&&!error&&<p>No WhatsApp follow-up records loaded.</p>}
+    {!rows.length&&!error&&<p>No follow-ups.</p>}
   </section>;
 }
 

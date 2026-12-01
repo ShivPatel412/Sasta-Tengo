@@ -10,10 +10,10 @@ const stageNames = {renderer_selected:'Renderer selected',renderer_fallback:'Usi
 
 export default function GamingV7Progress({snapshot}) {
   const data = gamingV7(snapshot);
-  if (!data) return <section className="gaming-card"><h2>V7 production</h2><p>Waiting for the V7 worker status feed.</p></section>;
+  if (!data) return <section className="gaming-card"><h2>V7 production</h2><p>Waiting for worker status.</p></section>;
   const source = data.upstream;
   return <><section className="gaming-card">
-    <div className="gaming-row"><h2>V7 production</h2><span className="gaming-pill">{data.fresh ? 'Recent worker status' : 'Worker status stale'}</span></div>
+    <div className="gaming-row"><h2>V7 production</h2><span className="gaming-pill">{data.fresh ? 'Worker status current' : 'Worker status stale'}</span></div>
     <dl className="gaming-facts">
       <div><dt>Analysis checkpoints</dt><dd>{number(source.analysis_complete)}/{number(source.analysis_total)}</dd></div>
       <div><dt>Timecoded audiovisual windows completed</dt><dd>{number(source.analysis_windows_complete)}</dd></div>
@@ -27,10 +27,9 @@ export default function GamingV7Progress({snapshot}) {
       <div><dt>Passed scoring / rejected / invalid</dt><dd>{number(source.emotional_reviews_accepted)} / {number(source.emotional_reviews_rejected)} / {number(source.emotional_reviews_invalid)}</dd></div>
       <div><dt>Approved export candidates</dt><dd>{source.approved_candidates === null ? 'Awaiting approval gate' : source.approved_candidates}</dd></div>
     </dl>
-    <p>Contextual emotional scoring · {source.export_gate === 'EXPORTED' ? 'Approved export available' : 'Awaiting separately approved score export'}</p>
     <p>Candidate gate · {label(data.candidate_import.status || source.export_gate)}</p>
-    {source.export_gate === 'WAITING_EXPORT' && <p role="status">Waiting for the approved real candidate export. Rendering remains gated.</p>}
-    {data.candidate_import.status === 'READY_FOR_FRAMING' && <p role="status">Reviewed framing coverage is required before rendering.</p>}
+    {source.export_gate === 'WAITING_EXPORT' && <p role="status">Rendering requires an approved candidate export.</p>}
+    {data.candidate_import.status === 'READY_FOR_FRAMING' && <p role="status">Rendering requires framing review.</p>}
     {source.reviews_invalid > 0 && <p role="status">{source.reviews_invalid} review receipts failed source or boundary validation.</p>}
     <p>Real reels ready {data.counts.real.complete}/{data.counts.real.total} · Isolated mock tests {data.counts.mock.complete}/{data.counts.mock.total}</p>
     <p>Worker updated {data.updated_utc}</p>
@@ -52,7 +51,7 @@ export default function GamingV7Progress({snapshot}) {
       </label>}
       {job.error && <p role="status">{job.error}</p>}
     </li>)}</ul>}
-    {data.recovery&&<><h3>Recovery and candidate approvals</h3>
+    {data.recovery&&<details className="gaming-recovery"><summary>Recovery and approvals</summary>
       <p>Initial emotional receipt inventory {number(data.recovery.initial_inventory)} · Current proposal inventory {number(data.recovery.current_proposals)} · Corrective reviews {number(data.recovery.corrective)}</p>
       {data.recovery.initial_inventory!==data.recovery.current_proposals&&<p role="status">Historical emotional receipts and current proposals differ. Reconciliation requires the exact missing proposal provenance.</p>}
       <p>Initial accepted {number(data.recovery.initial_accepted)} / rejected {number(data.recovery.initial_rejected)} · Corrective accepted {number(data.recovery.corrective_accepted)} / rejected {number(data.recovery.corrective_rejected)}</p>
@@ -62,8 +61,8 @@ export default function GamingV7Progress({snapshot}) {
       <p>Revision {data.recovery.revision_id||'Not selected'} · Draft candidates {number(data.recovery.draft_candidates)} · Approved {number(data.recovery.approved_candidates)} · Unique selected shortlist {number(data.recovery.shortlist)}</p>
       <p>R5 reconciliation {label(data.recovery.R5)} · R6 authenticated decisions {label(data.recovery.R6)}</p>
       <p>{Object.entries(data.recovery.framing).map(([state,n])=>label(state)+' '+n).join(' · ')}</p>
-      <p>Technical recovery and audiovisual acceptance do not grant framing, editorial or publishing approval.</p>
-    </>}
+      <p>Framing, editorial and publishing approvals are separate.</p>
+    </details>}
     <h3>Private platform staging</h3>
     {['instagram','youtube'].map(platform => {
       const states = Object.entries(data.publishing.real[platform]);
