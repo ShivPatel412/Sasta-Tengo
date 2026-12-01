@@ -4,7 +4,7 @@ import {usePathname} from 'next/navigation';
 import {adminApi} from '../../lib/dashboard-client.mjs';
 import {appearanceSchema,defaultAppearance} from '../../lib/dashboard-appearance.mjs';
 
-const Preferences=createContext(null),cacheKey='shiv-dashboard-appearance';
+const Preferences=createContext(null),cacheKey='shiv-dashboard-palette';
 function cachedAppearance(){
   try{const parsed=appearanceSchema.safeParse(JSON.parse(localStorage.getItem(cacheKey)));return parsed.success?parsed.data:null;}catch{return null;}
 }

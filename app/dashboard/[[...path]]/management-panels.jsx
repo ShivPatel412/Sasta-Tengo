@@ -5,7 +5,6 @@ import {adminApi as api,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {dateLabel,timestamp} from '../../../lib/dashboard.mjs';
 import {formSources} from '../../../lib/form-sources.mjs';
 import './management.css';
-import WorkflowDashboard from './workflow-dashboard';
 
 const taskColumns=[['todo','To do'],['in_progress','In progress'],['review','Review'],['done','Done']];
 const leadColumns=[['new','New'],['contacted','Contacted'],['qualified','Qualified'],['closed','Closed']];
@@ -127,16 +126,16 @@ function WhatsAppInboundLeads({readOnly,refresh}){
         const overdue=row.follow_up_at&&timestamp(row.follow_up_at)<=new Date()&&!['closed','opted_out'].includes(row.status);
         return <tr key={row.sender}>
           <td><strong>{row.name||row.sender}</strong><small>{row.sender}</small><small>Updated {dateLabel(row.updated_at,true)}</small></td>
-          <td>{row.service||'General enquiry'}<small>{row.summary||''}</small>{row.booking_request&&<small style={{color:'#98FF02'}}>Call request: {row.booking_request}</small>}</td>
+          <td>{row.service||'General enquiry'}<small>{row.summary||''}</small>{row.booking_request&&<small style={{color:'var(--accent-ink)'}}>Call request: {row.booking_request}</small>}</td>
           <td><small>Budget: {row.budget||'Not provided'}</small><small>Timeline: {row.timeline||'Not provided'}</small></td>
           <td>
             <select aria-label={'Stage for '+row.sender} value={row.status} disabled={readOnly||busy} onChange={e=>update(row.sender,e.target.value)}>
               {statuses.map(([id,label])=><option key={id} value={id}>{label}</option>)}
             </select>
-            {row.handoff_requested&&<small style={{color:'#ffaa00',display:'block',marginTop:'4px'}}>Human review requested</small>}
+            {row.handoff_requested&&<small style={{color:'var(--accent-ink)',display:'block',marginTop:'4px'}}>Human review requested</small>}
           </td>
           <td>
-            {row.follow_up_at?<small style={{color:overdue?'#ff4444':'inherit',display:'block',marginBottom:'4px'}}>{overdue?'⚠️ Due for follow-up: ':'Scheduled: '}{dateLabel(row.follow_up_at,true)}</small>:<small style={{display:'block',marginBottom:'4px'}}>No reminder scheduled</small>}
+            {row.follow_up_at?<small style={{color:overdue?'var(--ink)':'inherit',display:'block',marginBottom:'4px'}}>{overdue?'⚠️ Due for follow-up: ':'Scheduled: '}{dateLabel(row.follow_up_at,true)}</small>:<small style={{display:'block',marginBottom:'4px'}}>No reminder scheduled</small>}
             <button className="button secondary small" type="button" disabled={readOnly||busy||row.status==='human_takeover'} onClick={()=>update(row.sender,'human_takeover',row.follow_up_at||null)}>
               {row.status==='human_takeover'?'Taken Over':'Take over'}
             </button>
@@ -144,13 +143,13 @@ function WhatsAppInboundLeads({readOnly,refresh}){
         </tr>;
       })}</tbody>
     </table></div>
-    {!rows.length&&!error&&<p style={{padding:'1rem 0',color:'#777'}}>No inbound WhatsApp leads found.</p>}
+    {!rows.length&&!error&&<p style={{padding:'1rem 0',color:'var(--muted)'}}>No inbound WhatsApp leads found.</p>}
 
     {deliveryErrors.length>0&&(
-      <div style={{marginTop:'1.5rem',borderTop:'1px solid #333',paddingTop:'1rem'}}>
-        <h3 style={{color:'#ff6666',fontSize:'1rem',marginBottom:'0.5rem'}}>Message Delivery Errors ({deliveryErrors.length})</h3>
+      <div style={{marginTop:'1.5rem',borderTop:'1px solid var(--line)',paddingTop:'1rem'}}>
+        <h3 style={{color:'var(--ink)',fontSize:'1rem',marginBottom:'0.5rem'}}>Message Delivery Errors ({deliveryErrors.length})</h3>
         <div className="records-table"><table><thead><tr><th>Sender</th><th>Node</th><th>Error details</th><th>Timestamp</th></tr></thead>
-          <tbody>{deliveryErrors.map((err,idx)=><tr key={err.id||idx}><td><code>{err.sender||'N/A'}</code></td><td>{err.node||'Webhook'}</td><td style={{color:'#ff8888'}}>{err.error||'Failed to deliver message'}</td><td><small>{dateLabel(err.createdAt||err.created_at,true)}</small></td></tr>)}</tbody>
+          <tbody>{deliveryErrors.map((err,idx)=><tr key={err.id||idx}><td><code>{err.sender||'N/A'}</code></td><td>{err.node||'Webhook'}</td><td style={{color:'var(--ink)'}}>{err.error||'Failed to deliver message'}</td><td><small>{dateLabel(err.createdAt||err.created_at,true)}</small></td></tr>)}</tbody>
         </table></div>
       </div>
     )}
@@ -213,6 +212,5 @@ function LeadConversations({readOnly,refresh}){
 export default function ManagementPanels({section,...props}){
   if(section==='forms')return <FormsInbox {...props}/>;
   if(section==='tasks')return <TaskBoard {...props}/>;
-  if(section==='crm')return <CRMBoard {...props}/>;
-  return <WorkflowDashboard {...props}/>;
+  return <CRMBoard {...props}/>;
 }

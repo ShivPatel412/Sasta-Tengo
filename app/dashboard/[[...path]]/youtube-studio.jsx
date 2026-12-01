@@ -57,7 +57,7 @@ export default function YouTubeStudio({ readOnly, refresh }) {
         <div className="neon-header">
           <div className="neon-title-group">
             <span className="mini-label">VIDEO PUBLISHING PIPELINE</span>
-            <h2><YoutubeLogo size={28} color="#ff0000" /> YouTube Shorts Management</h2>
+            <h2><YoutubeLogo size={28} color="var(--accent)" /> YouTube Shorts Management</h2>
             <p>Inspect YouTube upload records. Dashboard publishing and scheduling controls require a verified action backend.</p>
           </div>
           <div className="neon-actions">
@@ -68,8 +68,8 @@ export default function YouTubeStudio({ readOnly, refresh }) {
         </div>
 
         {/* Safety Gate Banner */}
-        <div className="neon-delay-banner" style={{ borderColor: 'rgba(255, 255, 255, 0.2)' }}>
-          <ShieldCheck size={20} color="#98FF02" />
+        <div className="neon-delay-banner">
+          <ShieldCheck size={20} color="var(--accent)" />
           <span><strong>Review policy:</strong> Require approval before public release. This dashboard has not verified or changed the existing publisher configuration.</span>
         </div>
       </section>
@@ -85,11 +85,11 @@ export default function YouTubeStudio({ readOnly, refresh }) {
           </div>
         </div>
 
-        {notice && <p style={{ color: '#98FF02', marginBottom: '1rem', fontSize: '0.88rem' }}>{notice}</p>}
-        {error && <p style={{ color: '#ff4444', marginBottom: '1rem', fontSize: '0.88rem' }}>{error}</p>}
+        {notice && <p style={{ color: 'var(--accent)', marginBottom: '1rem', fontSize: '0.88rem' }}>{notice}</p>}
+        {error && <p style={{ color: 'var(--tint)', marginBottom: '1rem', fontSize: '0.88rem' }}>{error}</p>}
 
         {uploads.length === 0 ? (
-          <p style={{ color: '#777', padding: '1rem 0' }}>No YouTube Shorts uploads recorded in the queue yet.</p>
+          <p style={{ color: 'var(--on-dark-muted)', padding: '1rem 0' }}>No YouTube Shorts uploads recorded in the queue yet.</p>
         ) : (
           <div className="neon-table-wrapper">
             <table className="neon-table">
@@ -112,13 +112,13 @@ export default function YouTubeStudio({ readOnly, refresh }) {
                     <tr key={item.id || item.job_key}>
                       <td>
                         <strong>{item.title || 'Untitled Short'}</strong>
-                        <div style={{ fontSize: '0.75rem', color: '#888' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--on-dark-muted)' }}>
                           Streamer: @{item.streamer_handle || 'unknown'} · {item.job_key}
                         </div>
                       </td>
                       <td>
                         {item.youtube_url ? (
-                          <a href={item.youtube_url} target="_blank" rel="noopener noreferrer" style={{ color: '#98FF02', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <a href={item.youtube_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                             {item.youtube_video_id || 'View Short'} <ExternalLink size={13} />
                           </a>
                         ) : (
@@ -137,7 +137,7 @@ export default function YouTubeStudio({ readOnly, refresh }) {
                         <input
                           type="datetime-local"
                           className="neon-input"
-                          style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', background: '#111' }}
+                          style={{ padding: '0.35rem 0.5rem', fontSize: '0.8rem', background: 'var(--dark)' }}
                           disabled={readOnly || busy || data.actions_available !== true}
                           value={scheduledDates[item.id] || (item.scheduled_at ? item.scheduled_at.slice(0, 16) : '')}
                           onChange={e => setScheduledDates({ ...scheduledDates, [item.id]: e.target.value })}
