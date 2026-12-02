@@ -178,6 +178,10 @@
 .gaming-calendar-times{gap:4px 12px;font-variant-numeric:tabular-nums}
 .gaming-reel-tabs{max-width:480px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .gaming-empty{padding:8px 0}
+.gaming-current-step{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gaming-current-step strong{display:block}
+.gaming-source .gaming-thumbnail{width:min(120px,40%);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.gaming-history :is(input,select){width:100%}
 @container (min-width:720px){.gaming-publishing-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 @container (max-width:479px){
   .gaming-card{padding:12px}

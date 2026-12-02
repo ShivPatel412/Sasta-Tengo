@@ -14,6 +14,38 @@ const status=value=>value?.replaceAll('_',' ').toLowerCase()??'unavailable';
 const date=value=>value?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(value))+' IST':'Unavailable';
 const gib=value=>(value/1024**3).toFixed(1)+' GiB';
 const checkedTime=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'});
+const activeStates=['RUNNING','CHECKPOINTED','RETRYING'];
+const dayFormat=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Kolkata'});
+
+function matchesRun(job,terms) {
+  const dates=[job.started,job.updated].filter(Boolean);
+  const searchable=[job.video_id,job.execution_id,job.id,status(job.state),stages[job.stage],
+    ...dates.flatMap(value=>[dayFormat.format(new Date(value)),date(value)])].join(' ').toLowerCase();
+  return terms.every(term=>searchable.includes(term));
+}
+
+function CurrentExecution({job,loaded,onOpen}) {
+  const active=activeStates.includes(job?.state);
+  return <section className="gaming-card" aria-labelledby="gaming-current-execution">
+    <div className="gaming-row">
+      <h2 id="gaming-current-execution">{job&&!active?'Latest execution':'Current execution'}</h2>
+      {job&&<span className="gaming-pill">{status(job.state)}</span>}
+    </div>
+    {job?<><div className="gaming-source">
+      {/^[\w-]{11}$/.test(job.video_id)&&<img key={job.video_id} className="gaming-thumbnail"
+        src={'https://i.ytimg.com/vi/'+job.video_id+'/mqdefault.jpg'} alt="" width={120} height={68} loading="lazy"
+        onError={event=>{event.currentTarget.hidden=true;}}/>}
+      <div><a href={'https://www.youtube.com/watch?v='+job.video_id} aria-label={'Open source video '+job.video_id}>{job.video_id}</a>
+        {job.execution_id&&<p className="gaming-meta">Execution {job.execution_id}</p>}
+      </div>
+    </div>
+    <div className="gaming-step gaming-current-step"><div>
+      <span>{active?'Current step':'Last reported step'}</span>
+      <strong>{stages[job.stage]??'Unavailable'}</strong>
+    </div><button type="button" onClick={()=>onOpen(job.id)}>View execution</button></div>
+    </>:<p>{loaded?'No V7.1 video jobs yet.':'Loading execution…'}</p>}
+  </section>;
+}
 
 function Progress({label,done,total,detail}) {
   if(!Number.isFinite(done)||!Number.isFinite(total)||total<=0||done<0||done>total)return null;
@@ -31,9 +63,14 @@ export default function FunnyReelsStudio({readOnly}) {
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const [refreshing,setRefreshing]=useState(false),[publishing,setPublishing]=useState(null);
   const [reelCategory,setReelCategory]=useState('Draft');
+  const [runSearch,setRunSearch]=useState('');
   const needsPublishing=tab==='Overview'||tab==='Reels';
   const jobs=data?.jobs??[];
-  const job=jobs.find(item=>item.id===selected)??jobs.find(item=>item.state==='RUNNING')??jobs[0];
+  const currentJob=jobs.find(item=>item.state==='RUNNING')??jobs.find(item=>activeStates.includes(item.state))??jobs[0];
+  const terms=runSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matchingRuns=terms.length?jobs.filter(item=>matchesRun(item,terms)):jobs;
+  const selectedRun=matchingRuns.find(item=>item.id===selected);
+  const job=selectedRun??(terms.length?matchingRuns[0]:currentJob);
   const metrics=job?.metrics;
   const enabledStages=Object.values(job?.stages??{}).filter(value=>value!=='DISABLED');
   const resolvedStages=enabledStages.filter(value=>value==='COMPLETED'||value==='SKIPPED').length;
@@ -76,13 +113,16 @@ export default function FunnyReelsStudio({readOnly}) {
     setBusy(true);setMessage('');
     try{
       const result=await adminApi('funny-reels',jsonRequest('POST',input));
-      setSelected(result.request_id);setReload(value=>value+1);setTab('Execution');
+      openExecution(result.request_id);setReload(value=>value+1);
       if(!input.action){setUrl('');setRights(false);setRequestId(null);}
       setMessage(result.duplicate?'This video already has a job.':'The controller confirmed your request.');
     }catch(failure){
       setMessage(failure.message||'Request unavailable.');
       setReload(value=>value+1);
     }finally{setBusy(false);}
+  }
+  function openExecution(id){
+    setRunSearch('');setSelected(id);setTab('Execution');
   }
   function submit(event){
     event.preventDefault();
@@ -122,6 +162,7 @@ export default function FunnyReelsStudio({readOnly}) {
           .map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data?.counts[key]??'Unavailable'}</dd></div>)}
         <div><dt>Instagram delivery</dt><dd>Disabled</dd></div><div><dt>YouTube delivery</dt><dd>Disabled</dd></div>
       </dl></section>
+      <CurrentExecution job={currentJob} loaded={Boolean(data)} onOpen={openExecution}/>
       <PublishingCalendar clips={publishing?.clips??[]} available={publishing?.available}/>
       <section className="gaming-card"><h2>System health</h2><dl className="gaming-v71-grid">
         <div><dt>Worker telemetry</dt><dd>{data?.online?'Current':'Unavailable'}</dd></div>
@@ -133,14 +174,25 @@ export default function FunnyReelsStudio({readOnly}) {
         <div><dt>RAM in use</dt><dd>{data?.health.ram_used!=null?`${gib(data.health.ram_used)} / ${gib(data.health.ram_total)}`:'Unavailable'}</dd></div>
       </dl></section>
     </>}
-    {tab==='Execution'&&<section className="gaming-card">
-      <h2>Execution</h2>
-      {job?<><div className="gaming-row">
-        <label>Source job <select value={job.id} onChange={event=>setSelected(event.target.value)}>
-          {jobs.map(item=><option key={item.id} value={item.id}>{item.video_id} · {status(item.state)}</option>)}
+    {tab==='Execution'&&<>
+    <section className="gaming-card" aria-labelledby="gaming-run-history">
+      <h2 id="gaming-run-history">Run history</h2>
+      <div className="gaming-history">
+        <label>Search runs <input type="search" placeholder="Video, date, or execution ID"
+          value={runSearch} onChange={event=>setRunSearch(event.target.value)}/></label>
+        <label>Execution <select value={(terms.length?job:selectedRun)?.id??''}
+          disabled={!matchingRuns.length} onChange={event=>setSelected(event.target.value)}>
+          {!terms.length&&<option value="">Current or latest run</option>}
+          {terms.length>0&&!matchingRuns.length&&<option value="">No matching runs</option>}
+          {matchingRuns.map(item=><option key={item.id} value={item.id}>
+            {[item.video_id,item.execution_id?'#'+item.execution_id:null,item.started?date(item.started):null,status(item.state)].filter(Boolean).join(' · ')}
+          </option>)}
         </select></label>
-        <strong className="gaming-pill">{status(job.state)}</strong>
       </div>
+    </section>
+    <section className="gaming-card">
+      <h2>Execution</h2>
+      {job?<><div className="gaming-row"><strong>{job.video_id}</strong><strong className="gaming-pill">{status(job.state)}</strong></div>
       <Progress label="Stages resolved" done={resolvedStages} total={enabledStages.length} detail="Completed and skipped stages · disabled stages excluded"/>
       <ol className="gaming-v71-steps" role="list">{Object.entries(stages).map(([key,label],index)=><li key={key} aria-current={job.stage===key?'step':undefined}>
         <span className="gaming-stage-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
@@ -170,8 +222,8 @@ export default function FunnyReelsStudio({readOnly}) {
       </dl>
       <div className="gaming-v71-actions">{job.actions.map(action=><button key={action} disabled={busy||readOnly}
         onClick={()=>send({action,request_id:job.id})}>{labels[action]}</button>)}</div>
-      </>:<p>{data?'No V7.1 video jobs yet.':'Loading jobs…'}</p>}
-    </section>}
+      </>:<p>{!data?'Loading jobs…':terms.length?'No runs match your search.':'No V7.1 video jobs yet.'}</p>}
+    </section></>}
     {tab==='Reels'&&<ReelLibrary clips={publishing?.clips??[]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}
     {tab==='Logs'&&<section className="gaming-card"><h2>Worker reports</h2>
       {jobs.filter(item=>item.updated).map(item=><details key={item.id}><summary>{item.video_id} · {status(item.state)} · {date(item.updated)}</summary>
