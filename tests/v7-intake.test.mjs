@@ -41,11 +41,11 @@ test('V7 request ownership is enforced on lookup and conflict',async()=>{
   assert.deepEqual(queries[0].values,[7]);
   await assert.rejects(saveV7Intake(7,input,{run:async(sql)=>sql.startsWith('INSERT')?{affectedRows:0}:[]}),/already in use/);
 });
-test('V7 route retains authenticated same-origin writable guards and standalone form uses JSON API',async()=>{
-  const route=await readFile(new URL('../app/api/admin/gaming-v7/intake/route.js',import.meta.url),'utf8');
-  assert.ok(route.indexOf('await admin()')<route.indexOf('await saveV7Intake'));
+test('V7.1 route retains authenticated same-origin writable guards and the form uses its JSON API',async()=>{
+  const route=await readFile(new URL('../app/api/admin/funny-reels/route.js',import.meta.url),'utf8');
+  assert.ok(route.indexOf('await admin()')<route.indexOf('await submitGamingVideo'));
   for(const text of ['sameOrigin(request)','assertWritable()','await rateLimit(request','body(request,4096)'])assert.ok(route.includes(text));
-  const form=await readFile(new URL('../app/dashboard/[[...path]]/gaming-v7-intake.jsx',import.meta.url),'utf8');
+  const form=await readFile(new URL('../app/dashboard/[[...path]]/funny-reels-studio.jsx',import.meta.url),'utf8');
   assert.ok(form.includes("adminApi('funny-reels',jsonRequest('POST'"));
   assert.ok(!form.includes('max_clips'));
 });

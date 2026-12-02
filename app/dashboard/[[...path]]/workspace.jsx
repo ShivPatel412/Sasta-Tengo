@@ -43,7 +43,7 @@ function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master
     </section>
   </main>;
 }
-export default function Dashboard({section,recordId,master=false,local=false,gamingInitial=null}){
+export default function Dashboard({section,recordId,master=false,local=false}){
   const funnyReels=section==='funny-reels';
   const jobs=section==='jobs';
   const management=['tasks','crm','forms'].includes(section);
@@ -200,7 +200,7 @@ export default function Dashboard({section,recordId,master=false,local=false,gam
       {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/tasks" aria-current={section==='tasks'?'page':undefined}>Tasks</Link><Link href="/dashboard/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/approvals" aria-current={section==='approvals'?'page':undefined}>Approvals</Link></nav>}
       {loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
-      {loaded&&ready&&funnyReels&&<FunnyReelsStudio initial={gamingInitial}/>}
+      {loaded&&ready&&funnyReels&&<FunnyReelsStudio readOnly={readOnly}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
       {loaded&&ready&&approvals&&<ProjectApprovals readOnly={readOnly} local={local}/>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}

@@ -152,6 +152,8 @@ def automations_data():
         'whatsapp_errors': parsed.get('whatsapp_errors', [])
     }
 
+from gaming_v71_feed import gaming_v71_feed
+
 def collect():
     previous={}
     try: previous=json.loads((STATE/'snapshot.json').read_text())
@@ -177,6 +179,7 @@ def collect():
         result.setdefault("automations", {})["gaming_v7"] = progress
     except (OSError, ValueError):
         result["errors"]["gaming_v7"] = "StatusUnavailable"
+    gaming_v71_feed(result)
     disk=shutil.disk_usage('/mnt/c')
     usage=shutil.disk_usage('/')
     result['storage']={'total':disk.total,'used':disk.used,'free':disk.free,'wsl_virtual_free':usage.free}
