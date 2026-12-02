@@ -15,6 +15,6 @@ Applied a reversible visibility filter. Only V7.1-tagged requests and a V7.1 wor
 | V7 Instagram Receipts | 0 | Preserved |
 | V7 YouTube Receipts | 0 | Preserved |
 
-The absence of Tech rows in this snapshot does not establish Tech publication health. The connector confirms the archived workflow cannot be inspected through its live workflow view. Reconciliation of any stuck Tech uploads remains unverified. No Tech workflow or record was changed.
+The absence of Tech rows in this snapshot does not establish Tech publication health. TECH-01 through TECH-04 remain active. TECH-03 recorded successful executions 155640, 155641, and 155642 on 2 December 2026. Those execution statuses do not confirm any particular upload. Reconciliation of stuck Tech uploads remains unverified. No Tech workflow or record was changed.
 
 Physical cleanup remains on hold pending row-level dependency and duplicate-prevention reconciliation. This rollout requires no delete manifest or rollback export because it performs no deletion. Rollback restores the former view from Git while preserving both sets of records.

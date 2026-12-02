@@ -3,9 +3,9 @@
 | Test | Result |
 | --- | --- |
 | Website baseline | 237 passed |
-| Website regression after implementation | See release verification |
+| Website regression after implementation | 240 passed |
 | Existing worker regression on WSL | 377 passed, 1 skipped, 24 subtests passed. The host lacks OpenCV so the separate ranking suite was excluded. |
-| New worker queue tests | 4 passed |
+| New worker queue and telemetry tests | 5 passed |
 | Protected file checks | 24 of 24 matched |
 | Vercel build | Passed locally |
 | Live n8n protection | Unauthenticated POST returned 403 |

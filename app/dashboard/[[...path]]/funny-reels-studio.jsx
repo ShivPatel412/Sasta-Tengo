@@ -9,6 +9,7 @@ const tabs=['Overview','Execution','Reels','Logs'];
 const labels={pause:'Pause job',resume:'Resume job',retry:'Retry failed stage',cancel:'Cancel job'};
 const status=value=>value?.replaceAll('_',' ').toLowerCase()??'unavailable';
 const date=value=>value?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(value))+' IST':'Unavailable';
+const gib=value=>(value/1024**3).toFixed(1)+' GiB';
 
 export default function FunnyReelsStudio({readOnly}) {
   const [tab,setTab]=useState('Overview'),[data,setData]=useState(null),[error,setError]=useState('');
@@ -83,8 +84,12 @@ export default function FunnyReelsStudio({readOnly}) {
       </dl></section>
       <section className="gaming-card"><h2>System health</h2><dl className="gaming-v71-grid">
         <div><dt>Worker telemetry</dt><dd>{data?.online?'Current':'Unavailable'}</dd></div>
+        <div><dt>n8n telemetry</dt><dd>{data?.health.n8n?'Current':'Unavailable'}</dd></div>
         <div><dt>Docker</dt><dd>{data?.health.docker?'Containers reported':'Unavailable'}</dd></div>
-        <div><dt>Worker disk available</dt><dd>{data?.health.disk!=null?(data.health.disk/1024**3).toFixed(1)+' GiB':'Unavailable'}</dd></div>
+        <div><dt>Worker disk available</dt><dd>{data?.health.disk!=null?gib(data.health.disk):'Unavailable'}</dd></div>
+        <div><dt>GPU utilization</dt><dd>{data?.health.gpu_percent!=null?data.health.gpu_percent+'%':'Unavailable'}</dd></div>
+        <div><dt>GPU memory</dt><dd>{data?.health.gpu_used_mib!=null?`${data.health.gpu_used_mib} / ${data.health.gpu_total_mib} MiB`:'Unavailable'}</dd></div>
+        <div><dt>RAM in use</dt><dd>{data?.health.ram_used!=null?`${gib(data.health.ram_used)} / ${gib(data.health.ram_total)}`:'Unavailable'}</dd></div>
       </dl></section>
     </>}
     {tab==='Execution'&&<section className="gaming-card">
