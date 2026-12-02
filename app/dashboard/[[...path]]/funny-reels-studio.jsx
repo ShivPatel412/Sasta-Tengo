@@ -1,8 +1,11 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {RefreshCw} from 'lucide-react';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
+import {gamingSnapshot} from '../../../lib/gaming-studio.mjs';
 import {stages} from '../../../lib/gaming-v71.mjs';
+import {PublishingCalendar,ReelLibrary} from './gaming-publishing';
 import './gaming-studio.css';
 
 const tabs=['Overview','Execution','Reels','Logs'];
@@ -10,31 +13,65 @@ const labels={pause:'Pause job',resume:'Resume job',retry:'Retry failed stage',c
 const status=value=>value?.replaceAll('_',' ').toLowerCase()??'unavailable';
 const date=value=>value?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(value))+' IST':'Unavailable';
 const gib=value=>(value/1024**3).toFixed(1)+' GiB';
+const checkedTime=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'});
+
+function Progress({label,done,total,detail}) {
+  if(!Number.isFinite(done)||!Number.isFinite(total)||total<=0||done<0||done>total)return null;
+  return <div className="gaming-progress">
+    <div className="gaming-row"><span>{label}</span><strong>{done} / {total} · {Math.round(done/total*100)}%</strong></div>
+    <progress aria-label={label} value={done} max={total}/>
+    {detail&&<p className="gaming-meta">{detail}</p>}
+  </div>;
+}
 
 export default function FunnyReelsStudio({readOnly}) {
   const [tab,setTab]=useState('Overview'),[data,setData]=useState(null),[error,setError]=useState('');
   const [reload,setReload]=useState(0),[now,setNow]=useState(null),[selected,setSelected]=useState(null);
   const [url,setUrl]=useState(''),[rights,setRights]=useState(false),[requestId,setRequestId]=useState(null);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [refreshing,setRefreshing]=useState(false),[publishing,setPublishing]=useState(null);
+  const [reelCategory,setReelCategory]=useState('Draft');
+  const needsPublishing=tab==='Overview'||tab==='Reels';
   const jobs=data?.jobs??[];
   const job=jobs.find(item=>item.id===selected)??jobs.find(item=>item.state==='RUNNING')??jobs[0];
   const metrics=job?.metrics;
+  const enabledStages=Object.values(job?.stages??{}).filter(value=>value!=='DISABLED');
+  const resolvedStages=enabledStages.filter(value=>value==='COMPLETED'||value==='SKIPPED').length;
   useEffect(()=>{
     const controller=new AbortController();
-    let timer;
-    const refresh=async()=>{
+    let statusPending=false;
+    let publishingPending=false;
+    async function refresh(){
+      if(statusPending)return;
+      statusPending=true;
       try{
         const result=await adminApi('funny-reels',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
         if(!controller.signal.aborted){setData(result);setNow(Date.now());setError('');}
       }catch{
         if(!controller.signal.aborted)setError('Could not refresh Gaming Studio.');
       }finally{
-        if(!controller.signal.aborted)timer=setTimeout(refresh,document.hidden?30000:10000);
+        statusPending=false;
+        if(!controller.signal.aborted)setRefreshing(false);
       }
-    };
-    refresh();
-    return ()=>{clearTimeout(timer);controller.abort();};
-  },[reload]);
+    }
+    async function refreshPublishing(){
+      if(!needsPublishing||publishingPending)return;
+      publishingPending=true;
+      try{
+        const snapshot=await adminApi('control-room',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
+        if(!controller.signal.aborted){
+          const {clips,available}=gamingSnapshot(snapshot);
+          setPublishing({clips,available});
+        }
+      }catch{
+        if(!controller.signal.aborted)setPublishing(previous=>({clips:previous?.clips??[],available:false}));
+      }finally{publishingPending=false;}
+    }
+    function poll(){refresh();refreshPublishing();}
+    poll();
+    const timer=setInterval(poll,5000);
+    return ()=>{clearInterval(timer);controller.abort();};
+  },[reload,needsPublishing]);
   async function send(input){
     setBusy(true);setMessage('');
     try{
@@ -57,8 +94,11 @@ export default function FunnyReelsStudio({readOnly}) {
   return <div className="gaming-studio">
     <div className="gaming-row gaming-status">
       <div><strong className="gaming-pill" data-online={data?.online===true}>{data?.online?'Worker feed current':'Worker feed unavailable'}</strong>
-      {data?.updated&&<span>{date(data.updated)}</span>}</div>
-      <button onClick={()=>setReload(value=>value+1)}>Refresh status</button>
+      {data?.updated&&<span>Feed updated {date(data.updated)}</span>}</div>
+      <div><span className="gaming-meta">{refreshing?'Checking for updates…':now?'Checked '+checkedTime.format(new Date(now))+' IST':''}</span>
+      <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={()=>{setRefreshing(true);setReload(value=>value+1);}}>
+        <RefreshCw size={16} aria-hidden="true"/>{refreshing?'Refreshing…':'Refresh status'}
+      </button></div>
     </div>
     <nav className="gaming-tabs" aria-label="Gaming Studio views">{tabs.map(item=><button key={item}
       aria-pressed={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</nav>
@@ -82,6 +122,7 @@ export default function FunnyReelsStudio({readOnly}) {
           .map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data?.counts[key]??'Unavailable'}</dd></div>)}
         <div><dt>Instagram delivery</dt><dd>Disabled</dd></div><div><dt>YouTube delivery</dt><dd>Disabled</dd></div>
       </dl></section>
+      <PublishingCalendar clips={publishing?.clips??[]} available={publishing?.available}/>
       <section className="gaming-card"><h2>System health</h2><dl className="gaming-v71-grid">
         <div><dt>Worker telemetry</dt><dd>{data?.online?'Current':'Unavailable'}</dd></div>
         <div><dt>n8n telemetry</dt><dd>{data?.health.n8n?'Current':'Unavailable'}</dd></div>
@@ -100,8 +141,17 @@ export default function FunnyReelsStudio({readOnly}) {
         </select></label>
         <strong className="gaming-pill">{status(job.state)}</strong>
       </div>
-      <ol className="gaming-v71-steps">{Object.entries(stages).map(([key,label])=><li key={key} aria-current={job.stage===key?'step':undefined}>
-        <span>{label}</span><strong>{status(job.stages[key])}</strong>
+      <Progress label="Stages resolved" done={resolvedStages} total={enabledStages.length} detail="Completed and skipped stages · disabled stages excluded"/>
+      <ol className="gaming-v71-steps" role="list">{Object.entries(stages).map(([key,label],index)=><li key={key} aria-current={job.stage===key?'step':undefined}>
+        <span className="gaming-stage-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+        <span className="gaming-stage-label">{label}</span><strong>{status(job.stages[key])}</strong>
+        {key==='transcription'&&<Progress label="Transcription segments" done={metrics.segments_complete} total={metrics.segments_planned}/>}
+        {key==='analysis'&&<Progress label="Local analysis segments" done={metrics.analysis_complete} total={metrics.analysis_planned}/>}
+        {key==='download'&&metrics.downloaded_this_run!=null&&<small>{metrics.downloaded_this_run.toLocaleString()} bytes this run</small>}
+        {key===job.stage&&['RUNNING','HOLD','FAILED'].includes(job.stages[key])&&
+          !(key==='transcription'&&metrics.segments_planned>0&&metrics.segments_complete!=null)&&
+          !(key==='analysis'&&metrics.analysis_planned>0&&metrics.analysis_complete!=null)&&
+          !(key==='download'&&metrics.downloaded_this_run!=null)&&<small>Progress unavailable</small>}
       </li>)}</ol>
       {job.reason&&<p className="gaming-alert"><strong>{job.code} </strong>{job.reason}</p>}
       <dl className="gaming-v71-grid">
@@ -122,9 +172,7 @@ export default function FunnyReelsStudio({readOnly}) {
         onClick={()=>send({action,request_id:job.id})}>{labels[action]}</button>)}</div>
       </>:<p>{data?'No V7.1 video jobs yet.':'Loading jobs…'}</p>}
     </section>}
-    {tab==='Reels'&&<section className="gaming-card"><h2>Reels</h2>
-      <p>{data?.counts.rendered===0?'The worker reports zero rendered reels.':'No verified reel assets were reported to this workspace.'}</p>
-      <p>Instagram and YouTube delivery disabled</p></section>}
+    {tab==='Reels'&&<ReelLibrary clips={publishing?.clips??[]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}
     {tab==='Logs'&&<section className="gaming-card"><h2>Worker reports</h2>
       {jobs.filter(item=>item.updated).map(item=><details key={item.id}><summary>{item.video_id} · {status(item.state)} · {date(item.updated)}</summary>
         <p>{stages[item.stage]}{item.code?' · '+item.code:''}</p>{item.reason&&<p>{item.reason}</p>}

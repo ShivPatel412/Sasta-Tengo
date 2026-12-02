@@ -139,11 +139,48 @@
 .gaming-recovery{border-block:1px solid var(--gaming-line)}
 .gaming-recovery p+p{margin-top:8px}
 .gaming-recovery p:last-child{margin-bottom:12px}
-.gaming-tabs button[aria-pressed=true]{border-color:var(--line);background:var(--surface);color:var(--gaming-ink);box-shadow:inset 0 -3px var(--gaming-accent)}
-.gaming-v71-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px 18px}
+.gaming-studio{container-type:inline-size}
+.gaming-card{padding:24px}
+.gaming-card :is(h2,h3){font-weight:600}
+.gaming-tabs{gap:4px;padding:4px;background:var(--gaming-bg)}
+.gaming-tabs button[aria-pressed=true]{border-color:var(--line);background:var(--surface);color:var(--gaming-ink)}
+.gaming-status button:hover:not(:disabled),.gaming-calendar-nav button:hover:not(:disabled){background:var(--tint)}
+.gaming-status button:active:not(:disabled){transform:translateY(1px)}
+.gaming-status button[aria-busy=true]{background:var(--tint)}
+.gaming-meta,.gaming-studio .gaming-meta{font-size:12px;color:var(--gaming-muted);font-variant-numeric:tabular-nums}
+.gaming-v71-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px 16px;font-variant-numeric:tabular-nums}
 .gaming-v71-grid dd{margin:0;overflow-wrap:anywhere}
-.gaming-v71-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;padding-left:20px}
-.gaming-v71-steps>li{padding:8px 10px;border:1px solid var(--line);border-radius:8px}
-.gaming-v71-steps>li strong{display:block;font-size:.82em}
-.gaming-v71-steps>li[aria-current=step]{background:var(--accent-soft);color:var(--accent-ink);border-color:currentColor}
+.gaming-v71-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;padding:0;list-style:none}
+.gaming-v71-steps>li{display:grid;align-content:start;gap:4px;padding:12px;border:1px solid var(--line);border-radius:8px}
+.gaming-stage-number,.gaming-v71-steps>li small{font-size:12px;color:var(--gaming-muted);font-variant-numeric:tabular-nums}
+.gaming-stage-label{color:var(--gaming-ink);font-weight:600}
+.gaming-v71-steps>li strong{font-size:12px;font-weight:600}
+.gaming-v71-steps>li[aria-current=step]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-ink)}
+.gaming-progress{display:grid;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.gaming-progress strong{font-weight:600}
+.gaming-progress progress{width:100%;height:8px;overflow:hidden;border:0;border-radius:4px;appearance:none;background:var(--tint);accent-color:var(--gaming-primary)}
+.gaming-progress progress::-webkit-progress-bar{background:var(--tint)}
+.gaming-progress progress::-webkit-progress-value{border-radius:4px;background:var(--gaming-primary)}
+.gaming-progress progress::-moz-progress-bar{border-radius:4px;background:var(--gaming-primary)}
+.gaming-v71-steps .gaming-progress{margin-top:4px;font-size:12px}
+.gaming-v71-steps .gaming-progress .gaming-row{gap:4px}
 .gaming-v71-actions{display:flex;flex-wrap:wrap;gap:8px}
+.gaming-publishing-layout{display:grid;gap:24px;align-items:start}
+.gaming-month{margin-bottom:8px}
+.gaming-calendar-nav{gap:4px}
+.gaming-calendar-nav button{padding:4px 8px}
+.gaming-calendar td button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent-ink);font-weight:600}
+.gaming-calendar td button[aria-current=date] time{text-decoration:underline;text-underline-offset:3px}
+.gaming-calendar th abbr{text-decoration:none}
+.gaming-calendar-day{border:1px solid var(--gaming-line);border-radius:8px;padding:16px}
+.gaming-calendar-reel{gap:8px;padding:12px 0}
+.gaming-calendar-reel:last-child{padding-bottom:0}
+.gaming-calendar-times{gap:4px 12px;font-variant-numeric:tabular-nums}
+.gaming-reel-tabs{max-width:480px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gaming-empty{padding:8px 0}
+@container (min-width:720px){.gaming-publishing-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@container (max-width:479px){
+  .gaming-card{padding:12px}
+  .gaming-studio .gaming-tabs button{padding-inline:4px}
+  .gaming-calendar td button{min-height:44px}
+}
