@@ -24,13 +24,14 @@ function matchesRun(job,terms) {
   return terms.every(term=>searchable.includes(term));
 }
 
-function CurrentExecution({job,loaded,onOpen}) {
+function CurrentExecution({job,empty,history,busy,onAction,onLogs,progress}) {
   const active=activeStates.includes(job?.state);
   return <section className="gaming-card" aria-labelledby="gaming-current-execution">
     <div className="gaming-row">
       <h2 id="gaming-current-execution">{job&&!active?'Latest execution':'Current execution'}</h2>
       {job&&<span className="gaming-pill">{status(job.state)}</span>}
     </div>
+    {history}
     {job?<><div className="gaming-source">
       {/^[\w-]{11}$/.test(job.video_id)&&<img key={job.video_id} className="gaming-thumbnail"
         src={'https://i.ytimg.com/vi/'+job.video_id+'/mqdefault.jpg'} alt="" width={120} height={68} loading="lazy"
@@ -42,8 +43,17 @@ function CurrentExecution({job,loaded,onOpen}) {
     <div className="gaming-step gaming-current-step"><div>
       <span>{active?'Current step':'Last reported step'}</span>
       <strong>{stages[job.stage]??'Unavailable'}</strong>
-    </div><button type="button" onClick={()=>onOpen(job.id)}>View execution</button></div>
-    </>:<p>{loaded?'No V7.1 video jobs yet.':'Loading execution…'}</p>}
+    </div></div>
+    {progress}
+    {(job.metrics.segments_planned!=null||job.metrics.analysis_planned!=null)&&<dl className="gaming-v71-grid">
+      {job.metrics.segments_planned!=null&&<div><dt>Transcription</dt><dd>{job.metrics.segments_complete??'—'} / {job.metrics.segments_planned} · {job.metrics.segments_failed??'—'} invalid</dd></div>}
+      {job.metrics.analysis_planned!=null&&<div><dt>Local analysis</dt><dd>{job.metrics.analysis_complete??'—'} / {job.metrics.analysis_planned}</dd></div>}
+    </dl>}
+    <div className="gaming-v71-actions">
+      {job.actions.map(action=><button type="button" key={action} disabled={busy} onClick={()=>onAction(action)}>{labels[action]}</button>)}
+      <button type="button" onClick={onLogs}>View logs</button>
+    </div>
+    </>:<p>{empty}</p>}
   </section>;
 }
 
@@ -131,7 +141,7 @@ export default function FunnyReelsStudio({readOnly}) {
     setRequestId(id);
     send({request_id:id,youtube_url:url,rights_confirmed:rights});
   }
-  return <div className="gaming-studio">
+  return <div className={tab==='Overview'?'gaming-studio gaming-studio-overview':'gaming-studio'}>
     <div className="gaming-row gaming-status">
       <div><strong className="gaming-pill" data-online={data?.online===true}>{data?.online?'Worker feed current':'Worker feed unavailable'}</strong>
       {data?.updated&&<span>Feed updated {date(data.updated)}</span>}</div>
@@ -144,7 +154,7 @@ export default function FunnyReelsStudio({readOnly}) {
       aria-pressed={tab===item} onClick={()=>setTab(item)}>{item}</button>)}</nav>
     {error&&<p className="gaming-alert" role="alert">{error}</p>}
     {message&&<p role="status">{message}</p>}
-    {tab==='Overview'&&<>
+    {tab==='Execution'&&<>
       <section className="gaming-card">
         <h2>Add a video</h2>
         <form className="gaming-intake-form" onSubmit={submit}>
@@ -157,26 +167,11 @@ export default function FunnyReelsStudio({readOnly}) {
         </form>
         <details><summary>Processing settings</summary><p>Local AI · 45–60 sec · 1080 × 1920 · 60 FPS · 70:30 · NVENC · 80/100 minimum · private</p></details>
       </section>
-      <section className="gaming-card"><h2>Overview</h2><dl className="gaming-v71-grid">
-        {Object.entries({active:'Active jobs',completed:'Completed jobs',held:'Failed or held',highlights:'Highlights',rendered:'Rendered',approved:'Quality approved'})
-          .map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data?.counts[key]??'Unavailable'}</dd></div>)}
-        <div><dt>Instagram delivery</dt><dd>Disabled</dd></div><div><dt>YouTube delivery</dt><dd>Disabled</dd></div>
-      </dl></section>
-      <CurrentExecution job={currentJob} loaded={Boolean(data)} onOpen={openExecution}/>
-      <PublishingCalendar clips={publishing?.clips??[]} available={publishing?.available}/>
-      <section className="gaming-card"><h2>System health</h2><dl className="gaming-v71-grid">
-        <div><dt>Worker telemetry</dt><dd>{data?.online?'Current':'Unavailable'}</dd></div>
-        <div><dt>n8n telemetry</dt><dd>{data?.health.n8n?'Current':'Unavailable'}</dd></div>
-        <div><dt>Docker</dt><dd>{data?.health.docker?'Containers reported':'Unavailable'}</dd></div>
-        <div><dt>Worker disk available</dt><dd>{data?.health.disk!=null?gib(data.health.disk):'Unavailable'}</dd></div>
-        <div><dt>GPU utilization</dt><dd>{data?.health.gpu_percent!=null?data.health.gpu_percent+'%':'Unavailable'}</dd></div>
-        <div><dt>GPU memory</dt><dd>{data?.health.gpu_used_mib!=null?`${data.health.gpu_used_mib} / ${data.health.gpu_total_mib} MiB`:'Unavailable'}</dd></div>
-        <div><dt>RAM in use</dt><dd>{data?.health.ram_used!=null?`${gib(data.health.ram_used)} / ${gib(data.health.ram_total)}`:'Unavailable'}</dd></div>
-      </dl></section>
-    </>}
-    {tab==='Execution'&&<>
-    <section className="gaming-card" aria-labelledby="gaming-run-history">
-      <h2 id="gaming-run-history">Run history</h2>
+    <CurrentExecution job={job} empty={!data?'Loading jobs…':terms.length?'No runs match your search.':'No V7.1 video jobs yet.'}
+      busy={busy||readOnly} onAction={action=>send({action,request_id:job.id})} onLogs={()=>setTab('Logs')}
+      progress={<Progress label="Stages resolved" done={resolvedStages} total={enabledStages.length} detail="Completed and skipped stages · disabled stages excluded"/>}
+      history={<div>
+      <h3 className="gaming-history-heading">Run history</h3>
       <div className="gaming-history">
         <label>Search runs <input type="search" placeholder="Video, date, or execution ID"
           value={runSearch} onChange={event=>setRunSearch(event.target.value)}/></label>
@@ -189,11 +184,28 @@ export default function FunnyReelsStudio({readOnly}) {
           </option>)}
         </select></label>
       </div>
-    </section>
+    </div>}/>
+    </>}
+    {tab==='Overview'&&<>
+      <section className="gaming-card gaming-overview-stats"><h2>Overview</h2><dl className="gaming-v71-grid">
+        {Object.entries({active:'Active jobs',completed:'Completed jobs',held:'Failed or held',highlights:'Highlights',rendered:'Rendered',approved:'Quality approved'})
+          .map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data?.counts[key]??'Unavailable'}</dd></div>)}
+        <div><dt>Instagram delivery</dt><dd>Disabled</dd></div><div><dt>YouTube delivery</dt><dd>Disabled</dd></div>
+      </dl></section>
+      <PublishingCalendar clips={publishing?.clips??[]} available={publishing?.available}/>
+      <section className="gaming-card gaming-system-health"><h2>System health</h2><dl className="gaming-v71-grid">
+        <div><dt>Worker telemetry</dt><dd>{data?.online?'Current':'Unavailable'}</dd></div>
+        <div><dt>n8n telemetry</dt><dd>{data?.health.n8n?'Current':'Unavailable'}</dd></div>
+        <div><dt>Docker</dt><dd>{data?.health.docker?'Containers reported':'Unavailable'}</dd></div>
+        <div><dt>Worker disk available</dt><dd>{data?.health.disk!=null?gib(data.health.disk):'Unavailable'}</dd></div>
+        <div><dt>GPU utilization</dt><dd>{data?.health.gpu_percent!=null?data.health.gpu_percent+'%':'Unavailable'}</dd></div>
+        <div><dt>GPU memory</dt><dd>{data?.health.gpu_used_mib!=null?`${data.health.gpu_used_mib} / ${data.health.gpu_total_mib} MiB`:'Unavailable'}</dd></div>
+        <div><dt>RAM in use</dt><dd>{data?.health.ram_used!=null?`${gib(data.health.ram_used)} / ${gib(data.health.ram_total)}`:'Unavailable'}</dd></div>
+      </dl></section>
+    </>}
+    {tab==='Execution'&&job&&<>
     <section className="gaming-card">
-      <h2>Execution</h2>
-      {job?<><div className="gaming-row"><strong>{job.video_id}</strong><strong className="gaming-pill">{status(job.state)}</strong></div>
-      <Progress label="Stages resolved" done={resolvedStages} total={enabledStages.length} detail="Completed and skipped stages · disabled stages excluded"/>
+      <h2>Processing pipeline</h2>
       <ol className="gaming-v71-steps" role="list">{Object.entries(stages).map(([key,label],index)=><li key={key} aria-current={job.stage===key?'step':undefined}>
         <span className="gaming-stage-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
         <span className="gaming-stage-label">{label}</span><strong>{status(job.stages[key])}</strong>
@@ -205,6 +217,9 @@ export default function FunnyReelsStudio({readOnly}) {
           !(key==='analysis'&&metrics.analysis_planned>0&&metrics.analysis_complete!=null)&&
           !(key==='download'&&metrics.downloaded_this_run!=null)&&<small>Progress unavailable</small>}
       </li>)}</ol>
+    </section>
+    <section className="gaming-card">
+      <h2>Execution details</h2>
       {job.reason&&<p className="gaming-alert"><strong>{job.code} </strong>{job.reason}</p>}
       <dl className="gaming-v71-grid">
         <div><dt>Source</dt><dd><a href={'https://www.youtube.com/watch?v='+job.video_id}>{job.video_id}</a></dd></div>
@@ -214,15 +229,10 @@ export default function FunnyReelsStudio({readOnly}) {
         {job.started&&<div><dt>Started</dt><dd>{date(job.started)}</dd></div>}
         {job.started&&now&&<div><dt>Elapsed</dt><dd>{Math.max(0,Math.floor(((job.state==='RUNNING'?now:Date.parse(job.updated))-Date.parse(job.started))/1000))} sec</dd></div>}
         {job.duration_ms!=null&&<div><dt>Source duration</dt><dd>{Math.round(job.duration_ms/1000)} sec</dd></div>}
-        {metrics.segments_planned!=null&&<div><dt>Transcription</dt><dd>{metrics.segments_complete} / {metrics.segments_planned} · {metrics.segments_failed??'—'} invalid</dd></div>}
-        {metrics.analysis_planned!=null&&<div><dt>Local analysis</dt><dd>{metrics.analysis_complete} / {metrics.analysis_planned}</dd></div>}
         {metrics.downloaded_this_run!=null&&<div><dt>Downloaded this run</dt><dd>{metrics.downloaded_this_run.toLocaleString()} bytes</dd></div>}
         {metrics.segments_reused!=null&&<div><dt>Transcription reused</dt><dd>{metrics.segments_reused} checkpoints</dd></div>}
         {job.attempts!=null&&<div><dt>Retries</dt><dd>{job.attempts}</dd></div>}
       </dl>
-      <div className="gaming-v71-actions">{job.actions.map(action=><button key={action} disabled={busy||readOnly}
-        onClick={()=>send({action,request_id:job.id})}>{labels[action]}</button>)}</div>
-      </>:<p>{!data?'Loading jobs…':terms.length?'No runs match your search.':'No V7.1 video jobs yet.'}</p>}
     </section></>}
     {tab==='Reels'&&<ReelLibrary clips={publishing?.clips??[]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}
     {tab==='Logs'&&<section className="gaming-card"><h2>Worker reports</h2>

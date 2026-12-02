@@ -182,7 +182,23 @@
 .gaming-current-step strong{display:block}
 .gaming-source .gaming-thumbnail{width:min(120px,40%);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
 .gaming-history :is(input,select){width:100%}
+.gaming-studio .gaming-history-heading{margin-bottom:8px}
+.gaming-studio-overview{gap:12px}
+.gaming-studio-overview .gaming-card{padding:12px 16px;gap:8px}
+.gaming-studio-overview .gaming-v71-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:8px 12px}
+.gaming-studio-overview .gaming-v71-grid dt{font-size:12px}
+.gaming-studio-overview .gaming-v71-grid dd{font-size:13px;font-weight:600}
+.gaming-studio-overview .gaming-calendar td button{min-height:44px}
+.gaming-studio-overview .gaming-publishing-layout{gap:16px}
+.gaming-studio-overview .gaming-calendar-day{padding:12px}
 @container (min-width:720px){.gaming-publishing-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@container (min-width:720px){
+  .gaming-studio-overview .gaming-calendar-day{max-block-size:300px;overflow:auto}
+  .gaming-studio-overview .gaming-calendar td button{min-height:36px;padding-block:2px;line-height:1.25}
+  .gaming-studio-overview :is(.gaming-overview-stats,.gaming-system-health){gap:4px}
+  .gaming-studio-overview .gaming-overview-stats .gaming-v71-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .gaming-studio-overview .gaming-system-health .gaming-v71-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
 @container (max-width:479px){
   .gaming-card{padding:12px}
   .gaming-studio .gaming-tabs button{padding-inline:4px}
