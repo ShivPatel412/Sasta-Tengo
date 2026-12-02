@@ -15,11 +15,11 @@ test('retired dashboard sections redirect and Gaming Studio uses configured acco
   for(const identity of ['17841467420993171','UCjixoELED6wc8keo98Txa8w','shiv__412__','@its.tango69'])assert(!funny.includes(identity),identity);
 });
 
-test('gaming intake is unavailable until the dispatcher can safely queue',async()=>{
+test('Gaming Studio uses one shared intake without enabling the direct dispatcher',async()=>{
  const source=await readFile(new URL('../app/dashboard/[[...path]]/funny-reels-studio.jsx',import.meta.url),'utf8');
  const api=await readFile(new URL('../app/api/admin/funny-reels/route.js',import.meta.url),'utf8');
- assert(source.includes('Intake paused'));
- assert(!source.includes('Add to queue'));
+ assert.match(source,/section==='dashboard' && <>\s*<GamingVideoIntake\/>/);
+ assert.doesNotMatch(source,/GamingV7Progress|production:'V7 production'|Intake paused/);
  assert(api.includes('reelSubmission.parse'));
  assert(!api.includes('submitReelJob('));
 });

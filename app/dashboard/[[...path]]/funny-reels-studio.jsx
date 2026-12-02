@@ -7,15 +7,14 @@ import {adminApi} from '../../../lib/dashboard-client.mjs';
 import {CONNECTED_ACCOUNTS} from '../../../lib/funny-reels.mjs';
 import {analysisProgress,dashboardExecution,isProcessing,isQueued,isReelPublished,newerGamingSnapshot,publishingDays,reelStatus,runHistory,stages,studioDay,studioTimeZone} from '../../../lib/gaming-studio.mjs';
 import './gaming-studio.css';
-import GamingV7Progress from './gaming-v7-progress';
-import GamingV7Intake from './gaming-v7-intake';
+import GamingVideoIntake from './gaming-v7-intake';
 
 const date = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:studioTimeZone});
 const time = value => Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : 'Not reported';
 const label = value => value ? String(value).toLowerCase().replaceAll('_',' ') : 'Not reported';
 const videoId = id => /^[\w-]{11}$/.test(id || '') ? id : null;
 const sourceLink = id => videoId(id) && 'https://www.youtube.com/watch?v='+id;
-const sectionTabs = {dashboard:'Overview',execution:'Execution',reels:'Reels',production:'V7 production',logs:'Logs'};
+const sectionTabs = {dashboard:'Overview',execution:'Execution',reels:'Reels',logs:'Logs'};
 const reelTabs = {ready:'Ready to publish',published:'Published',processing:'Processing',scheduled:'Scheduled'};
 const platformNames = {instagram:'Instagram',youtube:'YouTube'};
 const monthFormat = new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -308,6 +307,7 @@ export default function FunnyReelsStudio({initial}) {
     {error && <p className="gaming-alert" role="alert">{error}</p>}
     <Tabs label="Gaming Studio" items={sectionTabs} value={section} onChange={setSection}>
       {section==='dashboard' && <>
+        <GamingVideoIntake/>
         <div className="gaming-summary">
           {[[Activity,'Processing',active.length],[ListVideo,'In queue',queue.length],[Clapperboard,'Published',clips.filter(isReelPublished).length]].map(([Icon,name,count])=><section className="gaming-card" key={name}>
             <span className="gaming-metric-icon"><Icon size={18} aria-hidden="true"/></span>
@@ -319,7 +319,7 @@ export default function FunnyReelsStudio({initial}) {
           <ScheduleCalendar clips={clips} month={month} setMonth={setMonth} available={data?.available}/>
           <div className="gaming-side">
             <section className="gaming-card">
-              <div className="gaming-row"><h2>Upcoming queue</h2><span className="gaming-pill">Intake paused</span></div>
+              <h2>Upcoming queue</h2>
               {queue.length ? <ol className="gaming-queue">{queue.map(item=><li key={item.job_id}>
                 <strong>{item.title || item.video_id || item.job_id}</strong>
                 <p>{time(item.requested_at || item.createdAt)} · {label(item.state)}</p>
@@ -333,10 +333,6 @@ export default function FunnyReelsStudio({initial}) {
             </section>
           </div>
         </div>
-      </>}
-      {section==='production' && <>
-        <GamingV7Intake/>
-        <GamingV7Progress snapshot={data?.v7}/>
       </>}
       {section==='execution' && <>
         <ExecutionHistory runs={runs} value={String(viewedRun?.execution_id)===runId?runId:''} onChange={setRunId}/>
