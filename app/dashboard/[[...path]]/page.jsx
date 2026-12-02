@@ -1,3 +1,4 @@
+import {redirect} from 'next/navigation';
 import {admin} from '../../../lib/auth.mjs';
 import {controlSnapshot} from '../../../lib/control-room.mjs';
 import {gamingSnapshot} from '../../../lib/gaming-studio.mjs';
@@ -6,6 +7,7 @@ import {isMasterDashboard,isLocalMaster} from '../../../lib/master-dashboard.mjs
 export const metadata = { title: 'Dashboard | Shiv Patel', robots: { index: false, follow: false } };
 export default async function DashboardPage({ params }) {
   const { path = [] } = await params;
+  if (['youtube','workflows','agents','services'].includes(path[0])) redirect('/dashboard');
   let gamingInitial = null;
   if (path[0] === 'funny-reels' && isMasterDashboard()) {
     try {
