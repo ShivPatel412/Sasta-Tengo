@@ -4,6 +4,10 @@ The administrator submits a YouTube URL and confirms rights in Gaming Studio. Th
 
 ## API and progress
 
+The Job Queue uses the existing persistent intake and duplicate checks. The worker picks up eligible requests in the existing order when capacity is available. The dashboard shows cancellation and other recovery actions only when a job's action list permits them.
+
+Queue priority, reordering, and record deletion require a dedicated backend contract and are deferred until the worker reaches a safe stopping point. Run History uses records returned by the current API, including each run's last reported stage and error. System Logs shows sanitized job snapshots and transitions observed while the dashboard is open. Persisted event history and source titles require new feed fields.
+
 - `GET /api/admin/funny-reels` reads the user's ledger and joins only matching V7.1 job IDs and source IDs to the private status feed.
 - `POST /api/admin/funny-reels` accepts `request_id`, `youtube_url`, `rights_confirmed`, or an owner-bound `request_id` and job `action`. A new confirmed job returns 202. Duplicate intake returns 200. A missing receipt keeps the submission eligible for an idempotent retry.
 - Worker projection schema `v7-dashboard-feed-v1` carries the current state, stages, verified counts, reason code, update time, and permitted controls. The status push and dashboard polls reuse existing transport. Measurements without worker evidence are unavailable.
