@@ -4,6 +4,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {Activity,ChevronLeft,ChevronRight,Clapperboard,ListVideo,RefreshCw,ExternalLink} from 'lucide-react';
 import {InstagramLogo,YoutubeLogo} from './dashboard-icons';
 import {adminApi} from '../../../lib/dashboard-client.mjs';
+import {timestamp} from '../../../lib/dashboard.mjs';
 import {CONNECTED_ACCOUNTS} from '../../../lib/funny-reels.mjs';
 import {analysisProgress,dashboardExecution,isProcessing,isQueued,isReelPublished,newerGamingSnapshot,publishingDays,reelStatus,runHistory,stages,studioDay,studioTimeZone} from '../../../lib/gaming-studio.mjs';
 import './gaming-studio.css';
@@ -161,6 +162,12 @@ function ExecutionHistory({runs,value,onChange}) {
     </select></div>
     </div>{search && !visible.some(option=>option.name.toLowerCase().includes(search.trim().toLowerCase())) && <p>No matching runs.</p>}</section>;
 }
+const submissionLabels={QUEUED:'Waiting for worker',QUEUE_SUBMITTING:'Submitting',QUEUE_UNAVAILABLE:'Queue unavailable',QUEUE_UNCERTAIN:'Queue confirmation pending'};
+function SubmittedVideos({items}) {
+  return <ol className="gaming-queue">{items.map(item=><li key={item.request_id}>
+    <strong>{item.video_id}</strong><p>{submissionLabels[item.state]}</p><External href={sourceLink(item.video_id)}>Open source</External>
+  </li>)}</ol>;
+}
 function Execution({job,events=[],fresh,now,compact=false}) {
   const [selected,setSelected]=useState(null);
   const progressId=useId();
@@ -288,6 +295,8 @@ export default function FunnyReelsStudio({initial}) {
   const active=(data?.jobs || []).filter(isProcessing),queue=(data?.jobs || []).filter(isQueued).sort((a,b)=>(a.priority ?? Infinity)-(b.priority ?? Infinity) || Date.parse(a.requested_at || a.createdAt)-Date.parse(b.requested_at || b.createdAt));
   const job=dashboardExecution(data?.jobs || []);
   const runs=runHistory(data?.jobs || []);
+  const submissions=(data?.submissions || []).filter(item=>!runs.some(run=>run.video_id===item.video_id &&
+    (timestamp(run.started_at || run.requested_at || run.createdAt)?.getTime() ?? -Infinity)>=(timestamp(item.created_at)?.getTime() ?? Infinity)));
   const viewedRun=runs.find(run=>String(run.execution_id)===runId) || job;
   const clips=data?.clips || [];
   const filteredClips=clips.filter(clip=>{
@@ -307,7 +316,7 @@ export default function FunnyReelsStudio({initial}) {
     {error && <p className="gaming-alert" role="alert">{error}</p>}
     <Tabs label="Gaming Studio" items={sectionTabs} value={section} onChange={setSection}>
       {section==='dashboard' && <>
-        <GamingVideoIntake/>
+        <GamingVideoIntake onSubmit={()=>reload(value=>value+1)}/>
         <div className="gaming-summary">
           {[[Activity,'Processing',active.length],[ListVideo,'In queue',queue.length],[Clapperboard,'Published',clips.filter(isReelPublished).length]].map(([Icon,name,count])=><section className="gaming-card" key={name}>
             <span className="gaming-metric-icon"><Icon size={18} aria-hidden="true"/></span>
@@ -320,11 +329,12 @@ export default function FunnyReelsStudio({initial}) {
           <div className="gaming-side">
             <section className="gaming-card">
               <h2>Upcoming queue</h2>
+              {submissions.length>0 && <SubmittedVideos items={submissions}/>}
               {queue.length ? <ol className="gaming-queue">{queue.map(item=><li key={item.job_id}>
                 <strong>{item.title || item.video_id || item.job_id}</strong>
                 <p>{time(item.requested_at || item.createdAt)} · {label(item.state)}</p>
                 <External href={sourceLink(item.video_id)}>Open source</External>
-              </li>)}</ol> : <p>{data?.available?'No queued videos.':'Queue data unavailable.'}</p>}
+              </li>)}</ol> : !submissions.length && <p>{data?.available?'No queued videos.':'Queue data unavailable.'}</p>}
             </section>
             <section className="gaming-card">
               <h2>System health</h2>
@@ -335,6 +345,7 @@ export default function FunnyReelsStudio({initial}) {
         </div>
       </>}
       {section==='execution' && <>
+        {submissions.length>0 && <section className="gaming-card"><h2>Video submissions</h2><SubmittedVideos items={submissions}/></section>}
         <ExecutionHistory runs={runs} value={String(viewedRun?.execution_id)===runId?runId:''} onChange={setRunId}/>
         <Execution key={viewedRun?.execution_id || viewedRun?.job_id} job={viewedRun} events={(data?.events || []).filter(event=>event.job_id===viewedRun?.job_id && String(event.execution_id)===String(viewedRun?.execution_id))} fresh={fresh} now={now}/>
       </>}

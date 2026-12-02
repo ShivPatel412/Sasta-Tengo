@@ -46,6 +46,6 @@ test('V7 route retains authenticated same-origin writable guards and standalone 
   assert.ok(route.indexOf('await admin()')<route.indexOf('await saveV7Intake'));
   for(const text of ['sameOrigin(request)','assertWritable()','await rateLimit(request','body(request,4096)'])assert.ok(route.includes(text));
   const form=await readFile(new URL('../app/dashboard/[[...path]]/gaming-v7-intake.jsx',import.meta.url),'utf8');
-  assert.ok(form.includes("adminApi('gaming-v7/intake',jsonRequest('POST'"));
+  assert.ok(form.includes("adminApi('funny-reels',jsonRequest('POST'"));
   assert.ok(!form.includes('max_clips'));
 });

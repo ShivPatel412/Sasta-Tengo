@@ -18,8 +18,8 @@ test('retired dashboard sections redirect and Gaming Studio uses configured acco
 test('Gaming Studio uses one shared intake without enabling the direct dispatcher',async()=>{
  const source=await readFile(new URL('../app/dashboard/[[...path]]/funny-reels-studio.jsx',import.meta.url),'utf8');
  const api=await readFile(new URL('../app/api/admin/funny-reels/route.js',import.meta.url),'utf8');
- assert.match(source,/section==='dashboard' && <>\s*<GamingVideoIntake\/>/);
+ assert.match(source,/section==='dashboard' && <>\s*<GamingVideoIntake /);
  assert.doesNotMatch(source,/GamingV7Progress|production:'V7 production'|Intake paused/);
- assert(api.includes('reelSubmission.parse'));
+ assert(api.includes('submitGamingVideo(owner.id'));
  assert(!api.includes('submitReelJob('));
 });
