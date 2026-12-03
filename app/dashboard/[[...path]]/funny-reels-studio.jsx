@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import {RefreshCw,Settings} from 'lucide-react';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {gamingSnapshot} from '../../../lib/gaming-studio.mjs';
+import {CalibrationReview} from './gaming-calibration';
 import {captionModes} from '../../../lib/gaming-caption-mode.mjs';
 import {date,observeActivity,StudioSubnav,QueueStats,CurrentJob,QueuePanel,LiveExecution,RunHistory,SystemLogs} from './gaming-execution';
 import {queueView} from './gaming-queue.mjs';
@@ -149,6 +150,7 @@ export default function FunnyReelsStudio({readOnly}) {
         <div><dt>RAM in use</dt><dd>{data?.health.ram_used!=null?`${gib(data.health.ram_used)} / ${gib(data.health.ram_total)}`:'Unavailable'}</dd></div>
       </dl></section>
     </>}
+    {tab==='Reels'&&<details><summary>One-time AI calibration review</summary><CalibrationReview readOnly={readOnly}/></details>}
     {tab==='Reels'&&<ReelLibrary clips={[...jobs.flatMap(job=>job.private_reels??[]),...(publishing?.clips??[])]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}
     {tab==='Logs'&&<StudioSubnav label="Log views" items={logTabs} value={logTab} onChange={setLogTab}/>}
     {tab==='Logs'&&logTab==='Run History'&&<RunHistory jobs={jobs} selected={selected} onSelect={setSelected} now={now} events={activity}
