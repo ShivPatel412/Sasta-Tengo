@@ -18,8 +18,17 @@ function ReelList({entries,empty,showDate=false}) {
       {[...new Map(releases.map(release=>[release.status+release.at,release])).values()].map(({at,status})=>
         <span key={status+at}>{status} <time dateTime={at}>{(showDate?dateFormat:timeFormat).format(new Date(at))} IST</time></span>)}
     </div>
+    {clip.render_status==='PRIVATE_RENDERED'&&<div>
+      <p className="gaming-meta">Private · Unapproved · {clip.qa_status?.replaceAll('_',' ').toLowerCase()||'QA pending'}</p>
+      <video controls preload="metadata" poster={clip.cover} src={clip.preview} style={{maxWidth:270,width:'100%'}}/>
+      <p><a href={clip.download}>Download private reel</a></p>
+    </div>}
     <details><summary>Reel details</summary>
-      <dl><div><dt>Caption Mode</dt><dd>{clip.caption_mode==='none'?'No captions':clip.caption_mode==='full'?'Full captions':clip.caption_mode==='selective'?'Selective captions':'Not reported'}</dd></div>
+      <dl>{clip.render_status==='PRIVATE_RENDERED'&&<>
+        <div><dt>Duration</dt><dd>{clip.duration_seconds} sec</dd></div>
+        <div><dt>Resolution</dt><dd>{clip.width} × {clip.height} · {clip.fps} FPS</dd></div>
+        <div><dt>QA</dt><dd>{clip.qa_status?.replaceAll('_',' ').toLowerCase()}</dd></div>
+      </>}<div><dt>Caption Mode</dt><dd>{clip.caption_mode==='none'?'No captions':clip.caption_mode==='full'?'Full captions':clip.caption_mode==='selective'?'Selective captions':'Not reported'}</dd></div>
       {clip.caption_fallback_reason&&<div><dt>Caption fallback</dt><dd>{clip.caption_fallback_reason.replaceAll('_',' ').toLowerCase()}</dd></div>}</dl>
     </details></div>
     <div className="gaming-calendar-platforms">{Object.entries(platforms).map(([key,{Icon,label}])=>{
@@ -83,7 +92,7 @@ export function ReelLibrary({clips,available,category,onChange}) {
     const scheduled=(clip.schedule??[]).filter(release=>release.platform?!clip[release.platform]:!(clip.instagram&&clip.youtube));
     if(category==='Published'&&publications.length)return [{clip,releases:publications.filter(item=>Number.isFinite(Date.parse(item.at)))}];
     if(category==='Scheduled'&&scheduled.length)return [{clip,releases:scheduled.map(release=>({...release,status:'Scheduled'}))}];
-    if(category==='Draft'&&!publications.length&&!scheduled.length&&(clip.render_status==='RENDERED'||clip.delivery?.awaitingDate))return [{clip,releases:[]}];
+    if(category==='Draft'&&!publications.length&&!scheduled.length&&(['RENDERED','PRIVATE_RENDERED'].includes(clip.render_status)||clip.delivery?.awaitingDate))return [{clip,releases:[]}];
     return [];
   });
   if(category==='Scheduled')entries.sort((a,b)=>a.releases[0].at.localeCompare(b.releases[0].at));

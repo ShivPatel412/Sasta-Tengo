@@ -149,7 +149,7 @@ export default function FunnyReelsStudio({readOnly}) {
         <div><dt>RAM in use</dt><dd>{data?.health.ram_used!=null?`${gib(data.health.ram_used)} / ${gib(data.health.ram_total)}`:'Unavailable'}</dd></div>
       </dl></section>
     </>}
-    {tab==='Reels'&&<ReelLibrary clips={publishing?.clips??[]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}
+    {tab==='Reels'&&<ReelLibrary clips={[...jobs.flatMap(job=>job.private_reels??[]),...(publishing?.clips??[])]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}
     {tab==='Logs'&&<StudioSubnav label="Log views" items={logTabs} value={logTab} onChange={setLogTab}/>}
     {tab==='Logs'&&logTab==='Run History'&&<RunHistory jobs={jobs} selected={selected} onSelect={setSelected} now={now} events={activity}
       disabled={controlsDisabled} onAction={act}/>}
