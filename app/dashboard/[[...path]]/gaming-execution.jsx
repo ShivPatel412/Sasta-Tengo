@@ -102,14 +102,15 @@ function StageProgress({job}) {
   const m=job.metrics;
   const transcription=job.stage==='transcription';
   const analysis=job.stage==='analysis';
-  const total=transcription?m.segments_planned:analysis?m.analysis_planned:null;
-  const done=transcription?m.segments_complete:analysis?m.analysis_complete:null;
+  const quality=job.stage==='quality';
+  const total=transcription?m.segments_planned:analysis?m.analysis_planned:quality?m.quality_visual_batches_planned:null;
+  const done=transcription?m.segments_complete:analysis?m.analysis_complete:quality?m.quality_visual_batches_completed:null;
   const measured=Number.isFinite(done)&&Number.isFinite(total)&&total>0&&done>=0&&done<=total;
   return <div className="gaming-live-progress">
     <div className="gaming-row"><div><span className="gaming-meta">Current stage</span><h3>{stages[job.stage]}</h3></div>
-      {measured&&<strong className="gaming-live-percent">{Math.round(done/total*100)}%</strong>}</div>
-    {measured?<><progress aria-label={stages[job.stage]+' progress'} value={done} max={total}/>
-      <div className="gaming-row gaming-meta"><span>{done} / {total} segments completed</span><span>{total-done} remaining</span></div></>
+      {measured&&!quality&&<strong className="gaming-live-percent">{Math.round(done/total*100)}%</strong>}</div>
+    {measured?<><progress aria-label={quality?'Visual QA sampling progress':stages[job.stage]+' progress'} value={done} max={total}/>
+      <div className="gaming-row gaming-meta"><span>{done} / {total} {quality?'visual QA batches assessed':'segments completed'}</span><span>{total-done} remaining</span></div></>
       :job.stages[job.stage]==='RUNNING'?<><progress aria-label={stages[job.stage]+' in progress'}/>
         <p className="gaming-meta">In progress · percentage unavailable</p></>
       :<p className="gaming-meta">Stage progress unavailable</p>}
@@ -147,6 +148,8 @@ function RunDetails({job,now,live=false}) {
     {job.caption_fallback_reason&&<div><dt>Caption fallback</dt><dd>{status(job.caption_fallback_reason)}</dd></div>}
     <div><dt>Manual retries</dt><dd>{job.attempts??'—'}</dd></div>
     <div><dt>Automatic recovery</dt><dd>{job.recovery_attempts??0} / 3</dd></div>
+    {job.audio_repair_status&&<div><dt>Audio repair</dt><dd>{job.audio_repair_attempts??0} / 3 · {status(job.audio_repair_status)}</dd></div>}
+    {!!job.audio_blockers?.length&&<div><dt>Audio evidence blockers</dt><dd>{job.audio_blockers.map(status).join(', ')}</dd></div>}
     <div><dt>Last worker update</dt><dd>{date(job.updated)}</dd></div>
     {!live&&<div><dt>Job ID</dt><dd>{job.id}</dd></div>}
   </dl>;
