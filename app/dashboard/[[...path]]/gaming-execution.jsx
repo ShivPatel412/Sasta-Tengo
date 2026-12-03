@@ -134,7 +134,8 @@ function RunDetails({job,now,live=false}) {
     <div><dt>Caption Mode</dt><dd>{job.caption_mode==='none'?'No captions':job.caption_mode==='full'?'Full captions':job.caption_mode==='selective'?'Selective captions':'Not selected'}</dd></div>
     <div><dt>Requested caption mode</dt><dd>{captionModes[job.caption_preference]??'Not reported'}</dd></div>
     {job.caption_fallback_reason&&<div><dt>Caption fallback</dt><dd>{status(job.caption_fallback_reason)}</dd></div>}
-    <div><dt>Retries</dt><dd>{job.attempts??'—'}</dd></div>
+    <div><dt>Manual retries</dt><dd>{job.attempts??'—'}</dd></div>
+    <div><dt>Automatic recovery</dt><dd>{job.recovery_attempts??0} / 3</dd></div>
     <div><dt>Last worker update</dt><dd>{date(job.updated)}</dd></div>
     {!live&&<div><dt>Job ID</dt><dd>{job.id}</dd></div>}
   </dl>;
