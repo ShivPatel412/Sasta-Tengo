@@ -1,5 +1,7 @@
 import {useState} from 'react';
+import {Inbox} from './dashboard-icons';
 import {stages} from '../../../lib/gaming-v71.mjs';
+import {stageCount} from './gaming-queue.mjs';
 
 const timeZone='Asia/Kolkata';
 const dateTime=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone});
@@ -15,8 +17,6 @@ function duration(ms) {
 const groups=[['Source and analysis',0,5],['Reel production',5,10],['Quality and approval',10,13],['Delivery',13,17]];
 const actions={pause:'Pause job',resume:'Resume job',retry:'Retry failed stage',cancel:'Cancel job'};
 const executionUrl='https://n8n.shivpatel.in/workflow/wHd3TZVO26QOU5I9/executions/';
-const activeStates=['RUNNING','CHECKPOINTED','RETRYING'];
-export const liveJob=jobs=>jobs.find(job=>job.state==='RUNNING')??jobs.find(job=>activeStates.includes(job.state));
 const matches=(query,...values)=>query.trim().toLowerCase().split(/\s+/).every(term=>values.join(' ').toLowerCase().includes(term));
 const warningStates=['HOLD','PAUSED','RETRYING','REJECTED'];
 const technicalSeverity=job=>job.state==='FAILED'?'Error':job.code||warningStates.includes(job.state)?'Warning':'Info';
@@ -53,24 +53,49 @@ function JobActions({job,disabled,onAction}) {
     <button type="button" key={action} disabled={disabled} onClick={()=>onAction(job.id,action)}>{actions[action]}</button>)}</div>;
 }
 
-export function QueuePanel({jobs,current,loaded,disabled,onAction,onLive}) {
-  const upcoming=jobs.filter(job=>['QUEUED','PAUSED','CONFIRMATION_PENDING'].includes(job.state)).reverse();
-  let position=0;
+export function QueueStats({kpis,online}) {
+  return <dl className="gaming-queue-stats" aria-label="Queue totals">{kpis.map(([label,count])=>
+    <div key={label}><dt>{label}</dt><dd>{online?count:'—'}</dd></div>)}</dl>;
+}
+
+export function CurrentJob({job,online,startAvailable,loaded,onLive}) {
+  const summary=!loaded?'Loading job status…':!online?'Worker status unavailable':
+    startAvailable?'Worker idle':job?'Execution unresolved':'Waiting for the next job';
   return <section className="gaming-card gaming-compact">
-    <div className="gaming-row"><h2>Upcoming jobs</h2>{current&&<button type="button" onClick={onLive}>Live Execution</button>}</div>
-    {current?<div className="gaming-step gaming-queue-current"><span>Current job · {current.title||current.video_id}</span>
-      <strong>{stages[current.stage]} · {status(current.state)}</strong></div>:<p>No job is processing</p>}
+    <div className="gaming-row"><h2>Current Job</h2>
+      {(!job||!online||startAvailable)&&<span className="gaming-meta">{summary}</span>}</div>
+    {job&&<div className="gaming-current-job">
+      <SourceHeader job={job}/>
+      <div className="gaming-current-progress">
+        <span className="gaming-meta">Current stage</span><strong>{stages[job.stage]}</strong>
+        <OverallProgress job={job}/>
+      </div>
+      <button type="button" className="gaming-view-execution" onClick={()=>onLive(job.id)}>View Execution</button>
+    </div>}
+  </section>;
+}
+
+export function QueuePanel({upcoming,loaded,online,disabled,onAction}) {
+  return <section className="gaming-card gaming-compact"><h2>Upcoming jobs</h2>
     {upcoming.length?<div className="gaming-table-scroll" tabIndex={0} role="region" aria-label="Upcoming job table">
       <table className="gaming-data-table"><thead><tr>
         {['Position','Video','Source ID','Duration','Status','Actions'].map(label=><th scope="col" key={label}>{label}</th>)}
-      </tr></thead><tbody>{upcoming.map(job=><tr key={job.id}>
-        <td>{job.state==='QUEUED'?++position:'—'}</td>
+      </tr></thead><tbody>{upcoming.map(({job,position})=><tr key={job.id}>
+        <td>{online?(position??'—'):'—'}</td>
         <td><div className="gaming-table-source"><Thumbnail job={job}/><span>{title(job)}</span></div></td>
         <td>{job.video_id}</td><td>{duration(job.duration_ms)}</td><td>{status(job.state)}</td>
         <td><JobActions job={job} disabled={disabled} onAction={onAction}/></td>
       </tr>)}</tbody></table>
-    </div>:<p>{loaded?'No upcoming jobs':'Loading queue…'}</p>}
+    </div>:<div className="gaming-queue-empty"><span aria-hidden="true"><Inbox size={24}/></span>
+      <p>{!loaded?'Loading queue…':online?'No upcoming jobs':'Queue status unavailable'}</p></div>}
   </section>;
+}
+
+function OverallProgress({job}) {
+  const {done,total}=stageCount(job);
+  if(!total)return <span className="gaming-meta">Overall progress unavailable</span>;
+  return <div className="gaming-overall-progress"><span className="gaming-meta">{done} / {total} stages resolved · {Math.round(done/total*100)}%</span>
+    <progress aria-label="Overall stage progress" value={done} max={total}/></div>;
 }
 
 function StageProgress({job}) {
@@ -134,13 +159,16 @@ function ActivityList({events,empty}) {
   </li>)}</ul>;
 }
 
-export function LiveExecution({job,loaded,now,events,disabled,onAction,onHistory}) {
-  return <section className="gaming-card gaming-compact"><h2>Live Execution</h2>
+export function LiveExecution({job,unresolved,onSelect,loaded,online,now,events,disabled,onAction,onHistory}) {
+  return <section className="gaming-card gaming-compact"><div className="gaming-row"><h2>Live Execution</h2>
+    {unresolved.length>1&&<label className="gaming-unresolved-select">Unresolved execution <select value={job.id} onChange={event=>onSelect(event.target.value)}>
+      {unresolved.map(item=><option key={item.id} value={item.id}>{item.execution_id?'#'+item.execution_id+' · ':''}{item.title||item.video_id} · {status(item.state)}</option>)}
+    </select></label>}</div>
     {job?<><SourceHeader job={job}/><StageProgress job={job}/><Issue job={job}/>
       <RunDetails job={job} now={now} live/><JobActions job={job} disabled={disabled} onAction={onAction}/>
       <Pipeline job={job}/>
-      <details><summary>Recent activity</summary><ActivityList events={events.filter(event=>event.id===job.id).slice(0,5)} empty="No worker updates yet"/></details>
-    </>:<div className="gaming-row"><p>{loaded?'No job is currently processing':'Loading execution…'}</p>
+      <details className="gaming-recent-activity"><summary>Recent activity</summary><ActivityList events={events.filter(event=>event.id===job.id).slice(0,5)} empty="No worker updates yet"/></details>
+    </>:<div className="gaming-row"><p>{!loaded?'Loading execution…':online?'No unresolved execution':'Worker status unavailable'}</p>
       {loaded&&<button type="button" onClick={onHistory}>Open Run History</button>}</div>}
   </section>;
 }

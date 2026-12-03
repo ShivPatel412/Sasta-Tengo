@@ -238,3 +238,30 @@
 .gaming-activity{list-style:none;padding:0}
 .gaming-activity li{padding:8px 0;border-bottom:1px solid var(--line)}
 @container (min-width:720px){.gaming-run-filters{grid-template-columns:2fr 1fr 1fr}}
+.gaming-studio .gaming-queue-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gaming-queue-stats div{padding:8px 12px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
+.gaming-queue-stats dt{font-size:12px}
+.gaming-queue-stats dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.gaming-queue-intake{max-width:none;gap:8px}
+.gaming-intake-controls{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px}
+.gaming-intake-controls .gaming-settings-button{width:100%;padding:0;display:grid;place-items:center}
+.gaming-current-job,.gaming-current-progress,.gaming-overall-progress,.gaming-unresolved-select{display:grid;gap:4px}
+.gaming-current-job{gap:12px;align-items:center}
+.gaming-current-job>.gaming-row{align-items:flex-start}
+.gaming-current-progress strong{color:var(--gaming-primary)}
+.gaming-overall-progress progress{width:100%;height:6px;accent-color:var(--gaming-primary)}
+.gaming-studio .gaming-view-execution{justify-self:start;color:var(--gaming-primary)}
+.gaming-queue-empty{display:flex;gap:12px;align-items:center;padding:8px 0}
+.gaming-queue-empty>span{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center}
+.gaming-unresolved-select{justify-self:start;max-width:100%}
+.gaming-studio .gaming-unresolved-select select{min-height:36px;padding-block:4px}
+.gaming-studio .gaming-recent-activity summary{min-height:32px;padding-block:4px}
+@container (min-width:680px){
+  .gaming-current-job{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto}
+  .gaming-unresolved-select{display:flex;align-items:center;gap:8px}
+}
+@container (max-width:479px){
+  .gaming-studio .gaming-queue-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gaming-intake-controls{grid-template-columns:minmax(0,1fr) 44px}
+  .gaming-intake-controls input{grid-column:1/-1}
+}

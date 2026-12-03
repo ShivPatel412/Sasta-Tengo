@@ -1,10 +1,11 @@
 'use client';
 
 import {useEffect,useState} from 'react';
-import {RefreshCw} from 'lucide-react';
+import {RefreshCw,Settings} from 'lucide-react';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {gamingSnapshot} from '../../../lib/gaming-studio.mjs';
-import {date,liveJob,observeActivity,StudioSubnav,QueuePanel,LiveExecution,RunHistory,SystemLogs} from './gaming-execution';
+import {date,observeActivity,StudioSubnav,QueueStats,CurrentJob,QueuePanel,LiveExecution,RunHistory,SystemLogs} from './gaming-execution';
+import {queueView} from './gaming-queue.mjs';
 import {PublishingCalendar,ReelLibrary} from './gaming-publishing';
 import './gaming-studio.css';
 
@@ -22,9 +23,13 @@ export default function FunnyReelsStudio({readOnly}) {
   const [reelCategory,setReelCategory]=useState('Draft');
   const [executionTab,setExecutionTab]=useState(executionTabs[0]),[logTab,setLogTab]=useState(logTabs[0]);
   const [activity,setActivity]=useState([]);
+  const [liveSelection,setLiveSelection]=useState(null);
   const needsPublishing=tab==='Overview'||tab==='Reels';
   const jobs=data?.jobs??[];
-  const current=liveJob(jobs);
+  const online=data?.online===true&&!error;
+  const {unresolved,upcoming,kpis,startAvailable}=queueView(jobs,online);
+  const current=unresolved[0];
+  const live=unresolved.find(job=>job.id===liveSelection)??current;
   const controlsDisabled=busy||readOnly;
   const act=(id,action)=>send({action,request_id:id});
   useEffect(()=>{
@@ -96,25 +101,31 @@ export default function FunnyReelsStudio({readOnly}) {
     {message&&<p role="status">{message}</p>}
     {tab==='Execution'&&<StudioSubnav label="Execution views" items={executionTabs} value={executionTab} onChange={item=>{setMessage('');setExecutionTab(item);}}/>}
     {tab==='Execution'&&executionTab==='Job Queue'&&<>
-      <section className="gaming-card gaming-compact">
+      <QueueStats kpis={kpis} online={online}/>
+      <section className="gaming-card gaming-compact gaming-add-video">
         <h2>Add a video</h2>
-        <form className="gaming-intake-form" onSubmit={submit}>
+        <form className="gaming-intake-form gaming-queue-intake" onSubmit={submit}>
           <label htmlFor="gaming-source">YouTube video or livestream URL</label>
+          <div className="gaming-intake-controls">
           <input id="gaming-source" type="url" required maxLength={500} value={url} disabled={busy||readOnly}
             placeholder="https://www.youtube.com/watch?v=…" onChange={event=>{setUrl(event.target.value);setRequestId(null);}}/>
+          <button disabled={busy||readOnly||!rights||!url.trim()}>{busy?'Submitting…':startAvailable?'Start Processing':'Add to Queue'}</button>
+          <button type="button" className="gaming-settings-button" popoverTarget="gaming-processing-settings"
+            aria-label="Processing settings" title="Processing settings"><Settings size={16} aria-hidden="true"/></button>
+          </div>
           <label className="gaming-intake-rights"><input type="checkbox" required checked={rights} disabled={busy||readOnly}
             onChange={event=>setRights(event.target.checked)}/> I have permission to process this video.</label>
-          <button disabled={busy||readOnly||!rights||!url.trim()}>{busy?'Submitting…':'Start Processing'}</button>
         </form>
-        <button type="button" className="gaming-settings-button" popoverTarget="gaming-processing-settings">Processing settings</button>
         <div id="gaming-processing-settings" className="gaming-settings-popover" popover="auto">
           <h3>Processing settings</h3><p>Local AI · 45–60 sec · 1080 × 1920 · 60 FPS · 70:30 · NVENC · 80/100 minimum · private</p>
           <button type="button" popoverTarget="gaming-processing-settings" popoverTargetAction="hide">Done</button>
         </div>
       </section>
-      <QueuePanel jobs={jobs} current={current} loaded={Boolean(data)} disabled={controlsDisabled} onAction={act} onLive={()=>setExecutionTab(executionTabs[1])}/>
+      <CurrentJob job={current} loaded={Boolean(data)} online={online} startAvailable={startAvailable}
+        onLive={id=>{setLiveSelection(id);setMessage('');setExecutionTab(executionTabs[1]);}}/>
+      <QueuePanel upcoming={upcoming} loaded={Boolean(data)} online={online} disabled={controlsDisabled} onAction={act}/>
     </>}
-    {tab==='Execution'&&executionTab==='Live Execution'&&<LiveExecution job={current} loaded={Boolean(data)} now={now}
+    {tab==='Execution'&&executionTab==='Live Execution'&&<LiveExecution job={live} unresolved={unresolved} onSelect={setLiveSelection} loaded={Boolean(data)} online={online} now={now}
       events={activity} disabled={controlsDisabled} onAction={act} onHistory={()=>{setLogTab(logTabs[0]);setSelected(jobs[0]?.id??null);setTab('Logs');}}/>}
     {tab==='Overview'&&<>
       <section className="gaming-card gaming-overview-stats"><h2>Overview</h2><dl className="gaming-v71-grid">
