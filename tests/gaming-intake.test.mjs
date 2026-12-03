@@ -17,7 +17,7 @@ test('only the retained V7.1 controller receives validated private intake',async
   const result=await submitGamingVideo(5,input,{env,run,send:async(url,options)=>{
     assert.equal(url,'https://n8n.shivpatel.in/webhook/shiv-gaming-v71');
     assert.equal(options.redirect,'error');
-    assert.deepEqual(JSON.parse(options.body),{request_id:id,video_id:'V7fixture01',action:'start',rights_confirmed:true});
+    assert.deepEqual(JSON.parse(options.body),{request_id:id,video_id:'V7fixture01',action:'start',rights_confirmed:true,caption_mode:'automatic'});
     return Response.json(receipt);
   }});
   assert.equal(result.execution_id,'12345');
@@ -61,4 +61,27 @@ test('matching verified worker hold and exact counts reach the owner',()=>{
   assert.equal(view.jobs[0].execution_id,'12345');
   assert.equal(view.jobs[0].stages.youtube,'DISABLED');
   assert.equal(view.counts.rendered,0);
+});
+
+test('caption preference reaches the backend and unsafe preferences never dispatch',async()=>{
+  for(const caption_mode of ['automatic','full','selective','none']){
+    await submitGamingVideo(5,{...input,caption_mode},{env,run:db().run,send:async(url,options)=>{
+      assert.equal(JSON.parse(options.body).caption_mode,caption_mode);
+      return Response.json(receipt);
+    }});
+  }
+  await assert.rejects(submitGamingVideo(5,{...input,caption_mode:'none;id'},
+    {env,run:()=>assert.fail('invalid mode reached storage'),send:()=>assert.fail('invalid mode dispatched')}),{status:422});
+});
+
+test('caption resolution and fallback reason come from the exact worker job',()=>{
+  const now=Date.now();
+  const view=gamingWorkspace({updated_at:new Date(now).toISOString(),automations:{gaming_v71:{
+    schema:'v7-dashboard-feed-v1',jobs:[{id,video_id:row.video_id,state:'HOLD',stage:'layout',
+      caption_preference:'automatic',caption_mode:'none',caption_fallback_reason:'FULL_AND_SELECTIVE_UNVERIFIED',
+      caption_generation_status:'RESOLVED_BY_AUTHORIZED_FALLBACK',stages:{captions:'RESOLVED_FALLBACK'}}]
+  }}},[row],now).jobs[0];
+  assert.equal(view.caption_mode,'none');
+  assert.equal(view.caption_fallback_reason,'FULL_AND_SELECTIVE_UNVERIFIED');
+  assert.equal(view.stages.captions,'RESOLVED_FALLBACK');
 });

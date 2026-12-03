@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Inbox} from './dashboard-icons';
 import {stages} from '../../../lib/gaming-v71.mjs';
+import {captionModes} from '../../../lib/gaming-caption-mode.mjs';
 import {stageCount} from './gaming-queue.mjs';
 
 const timeZone='Asia/Kolkata';
@@ -130,6 +131,9 @@ function RunDetails({job,now,live=false}) {
     <div><dt>Source duration</dt><dd>{duration(job.duration_ms)}</dd></div>
     <div><dt>Started</dt><dd>{date(job.started)}</dd></div>
     <div><dt>Elapsed</dt><dd>{Number.isFinite(elapsed)&&elapsed>=0?duration(elapsed):'—'}</dd></div>
+    <div><dt>Caption Mode</dt><dd>{job.caption_mode==='none'?'No captions':job.caption_mode==='full'?'Full captions':job.caption_mode==='selective'?'Selective captions':'Not selected'}</dd></div>
+    <div><dt>Requested caption mode</dt><dd>{captionModes[job.caption_preference]??'Not reported'}</dd></div>
+    {job.caption_fallback_reason&&<div><dt>Caption fallback</dt><dd>{status(job.caption_fallback_reason)}</dd></div>}
     <div><dt>Retries</dt><dd>{job.attempts??'—'}</dd></div>
     <div><dt>Last worker update</dt><dd>{date(job.updated)}</dd></div>
     {!live&&<div><dt>Job ID</dt><dd>{job.id}</dd></div>}

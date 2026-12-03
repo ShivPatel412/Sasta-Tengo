@@ -24,5 +24,5 @@ export function queueView(jobs,online) {
 
 export function stageCount(job) {
   const states=Object.values(job.stages).filter(state=>state!=='DISABLED');
-  return {done:states.filter(state=>['COMPLETED','SKIPPED'].includes(state)).length,total:states.length};
+  return {done:states.filter(state=>['COMPLETED','SKIPPED','RESOLVED_FALLBACK'].includes(state)).length,total:states.length};
 }

@@ -17,7 +17,11 @@ function ReelList({entries,empty,showDate=false}) {
     <div><strong>{clip.title||'Generated reel'}</strong><div className="gaming-calendar-times">
       {[...new Map(releases.map(release=>[release.status+release.at,release])).values()].map(({at,status})=>
         <span key={status+at}>{status} <time dateTime={at}>{(showDate?dateFormat:timeFormat).format(new Date(at))} IST</time></span>)}
-    </div></div>
+    </div>
+    <details><summary>Reel details</summary>
+      <dl><div><dt>Caption Mode</dt><dd>{clip.caption_mode==='none'?'No captions':clip.caption_mode==='full'?'Full captions':clip.caption_mode==='selective'?'Selective captions':'Not reported'}</dd></div>
+      {clip.caption_fallback_reason&&<div><dt>Caption fallback</dt><dd>{clip.caption_fallback_reason.replaceAll('_',' ').toLowerCase()}</dd></div>}</dl>
+    </details></div>
     <div className="gaming-calendar-platforms">{Object.entries(platforms).map(([key,{Icon,label}])=>{
       const published=clip[key]?.url;
       if(published)return <a key={key} href={published} target="_blank" rel="noopener noreferrer" aria-label={'Open '+label+' post'} title={label}><Icon size={16} aria-hidden="true"/></a>;

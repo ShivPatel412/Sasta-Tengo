@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import {RefreshCw,Settings} from 'lucide-react';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {gamingSnapshot} from '../../../lib/gaming-studio.mjs';
+import {captionModes} from '../../../lib/gaming-caption-mode.mjs';
 import {date,observeActivity,StudioSubnav,QueueStats,CurrentJob,QueuePanel,LiveExecution,RunHistory,SystemLogs} from './gaming-execution';
 import {queueView} from './gaming-queue.mjs';
 import {PublishingCalendar,ReelLibrary} from './gaming-publishing';
@@ -21,6 +22,7 @@ export default function FunnyReelsStudio({readOnly}) {
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const [refreshing,setRefreshing]=useState(false),[publishing,setPublishing]=useState(null);
   const [reelCategory,setReelCategory]=useState('Draft');
+  const [captionMode,setCaptionMode]=useState('automatic');
   const [executionTab,setExecutionTab]=useState(executionTabs[0]),[logTab,setLogTab]=useState(logTabs[0]);
   const [activity,setActivity]=useState([]);
   const [liveSelection,setLiveSelection]=useState(null);
@@ -84,7 +86,7 @@ export default function FunnyReelsStudio({readOnly}) {
     if(busy||readOnly)return;
     const id=requestId??crypto.randomUUID();
     setRequestId(id);
-    send({request_id:id,youtube_url:url,rights_confirmed:rights});
+    send({request_id:id,youtube_url:url,rights_confirmed:rights,caption_mode:captionMode});
   }
   return <div className={tab==='Overview'?'gaming-studio gaming-studio-overview':'gaming-studio'}>
     <div className="gaming-row gaming-status">
@@ -118,6 +120,9 @@ export default function FunnyReelsStudio({readOnly}) {
         </form>
         <div id="gaming-processing-settings" className="gaming-settings-popover" popover="auto">
           <h3>Processing settings</h3><p>Local AI · 45–60 sec · 1080 × 1920 · 60 FPS · 70:30 · NVENC · 80/100 minimum · private</p>
+          <label>Caption Mode <select value={captionMode} disabled={busy||readOnly} onChange={event=>{setCaptionMode(event.target.value);setRequestId(null);}}>
+            {Object.entries(captionModes).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select></label>
           <button type="button" popoverTarget="gaming-processing-settings" popoverTargetAction="hide">Done</button>
         </div>
       </section>
