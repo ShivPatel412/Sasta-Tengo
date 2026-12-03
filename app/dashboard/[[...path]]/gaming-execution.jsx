@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Inbox} from './dashboard-icons';
 import {stages} from '../../../lib/gaming-v71.mjs';
 import {captionModes} from '../../../lib/gaming-caption-mode.mjs';
@@ -15,7 +15,6 @@ function duration(ms) {
   const seconds=Math.floor(ms/1000);
   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(value=>String(value).padStart(2,'0')).join(':');
 }
-const groups=[['Source and analysis',0,5],['Reel production',5,10],['Quality and approval',10,13],['Delivery',13,17]];
 const actions={pause:'Pause job',resume:'Resume job',retry:'Retry failed stage',cancel:'Cancel job'};
 const executionUrl='https://n8n.shivpatel.in/workflow/wHd3TZVO26QOU5I9/executions/';
 const matches=(query,...values)=>query.trim().toLowerCase().split(/\s+/).every(term=>values.join(' ').toLowerCase().includes(term));
@@ -111,17 +110,29 @@ function StageProgress({job}) {
       {measured&&<strong className="gaming-live-percent">{Math.round(done/total*100)}%</strong>}</div>
     {measured?<><progress aria-label={stages[job.stage]+' progress'} value={done} max={total}/>
       <div className="gaming-row gaming-meta"><span>{done} / {total} segments completed</span><span>{total-done} remaining</span></div></>
+      :job.stages[job.stage]==='RUNNING'?<><progress aria-label={stages[job.stage]+' in progress'}/>
+        <p className="gaming-meta">In progress · percentage unavailable</p></>
       :<p className="gaming-meta">Stage progress unavailable</p>}
   </div>;
 }
 
 function Pipeline({job}) {
-  const ordered=Object.entries(stages);
-  return <div className="gaming-pipeline-groups" aria-label="17-stage processing pipeline">{groups.map(([label,start,end])=>
-    <section key={label}><h3>{label}</h3><ol start={start+1} role="list">{ordered.slice(start,end).map(([key,name],index)=>
-      <li key={key} aria-current={job.stage===key?'step':undefined}>
-        <span className="gaming-meta">{start+index+1}</span><span>{name}</span><strong>{status(job.stages[key])}</strong>
-      </li>)}</ol></section>)}</div>;
+  const row=useRef(null);
+  const active=useRef(null);
+  useEffect(()=>{
+    const scroll=row.current, step=active.current;
+    if(!scroll||!step)return;
+    const viewport=scroll.getBoundingClientRect(), bounds=step.getBoundingClientRect();
+    if(bounds.left<viewport.left||bounds.right>viewport.right){
+      scroll.scrollLeft+=bounds.left-viewport.left-(scroll.clientWidth-bounds.width)/2;
+    }
+  },[job.id,job.stage]);
+  return <div ref={row} className="gaming-pipeline-scroll" tabIndex={0} role="region" aria-label="17-stage processing pipeline">
+    <ol className="gaming-pipeline-line" role="list">{Object.entries(stages).map(([key,name],index)=>
+      <li key={key} ref={job.stage===key?active:null} aria-current={job.stage===key?'step':undefined}>
+        <span className="gaming-meta">{index+1}</span><span>{name}</span><strong>{status(job.stages[key])}</strong>
+      </li>)}</ol>
+  </div>;
 }
 
 function RunDetails({job,now,live=false}) {
@@ -169,9 +180,8 @@ export function LiveExecution({job,unresolved,onSelect,loaded,online,now,events,
     {unresolved.length>1&&<label className="gaming-unresolved-select">Unresolved execution <select value={job.id} onChange={event=>onSelect(event.target.value)}>
       {unresolved.map(item=><option key={item.id} value={item.id}>{item.execution_id?'#'+item.execution_id+' · ':''}{item.title||item.video_id} · {status(item.state)}</option>)}
     </select></label>}</div>
-    {job?<><SourceHeader job={job}/><StageProgress job={job}/><Issue job={job}/>
+    {job?<><SourceHeader job={job}/><Pipeline job={job}/><StageProgress job={job}/><Issue job={job}/>
       <RunDetails job={job} now={now} live/><JobActions job={job} disabled={disabled} onAction={onAction}/>
-      <Pipeline job={job}/>
       <details className="gaming-recent-activity"><summary>Recent activity</summary><ActivityList events={events.filter(event=>event.id===job.id).slice(0,5)} empty="No worker updates yet"/></details>
     </>:<div className="gaming-row"><p>{!loaded?'Loading execution…':online?'No unresolved execution':'Worker status unavailable'}</p>
       {loaded&&<button type="button" onClick={onHistory}>Open Run History</button>}</div>}
@@ -201,7 +211,7 @@ export function RunHistory({jobs,selected,onSelect,now,disabled,onAction,events}
         <td>{date(item.started||item.updated)}</td><td>{status(item.state)}</td>
       </tr>)}</tbody></table></div>:<p>{jobs.length?'No matching runs':'No execution records reported yet'}</p>}
     {job&&<div className="gaming-run-details"><SourceHeader job={job}/><Issue job={job}/><RunDetails job={job} now={now}/>
-      <StageProgress job={job}/><Pipeline job={job}/><JobActions job={job} disabled={disabled} onAction={onAction}/>
+      <Pipeline job={job}/><StageProgress job={job}/><JobActions job={job} disabled={disabled} onAction={onAction}/>
       <details><summary>Reported activity</summary><ActivityList events={events.filter(event=>event.id===job.id)} empty="No worker updates reported"/></details>
       {(job.metrics.segments_failed!=null||job.metrics.segments_reused!=null||job.metrics.downloaded_this_run!=null)&&
         <p className="gaming-meta">{[
