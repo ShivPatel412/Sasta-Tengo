@@ -1,0 +1,406 @@
+--- a/scripts/v71_auto_private_preview.py
++++ b/scripts/v71_auto_private_preview.py
+@@ -67,6 +67,9 @@
+             "dense_receipt":{"path":str(path),"sha256":sha256(path)}}
+ 
+ def private_preview(source,candidate,geometry,job,caption_mode):
++    if geometry.get("mode")=="complete_source_fit":
++        from v72_automatic_padded_preview import private_preview as padded_preview
++        return padded_preview(source,candidate,geometry,job,caption_mode)
+     from caption_modes import mode,choose
+     from render_edit import render as render_clean
+     from v7_gain_only import normalize
+--- a/scripts/v71_automatic_framing.py
++++ b/scripts/v71_automatic_framing.py
+@@ -39,7 +39,7 @@
+     script=ROOT/"worker/reaction-vision/automatic_calibration.py"
+     binding={"source_sha256":source["sha256"],"candidate_id":candidate["candidate_id"],"interval":[start,end],
+         "runtime":runtime,"implementation_sha256":sha256(script),"planner_sha256":sha256(Path(__file__)),
+-        "gameplay_boundary_sha256":sha256(script.with_name("gameplay_framing.py")),"fixture_transform":transform}
++        "overlay_boundary_sha256":sha256(script.with_name("overlay_bounds.py")),"gameplay_boundary_sha256":sha256(script.with_name("gameplay_framing.py")),"fixture_transform":transform}
+     key=digest(binding);folder=out/key;folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+     target=folder/"result.json"
+     if target.exists():return read(target)
+@@ -150,13 +150,15 @@
+     return result | {"repair_attempts":1, "initial_missing":len(initial["missing_foreground_frames"])}
+ 
+ 
+-def next_geometry(source, candidates, job, journal, cancelled):
++def next_geometry(source, candidates, job, journal, cancelled, complete_gameplay=False):
+     """Skip terminally unsuitable geometries and persist a bounded attempt per invocation."""
+     folder=job/"automatic-framing"
+     folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+     for candidate in candidates:
+         identity=digest([source["sha256"],candidate["candidate_id"],candidate["start_ms"],candidate["end_ms"],
+-                         sha256(Path(__file__)),sha256(ROOT/"worker/reaction-vision/v71_dense_geometry.py")])
++                         sha256(Path(__file__)),sha256(ROOT/"worker/reaction-vision/v71_dense_geometry.py"),
++                         complete_gameplay,sha256(ROOT/"worker/reaction-vision/automatic_calibration.py"),
++                         *([sha256(ROOT/"scripts/v72_padded_geometry.py"),sha256(ROOT/"worker/reaction-vision/v72_dense_padded_geometry.py"),sha256(ROOT/"worker/reaction-vision/overlay_bounds.py")] if complete_gameplay else [])])
+         receipt=folder/(identity+"-candidate.json")
+         if receipt.exists():
+             outcome=read(trusted(receipt,private=True))
+@@ -165,6 +167,9 @@
+             return outcome
+         def measure():
+             sampled=calibrate(source,candidate,folder)
++            if complete_gameplay:
++                from v72_padded_geometry import validate_full_gameplay
++                return validate_full_gameplay(source,sampled,folder/"full-gameplay")
+             initial=validate_dense(source,sampled,folder/"dense")
+             return repair_geometry(source,sampled,folder/"repairs",initial)
+         measured=journal.run("geometry:"+identity,measure,cancelled)
+@@ -177,6 +182,7 @@
+                 "reason":measured.get("reason") or (", ".join(reasons) if reasons else None),"frames_checked":measured.get("frames_checked"),
+                 "repair_attempts":measured.get("repair_attempts",0),"passing_crops":len(measured.get("passing",[])),
+                 "verification_sha256":digest(measured),"render_authorized":False}
++        if complete_gameplay:result["mode"]="complete_source_fit"
+         if measured["status"] in {"REJECTED_GEOMETRY","UNSUPPORTED_DENSE_GEOMETRY_OR_TIMING","GEOMETRY_VERIFIED"}:
+             immutable(receipt,result)
+         return result | {"advance_candidate":measured["status"] in {"REJECTED_GEOMETRY","UNSUPPORTED_DENSE_GEOMETRY_OR_TIMING"}}
+--- /dev/null
++++ b/scripts/v72_automatic_padded_preview.py
+@@ -0,0 +1,87 @@
++"""Private full-source preview bound to full-frame geometry, never production approval."""
++from pathlib import Path
++import re
++from v7_production import ROOT,HOME,read,trusted,sha256,digest,immutable,evidence,snapshot
++from render_edit import frame
++
++def measured_geometry(source,candidate,geometry,job):
++    cid=candidate["candidate_id"];start,end=candidate["start_ms"],candidate["end_ms"]
++    if (geometry.get("status")!="GEOMETRY_VERIFIED"or geometry.get("mode")!="complete_source_fit"
++            or geometry.get("candidate_id")!=cid or not re.fullmatch(r"[a-z0-9-]{1,64}",cid)
++            or not 0<=start<end<=round(source["duration"]*1000) or not 45000<=end-start<=60000):
++        raise ValueError("Invalid full gameplay private candidate")
++    found=[]
++    for p in (job/"automatic-framing/full-gameplay").glob("*/result.json"):
++        row=read(trusted(p,private=True))
++        if digest(row)==geometry["verification_sha256"]:found.append(row)
++    if len(found)!=1:raise ValueError("Exact full gameplay receipt missing")
++    d=found[0];b=d["source_binding"]
++    if (d["schema"]!="v72-full-gameplay-geometry-v1"or d["status"]!="GEOMETRY_VERIFIED"
++        or b["source_sha256"]!=source["sha256"]or b["candidate_id"]!=cid or b["interval"]!=[start,end]
++        or b.get("fixture_transform")is not None or d["frames_checked"]!=frame(end)-frame(start)
++        or d["frames_checked"]!=geometry["frames_checked"]or d["missing_foreground_frames"]
++        or d["facecam_cover_clipped_frames"]["center"]or d["source_dark_frames"]
++        or d.get("gameplay_source_area_retained")!=1.0 or d.get("source_timestamps_verified")is not True
++        or d.get("gameplay_source_rectangle")!=[0,0,1920,1080] or d.get("gameplay_mode")!="complete_source_fit"):
++        raise ValueError("Full gameplay geometry binding or visibility failed")
++    samples=[]
++    for path in (job/"automatic-framing").glob("*/result.json"):
++        sample=read(trusted(path,private=True))
++        if digest(sample)==d["binding"]["sampled_sha256"]:samples.append(sample)
++    if (len(samples)!=1 or samples[0]["binding"]!=b or samples[0]["facecam_source_box"]!=d["facecam"]
++            or samples[0]["source_dimensions"]!=[1920,1080]):
++        raise ValueError("Exact full gameplay facecam calibration missing")
++    from visual_assessment import detector_identity
++    if b["runtime"]!=detector_identity():raise ValueError("Geometry runtime changed")
++    for key,path in (("implementation_sha256",ROOT/"worker/reaction-vision/automatic_calibration.py"),
++                     ("overlay_boundary_sha256",ROOT/"worker/reaction-vision/overlay_bounds.py")):
++        if b.get(key)!=sha256(path):raise ValueError("Facecam calibration implementation changed")
++    for key,p in (("dense_sha256",ROOT/"worker/reaction-vision/v72_dense_padded_geometry.py"),
++                  ("planner_sha256",ROOT/"scripts/v72_padded_geometry.py"),
++                  ("visibility_sha256",ROOT/"worker/reaction-vision/padded_private.py")):
++        if d["binding"][key]!=sha256(p):raise ValueError("Full gameplay implementation changed")
++    return d
++
++def private_preview(source,candidate,geometry,job,caption_mode):
++    from caption_modes import mode,choose
++    from caption_render import pcm_digest
++    from v72_padded_private import render
++    from private_reel_registry import ensure_registered
++    requested=mode(caption_mode or "automatic")
++    if requested not in ("automatic","none"):return {"status":"HOLD","reason":"REQUESTED_CAPTION_MODE_UNVERIFIED"}
++    d=measured_geometry(source,candidate,geometry,job)
++    queue_path=HOME/"dashboard-v71"/(source["video_id"]+".json")
++    owner=read(trusted(queue_path,private=True))
++    if owner.get("state")=="CANCELLED":return {"status":"CANCELLED","reason":"Owner cancelled this job"}
++    start,end=candidate["start_ms"],candidate["end_ms"]
++    result=render(source["video_id"],candidate["candidate_id"],start,end,d["facecam"],register=False)
++    artifact_dir=Path(result["qa"]["path"]).parent
++    artifact={"path":str(artifact_dir/"private-render.json"),"sha256":sha256(artifact_dir/"private-render.json")}
++    if (result["source_sha256"]!=source["sha256"]or result["candidate_id"]!=candidate["candidate_id"]
++        or result.get("production_approved")is not False or result.get("release_authorized")is not False):
++        raise ValueError("Private render source or authority mismatch")
++    asset=snapshot(result["asset"]);qa=evidence(result["qa"])
++    if (qa["status"]!="PASS"or qa["asset_sha256"]!=result["asset"]["sha256"]
++        or qa["binding"]["source_sha256"]!=source["sha256"]or qa["binding"]["interval_ms"]!=[start,end]
++        or qa["visibility"]["frames_checked"]!=d["frames_checked"]or qa["visibility"]["uncertain_frames"]
++        or qa["visibility"]["face_crop_clipped_frames"]):
++        raise ValueError("Private padded render technical or visibility QA failed")
++    timeline=read(trusted(artifact_dir/"timeline.json",private=True))
++    base={"source_sha256":source["sha256"],"candidate_id":candidate["candidate_id"],"timeline_sha256":digest(timeline),
++          "audio_sha256":pcm_digest(asset).split("=")[-1],"duration_ms":end-start,"status":"HOLD",
++          "flags":[{"code":"VERIFIED_CAPTION_EVIDENCE_UNAVAILABLE"}]}
++    caption=choose(base,None,requested)
++    cap=job/"automatic-framing/full-gameplay"/("caption-"+digest(caption)+".json");immutable(cap,caption)
++    current=read(trusted(queue_path,private=True))
++    if current["id"]!=owner["id"]or current.get("state")=="CANCELLED":
++        return {"status":"CANCELLED","reason":"Job generation changed while rendering; private artifact preserved"}
++    ensure_registered(owner,artifact)
++    layout={"status":"PRIVATE_READY","code":"PRIVATE_REEL_TECHNICAL_QA_PASSED",
++            "reason":"Full gameplay private reel passed technical and full-frame visibility QA.",
++            "technical_qa":result["qa"],"private_render":result["asset"],"quality_score":None,
++            "production_render_authorized":False,"release_authorized":False}
++    return {"status":"HOLD","provisional_proposed_count":1,"provisional_accepted_count":1,"provisional_rejected_count":0,
++            "provisional_rejected":[],"candidates":[{"candidate_id":candidate["candidate_id"],"source_sha256":source["sha256"],
++             "start_ms":start,"end_ms":end,"caption":caption,"speaker":{"status":"OPTIONAL_UNVERIFIED","required":False},
++             "layout":layout,"production_render_authorized":False,"release_authorized":False}],
++            "production_render_authorized":False,"publication_enabled":False}
+--- /dev/null
++++ b/scripts/v72_padded_geometry.py
+@@ -0,0 +1,54 @@
++"""Exact full-source geometry: no gameplay/HUD crop or destructive overlay mask."""
++import os,subprocess,time
++from pathlib import Path
++from v7_production import ROOT,read,trusted,sha256,digest,immutable
++from render_edit import frame
++from visual_assessment import detector_identity,box_valid
++
++def summarize(result):
++    failures=[]
++    if result["missing_foreground_frames"]:failures.append("FACECAM_VISIBILITY_UNCERTAIN")
++    if result["facecam_cover_clipped_frames"]["center"]:failures.append("FACECAM_COVER_CLIPS_FACE")
++    if result["source_dark_frames"]:failures.append("SOURCE_BLACK_FRAMES")
++    return ("REJECTED_GEOMETRY",", ".join(failures)) if failures else ("GEOMETRY_VERIFIED",None)
++
++def validate_full_gameplay(source,sampled,out):
++    media=trusted(Path(source["source"]))
++    binding=sampled["binding"]
++    if binding["source_sha256"]!=source["sha256"] or sha256(media)!=source["sha256"] or binding.get("fixture_transform") is not None:
++        raise ValueError("Full gameplay measurement requires the exact source")
++    box=sampled.get("facecam_source_box")
++    if not box:
++        return {"status":"REJECTED_GEOMETRY","reason":"FACECAM_CALIBRATION_UNCERTAIN","render_authorized":False}
++    width,height=sampled["source_dimensions"]
++    start,end=binding["interval"];first,last=frame(start),frame(end)
++    if (width,height)!=(1920,1080) or not 2700<=last-first<=3600:
++        return {"status":"UNSUPPORTED_DENSE_GEOMETRY_OR_TIMING","render_authorized":False}
++    if not box_valid(box,width,height) or sampled["foreground_samples"]<max(6,int(.7*sampled["sample_count"])):
++        raise ValueError("Full gameplay facecam evidence is incomplete")
++    runtime=detector_identity()
++    if runtime!=binding["runtime"]:raise ValueError("Framing runtime changed")
++    script=ROOT/"worker/reaction-vision/v72_dense_padded_geometry.py"
++    pins={"sampled_sha256":digest(sampled),"dense_sha256":sha256(script),"planner_sha256":sha256(Path(__file__)),
++          "visibility_sha256":sha256(script.with_name("padded_private.py"))}
++    folder=out/digest(pins);folder.mkdir(mode=0o700,parents=True,exist_ok=True)
++    target=folder/"result.json"
++    if target.exists():return read(trusted(target,private=True))
++    immutable(folder/"dense-request.json",{"binding":pins,"first":first,"count":last-first,"dimensions":[width,height],"facecam":box})
++    cmd=["docker","run","--rm","--pull","never","--network","none","--read-only","--cap-drop","ALL",
++         "--security-opt","no-new-privileges=true","--cpus","2","--memory","3g","--pids-limit","128",
++         "--user",f"{os.getuid()}:{os.getgid()}","--tmpfs","/tmp:rw,nosuid,nodev,size=64m","-e","HOME=/tmp","-e","PYTHONDONTWRITEBYTECODE=1"]
++    for path,mount in ((folder,"/work"),(script.parent,"/vision"),(ROOT/"models","/models"),(media,"/source.mp4")):
++        cmd+=["--mount",f"type=bind,src={path},dst={mount}"+(""if path==folder else",readonly")]
++    cmd+=["--entrypoint","timeout",runtime["image_id"],"-k","5","450","python3","/vision/v72_dense_padded_geometry.py"]
++    started=time.monotonic()
++    with (folder/"worker.log").open("wb")as log:subprocess.run(cmd,check=True,stdout=log,stderr=log,timeout=470)
++    result=read(folder/"dense-measured.json")
++    if result["binding"]!=pins or result["frames_checked"]!=last-first or result.get("source_timestamps_verified") is not True:
++        raise ValueError("Full gameplay evidence binding or inventory changed")
++    status,reason=summarize(result)
++    report=result|{"schema":"v72-full-gameplay-geometry-v1","source_binding":binding,"facecam":box,
++                   "status":status,"reason":reason,"mode":"complete_source_fit","facecam_cover_anchor":"center",
++                   "passing":[{"gameplay_crop":[0,0,width,height],"source_area_retained":1.0}]if status=="GEOMETRY_VERIFIED"else[],
++                   "semantic_visibility":"UNVERIFIED","render_authorized":False,"elapsed_seconds":time.monotonic()-started}
++    immutable(target,report);return report
+--- a/scripts/v72_padded_private.py
++++ b/scripts/v72_padded_private.py
+@@ -25,7 +25,7 @@
+             "reason":"Source has no dashboard job; private worker artifact retained",
+             "asset_sha256":result["asset"]["sha256"]})
+ 
+-def render(video_id, candidate_id, start_ms, end_ms, facecam):
++def render(video_id, candidate_id, start_ms, end_ms, facecam, *, register=True):
+     if not re.fullmatch(r"[A-Za-z0-9_-]{11}",video_id) or not re.fullmatch(r"[a-z0-9-]{1,64}",candidate_id):
+         raise ValueError("Invalid source or candidate identity")
+     for box in (facecam,):
+@@ -55,7 +55,7 @@
+         saved=read(trusted(receipt,private=True))
+         if sha256(Path(saved["asset"]["path"]))!=saved["asset"]["sha256"]:
+             raise ValueError("Private asset changed")
+-        register_private(video_id,receipt,saved)
++        if register:register_private(video_id,receipt,saved)
+         return saved
+     started=time.monotonic()
+     with (ROOT/".gpu-production.lock").open("a") as lock:
+@@ -108,7 +108,7 @@
+         "elapsed_seconds":round(time.monotonic()-started,3),"qa":{"path":str(out/"qa.json"),"sha256":sha256(out/"qa.json")},
+         "production_approved":False,"release_authorized":False}
+     immutable(receipt,result)
+-    register_private(video_id,receipt,result)
++    if register:register_private(video_id,receipt,result)
+     return result
+ 
+ if __name__=="__main__":
+--- a/scripts/v7_p0_pipeline.py
++++ b/scripts/v7_p0_pipeline.py
+@@ -306,7 +306,7 @@
+                         ready_ids = {row["candidate_id"] for row in manifest["candidates"]
+                                      if row["selection_status"] == "PROVISIONAL_REVIEW_REQUIRED"}
+                         geometry = next_geometry(receipt, [r for r in potentials if r["candidate_id"] in ready_ids],
+-                                                 job, journal, cancelled)
++                                                 job, journal, cancelled, complete_gameplay=True)
+                         progress["stages"]["automatic_framing"] = geometry
+                         if geometry["status"] == "GEOMETRY_VERIFIED":
+                             from v71_auto_private_preview import private_preview
+--- a/worker/reaction-vision/automatic_calibration.py
++++ b/worker/reaction-vision/automatic_calibration.py
+@@ -18,8 +18,14 @@
+   if request['transform']=='hflip':frame=cv2.flip(frame,1)
+   if request['transform']=='vflip':frame=cv2.flip(frame,0)
+   frames.append(frame)
+-  for left,top in ((0,0),(width//2,0),(0,height//2),(width//2,height//2)):
+-   tile=frame[top:top+height//2,left:left+width//2]
++  # Smaller overlapping edge windows preserve face resolution for compact overlays.
++  windows=[(left,top,width//2,height//2) for left,top in
++           ((0,0),(width//2,0),(0,height//2),(width//2,height//2))]
++  tw,th=width//3,height//2
++  windows += [(left,top,tw,th) for left in (0,width-tw)
++              for top in (0,(height-th)//2,height-th)]
++  for left,top,tw,th in windows:
++   tile=frame[top:top+th,left:left+tw]
+    image=mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(tile,cv2.COLOR_BGR2RGB))
+    for face in detector.detect(image).face_landmarks:
+     xs=np.array([p.x for p in face]);ys=np.array([p.y for p in face])
+@@ -38,10 +44,13 @@
+  primary=groups[0]if groups else{}
+  ambiguous=any(abs(np.median([p[1]for p in g.values()])-np.median([p[1]for p in primary.values()]))>.15*width
+                and len(g)>=len(primary)*.8 for g in groups[1:])if primary else False
++ from overlay_bounds import recurring_overlay
++ rectangle,overlay_count=recurring_overlay(frames,primary,width,height) if not ambiguous else (None,0)
+  bounds=[]
+  if primary and not ambiguous:
+   for index,cx,cy,fw,fh in primary.values():
+    x=max(0,int(cx-fw*3));y=max(0,int(cy-fh*1.7));right=min(width,int(cx+fw*3));bottom=min(height,int(cy+fh*4))
++   if rectangle:x,y,rw,rh=rectangle;right=x+rw;bottom=y+rh
+    roi=frames[index][y:bottom,x:right]
+    image=mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(roi,cv2.COLOR_BGR2RGB))
+    masks=segmenter.segment(image).confidence_masks
+@@ -52,13 +61,13 @@
+    label=labels[ny,nx]
+    yy,xx=np.where(labels==label)if label else(np.array([]),np.array([]))
+    if len(xx)<100:continue
+-   if (xx.min()==0 and x>0)or(xx.max()==right-x-1 and right<width):continue
++   if rectangle is None and ((xx.min()==0 and x>0)or(xx.max()==right-x-1 and right<width)):continue
+    bounds.append([x+int(xx.min()),y+int(yy.min()),x+int(xx.max())+1,y+int(yy.max())+1])
+  box=None
+  if len(bounds)>=max(6,int(.7*len(frames))):
+   x=max(0,min(b[0]for b in bounds)-16)//2*2;y=max(0,min(b[1]for b in bounds)-16)//2*2
+   right=min(width,max(b[2]for b in bounds)+16)//2*2;bottom=min(height,max(b[3]for b in bounds)+16)//2*2
+-  box=[x,y,right-x,bottom-y]
++  box=rectangle if rectangle is not None else [x,y,right-x,bottom-y]
+  active=[0,0,width,height]
+  if box:
+   from gameplay_framing import measure,persistent_edge
+@@ -75,5 +84,5 @@
+    if top+bottom<height//2:active=[0,top,width,height-top-bottom]
+  result={'gameplay_active_area':active,'binding':request['binding'],'source_dimensions':[width,height],'facecam_source_box':box,
+          'face_hits':len(hits),'recurring_face_samples':len(primary),'foreground_samples':len(bounds),
+-         'ambiguous_overlay':ambiguous,'observed_foreground_bounds':bounds}
++         'ambiguous_overlay':ambiguous,'observed_foreground_bounds':bounds,'overlay_samples':overlay_count,'facecam_boundary_method':'recurring_rectangular_overlay'if rectangle else 'segmented_foreground'}
+  Path('/work/measured.json').write_text(json.dumps(result))
+--- /dev/null
++++ b/worker/reaction-vision/overlay_bounds.py
+@@ -0,0 +1,37 @@
++import cv2
++import numpy as np
++
++def recurring_overlay(frames,primary,width,height):
++    if not primary:return None,0
++    values=np.array(list(primary.values()),float)
++    cx,cy=np.median(values[:,1:3],axis=0)
++    fw,fh=np.median(values[:,3:5],axis=0)
++    xmin=min(values[:,1]-values[:,3]*.4);xmax=max(values[:,1]+values[:,3]*.4)
++    ymin=min(values[:,2]-values[:,4]*.4);ymax=max(values[:,2]+values[:,4]*.4)
++    edges=[cv2.Canny(image,60,140)>0 for image in frames]
++    stable=(np.mean(edges,axis=0)>=.6).astype('uint8')*255
++    lines=cv2.HoughLinesP(stable,1,np.pi/180,threshold=max(30,round(min(width,height)*.04)),
++                          minLineLength=max(40,round(min(width,height)*.07)),maxLineGap=max(8,round(min(width,height)*.02)))
++    if lines is None:return None,0
++    horizontal=[];vertical=[]
++    for x1,y1,x2,y2 in lines.reshape(-1,4):
++        if abs(y2-y1)<=2 and min(x1,x2)<cx<max(x1,x2):horizontal.append(int(round((y1+y2)/2)))
++        if abs(x2-x1)<=2 and min(y1,y2)<cy+fh*.6 and max(y1,y2)>cy-fh*.6:vertical.append(int(round((x1+x2)/2)))
++    left=[x for x in vertical if x<xmin];right=[x for x in vertical if x>xmax]
++    top=[y for y in horizontal if y<ymin];bottom=[y for y in horizontal if y>ymax]
++    if not(left and right and top and bottom):return None,0
++    x,r,y,b=max(left),min(right),max(top),min(bottom)
++    w,h=r-x,b-y
++    fw,fh=np.median(values[:,3:5],axis=0)
++    if not(1.5*fw<=w<=min(width*.45,fw*8) and 1.2*fh<=h<=min(height*.6,fh*6)):return None,0
++    verified=0
++    tx=max(4,int(w*.1));ty=max(4,int(h*.1))
++    for edge in edges:
++        support=[np.mean(np.any(edge[max(0,y-2):y+3,x+tx:r-tx],axis=0)),
++                 np.mean(np.any(edge[b-2:min(height,b+3),x+tx:r-tx],axis=0)),
++                 np.mean(np.any(edge[y+ty:b-ty,max(0,x-2):x+3],axis=1)),
++                 np.mean(np.any(edge[y+ty:b-ty,r-2:min(width,r+3)],axis=1))]
++        verified+=all(v>=.5 for v in support)
++    if verified<max(6,int(.7*len(frames))):return None,verified
++    left=x//2*2;top=y//2*2;right=min(width,(r+2)//2*2);bottom=min(height,(b+2)//2*2)
++    return [left,top,right-left,bottom-top],verified
+--- /dev/null
++++ b/worker/reaction-vision/v72_dense_padded_geometry.py
+@@ -0,0 +1,61 @@
++"""Measure every source frame for a fixed crop, including foreground and matte evidence."""
++import json
++import re
++import subprocess
++from pathlib import Path
++from tempfile import TemporaryFile
++
++import cv2
++import numpy as np
++from mediapipe.tasks import python
++from mediapipe.tasks.python import vision
++from padded_private import Visibility
++
++work = Path("/work")
++request = json.loads((work / "dense-request.json").read_text())
++width, height = request["dimensions"]
++first, count = request["first"], request["count"]
++box = request["facecam"]
++cv2.setNumThreads(1)
++options = vision.FaceLandmarkerOptions(base_options=python.BaseOptions(model_asset_path="/models/reaction-p1/face_landmarker.task"))
++mask_options = vision.ImageSegmenterOptions(base_options=python.BaseOptions(model_asset_path="/models/foreground-v1/selfie_segmenter.tflite"), output_confidence_masks=True)
++command = ["ffmpeg", "-nostdin", "-v", "info", "-copyts", "-threads", "2", "-ss", f"{max(0, first/60-.002):.8f}",
++           "-i", "/source.mp4", "-map", "0:v:0", "-an", "-vf", "showinfo",
++           "-fps_mode", "passthrough", "-frames:v", str(count), "-threads", "1", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"]
++with vision.FaceLandmarker.create_from_options(options) as detector, vision.ImageSegmenter.create_from_options(mask_options) as segmenter:
++    tracker = Visibility(detector)
++    missing = [];clipped={"center":[],"top":[]};states={"landmarks":0,"tracked":0,"uncertain":0};dark=[]
++    size = width * height * 3
++    with TemporaryFile() as log, subprocess.Popen(command, stdout=subprocess.PIPE, stderr=log) as stream:
++        for i in range(count):
++            raw = stream.stdout.read(size)
++            if len(raw) != size:
++                raise ValueError("Incomplete frame inventory")
++            image = np.frombuffer(raw, np.uint8).reshape(height, width, 3)
++            x,y,w,h=box
++            state=tracker.check(image[y:y+h,x:x+w])
++            states[state]+=1
++            if state=="uncertain":missing.append(first+i)
++            elif tracker.points is not None:
++                scale=max(1080/w,576/h)
++                rw=max(1080,round(w*scale));rh=max(576,round(h*scale))
++                points=tracker.points[:,0,:]*np.array([rw/w,rh/h])
++                for anchor,offset in (("center",(rh-576)//2),("top",0)):
++                    result=points-np.array([(rw-1080)//2,offset])
++                    if not ((result[:,0]>=0)&(result[:,0]<1080)&(result[:,1]>=0)&(result[:,1]<576)).all():clipped[anchor].append(first+i)
++            if np.mean(image[::8,::8]<=15)>=.985:dark.append(first+i)
++            if (i + 1) % 240 == 0:
++                (work / "dense-progress.json").write_text(json.dumps({"frames":i+1,"planned":count}))
++        if stream.wait() != 0:
++            raise ValueError("Source decode failed")
++        log.seek(0)
++        diagnostics = log.read().decode(errors="replace")
++    from fractions import Fraction
++    bases = set(re.findall(r"config in time_base: (\d+/\d+)", diagnostics))
++    pts = [int(p) for p in re.findall(r"\bn:\s*\d+\s+pts:\s*(-?\d+)", diagnostics)]
++    if len(bases) != 1 or len(pts) != count or any(p * Fraction(next(iter(bases))) != Fraction(first+i,60) for i,p in enumerate(pts)):
++        raise ValueError("Frame timestamps differ from the source interval")
++    (work / "dense-measured.json").write_text(json.dumps({"binding":request["binding"],"frames_checked":count,
++        "missing_foreground_frames":missing,"facecam_cover_clipped_frames":clipped,"visibility_counts":states,
++        "source_dark_frames":dark,"gameplay_source_rectangle":[0,0,width,height],"gameplay_source_area_retained":1.0,
++        "gameplay_mode":"complete_source_fit","source_timestamps_verified":True}))

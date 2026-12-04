@@ -1,0 +1,17 @@
+--- a/gaming_v71_feed.py
++++ b/gaming_v71_feed.py
+@@ -48,6 +48,14 @@
+         if operation.startswith("transcript:"):
+             stage = "transcription"
+         elif operation=="local-analysis":
++            # Each selection batch verifies its cached analysis. Do not regress
++            # a completed stage while that already-complete cache is checked.
++            if (job.get("stage") in {"selection","captions","layout","render","covers","quality","repair","approval","distribution","completion"}
++                    and job.get("stages",{}).get("analysis")=="COMPLETED"
++                    and isinstance(job.get("metrics",{}).get("analysis_planned"),int)
++                    and job["metrics"]["analysis_planned"]>0
++                    and job["metrics"].get("analysis_complete")==job["metrics"]["analysis_planned"]):
++                return
+             stage = "analysis"
+         else:
+             return

@@ -1,0 +1,51 @@
+{
+  "files": [
+    {
+      "path": "scripts/v71_auto_private_preview.py",
+      "before_sha256": "c557a45c4c9c211238bed2a333f91789b4ddfb7d8c12a69eea341140acefae40",
+      "deployed_sha256": "896b50b5df66d4c3ebce72ab4f7c2195bfe0a45ee15c00472c993a56bbdfd95c"
+    },
+    {
+      "path": "scripts/v71_automatic_framing.py",
+      "before_sha256": "da8f324b9f5697c9d21028a43cfbe5e2f47fe210456e81a15656de986910f23d",
+      "deployed_sha256": "3173d6c79d647ec096f7664f3f82b18e28b9817e8c8483e41a665d60e2c693c4"
+    },
+    {
+      "path": "scripts/v72_automatic_padded_preview.py",
+      "before_sha256": null,
+      "deployed_sha256": "dfc3cf693cd7cdd7b2d6fa3afdbf78a9a10973919977203e61e6eb65120b25f4"
+    },
+    {
+      "path": "scripts/v72_padded_geometry.py",
+      "before_sha256": null,
+      "deployed_sha256": "056eb8a97443a790dc28c1c598d79d91d5ae2470586bf86ca76beac170088b3d"
+    },
+    {
+      "path": "scripts/v72_padded_private.py",
+      "before_sha256": "96b6e090b1f6a8a5035f911b5045f0d9ac967704b023b53f3fae6b2c775e59af",
+      "deployed_sha256": "b0e3419ea57ccec2d40e0f01b06d8efe0ef42e698852e902ed620d557d769d16"
+    },
+    {
+      "path": "scripts/v7_p0_pipeline.py",
+      "before_sha256": "bcd40998dd89013ed892c0432f7d26d31f3cc9dce51e1d70073ea66713c6833c",
+      "deployed_sha256": "bc2f8ce75df716dd8401d0a1dbf70ef0013f16885f4c47e07adf88f30a7e48ec"
+    },
+    {
+      "path": "worker/reaction-vision/automatic_calibration.py",
+      "before_sha256": "5f78ea000a1aeecdecfcbcf741b0d05645f7dbfc9a53d144c50413f67878d427",
+      "deployed_sha256": "60557076b09518a4e3a4a2a7486d8ffdd049e4c9dc1529497a2f061f4bab8219"
+    },
+    {
+      "path": "worker/reaction-vision/overlay_bounds.py",
+      "before_sha256": null,
+      "deployed_sha256": "dcd9e53e7a1ba02de53babe9f650ccd7ff00e80a89de138d2236e988f187b625"
+    },
+    {
+      "path": "worker/reaction-vision/v72_dense_padded_geometry.py",
+      "before_sha256": null,
+      "deployed_sha256": "5ea3df7e575c77aac670396352ed54dc0e1e8b0a24dd41f17320ad05a3872959"
+    }
+  ],
+  "collector_sha256": "eabc5acd460d754b96b706e867e0210e73608f76133efbcfb76dc790200bc571",
+  "protected_hashes": 24
+}
