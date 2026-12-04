@@ -1,0 +1,117 @@
+--- a/scripts/gaming_v71_worker.py
++++ b/scripts/gaming_v71_worker.py
+@@ -79,18 +79,33 @@
+         else:
+             job = read(trusted(path, private=True))
+             if job["id"] != job_id:
+-                return receipt
+-            if action == "start":
+-                return receipt | {"status": "ACCEPTED", "duplicate": True, "execution_id": job["execution_id"]}
+-            target = actions(job).get(action)
+-            if target is None:
+-                return receipt
+-            job.update(state=target, updated=timestamp(), last_action_execution_id=execution)
+-            if job["stage"] != "intake":
+-                job["stages"][job["stage"]] = target
+-            if action == "retry":
+-                job["attempts"] += 1
+-                job.update(code=None, reason=None)
++                if action != "start" or job["state"] != "CANCELLED":
++                    return receipt
++                history = queue / "history"
++                history.mkdir(mode=0o700, exist_ok=True)
++                trusted(history, private=True)
++                if any(history.glob(f"{job_id}-*.json")) or any(
++                        read(file)["id"] == job_id for file in job_files(queue)):
++                    return receipt
++                immutable(history / f"{job['id']}-{digest(job)}.json", job)
++                previous = job["id"]
++                now = timestamp()
++                job = {"id": job_id, "video_id": video, "execution_id": execution, "state": "QUEUED",
++                       "stage": "intake", "attempts": 0, "created": now, "updated": now,
++                       "stages": {"intake": "COMPLETED"}, "metrics": {}, "restarted_from": previous}
++            elif action == "start":
++                return receipt | {"status": "CANCELLED" if job["state"] == "CANCELLED" else "ACCEPTED",
++                                  "duplicate": True, "execution_id": job["execution_id"], "state": job["state"]}
++            else:
++                target = actions(job).get(action)
++                if target is None:
++                    return receipt
++                job.update(state=target, updated=timestamp(), last_action_execution_id=execution)
++                if job["stage"] != "intake":
++                    job["stages"][job["stage"]] = target
++                if action == "retry":
++                    job["attempts"] += 1
++                    job.update(code=None, reason=None)
+         if action=="start":
+             job["caption_preference"]=caption_mode
+         save(queue, path, job)
+@@ -372,6 +387,10 @@
+         job["updated"] = timestamp()
+         with locked(queue / "queue.lock"):
+             latest=read(trusted(path,private=True))
++            # A fresh owner-authorized generation must never be overwritten by
++            # the final checkpoint of an older cancelled generation.
++            if latest["id"] != job["id"]:
++                return
+             # A user control accepted while inference was running takes precedence.
+             if latest["state"] in {"PAUSED","CANCELLED"}:
+                 job.update(state=latest["state"],last_action_execution_id=latest.get("last_action_execution_id"),
+--- /dev/null
++++ b/tests/test_v71_resubmission.py
+@@ -0,0 +1,55 @@
++import json
++from pathlib import Path
++import tempfile,unittest
++from scripts.gaming_v71_worker import receive
++
++class Resubmission(unittest.TestCase):
++    old="12345678-1234-1234-1234-123456789abc"
++    new="22345678-1234-1234-1234-123456789abc"
++    video="abcdefghijk"
++
++    def test_cancelled_nonce_stays_cancelled(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            q=Path(tmp)
++            receive("start",self.video,self.old,"1",q)
++            receive("cancel",self.video,self.old,"2",q)
++            self.assertEqual(receive("start",self.video,self.old,"3",q)["status"],"CANCELLED")
++            self.assertEqual(json.loads((q/(self.video+".json")).read_text())["state"],"CANCELLED")
++
++    def test_fresh_restart_archives_history_and_rejects_old_nonce(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            q=Path(tmp)
++            receive("start",self.video,self.old,"1",q)
++            receive("cancel",self.video,self.old,"2",q)
++            before=json.loads((q/(self.video+".json")).read_text())
++            self.assertEqual(receive("start",self.video,self.new,"3",q)["status"],"ACCEPTED")
++            history=list((q/"history").glob("*.json"))
++            self.assertEqual(len(history),1)
++            self.assertEqual(json.loads(history[0].read_text()),before)
++            active=json.loads((q/(self.video+".json")).read_text())
++            self.assertEqual((active["id"],active["state"],active["restarted_from"]),(self.new,"QUEUED",self.old))
++            self.assertTrue(receive("start",self.video,self.new,"4",q)["duplicate"])
++            receive("cancel",self.video,self.new,"5",q)
++            self.assertEqual(receive("start",self.video,self.old,"6",q)["status"],"CONFLICT")
++
++    def test_new_nonce_cannot_replace_an_active_job(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            q=Path(tmp)
++            receive("start",self.video,self.old,"1",q)
++            self.assertEqual(receive("start",self.video,self.new,"2",q)["status"],"CONFLICT")
++            self.assertEqual(json.loads((q/(self.video+".json")).read_text())["id"],self.old)
++
++    def test_old_inference_cannot_overwrite_fresh_generation(self):
++        from unittest.mock import patch
++        from scripts import gaming_v71_worker as worker
++        with tempfile.TemporaryDirectory() as tmp:
++            q=Path(tmp)
++            receive("start",self.video,self.old,"1",q)
++            def run(*args,**kwargs):
++                receive("cancel",self.video,self.old,"2",q)
++                receive("start",self.video,self.new,"3",q)
++                return {}
++            with patch.object(worker,"measured",side_effect=lambda job,result:job.update(state="HOLD")):
++                worker.tick(q,run)
++            saved=json.loads((q/(self.video+".json")).read_text())
++            self.assertEqual((saved["id"],saved["state"]),(self.new,"QUEUED"))

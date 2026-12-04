@@ -85,3 +85,28 @@ test('caption resolution and fallback reason come from the exact worker job',()=
   assert.equal(view.caption_fallback_reason,'FULL_AND_SELECTIVE_UNVERIFIED');
   assert.equal(view.stages.captions,'RESOLVED_FALLBACK');
 });
+
+const fresh='5b550c03-baa9-4b46-919d-2b99c2af2345';
+const cancelled=async()=>({id,video_id:row.video_id,state:'CANCELLED'});
+test('fresh submission replaces a cancelled request identity with an owner-scoped compare-and-swap',async()=>{
+ const {run,calls}=db({...row,state:'V71_ACCEPTED'});
+ const result=await submitGamingVideo(5,{...input,request_id:fresh},{run,env,workerState:cancelled,send:async(url,options)=>{
+  const body=JSON.parse(options.body);assert.equal(body.request_id,fresh);
+  return Response.json({...receipt,request_id:fresh});
+ }});
+ assert.equal(result.request_id,fresh);
+ const renewed=calls.find(([sql])=>sql.includes('SET request_id='));
+ assert.match(renewed[0],/owner_id=\?/);
+ assert.deepEqual(renewed[1],[fresh,5,id,row.video_id,'V71_ACCEPTED']);
+});
+test('replayed cancelled request cannot restart or dispatch',async()=>{
+ await assert.rejects(submitGamingVideo(5,input,{run:db({...row,state:'V71_ACCEPTED'}).run,env,workerState:cancelled,send:()=>assert.fail('replay dispatched')}),{status:409});
+});
+test('concurrent source change prevents duplicate restart dispatch',async()=>{
+ const {run}=db({...row,state:'V71_ACCEPTED'});
+ await assert.rejects(submitGamingVideo(5,{...input,request_id:fresh},{env,workerState:cancelled,run:(sql,args)=>sql.includes('SET request_id=')?{affectedRows:0}:run(sql,args),send:()=>assert.fail('racing request dispatched')}),{status:409});
+});
+test('unbound worker status does not replace a live request',async()=>{
+ const result=await submitGamingVideo(5,{...input,request_id:fresh},{env,run:db({...row,state:'V71_ACCEPTED'}).run,workerState:async()=>({id:fresh,video_id:row.video_id,state:'CANCELLED'}),send:()=>assert.fail('unbound status dispatched')});
+ assert.equal(result.request_id,id);assert.equal(result.duplicate,true);
+});

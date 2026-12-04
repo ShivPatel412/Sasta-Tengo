@@ -1,0 +1,20 @@
+{
+  "status": "Already deployed and verified in the operational worker directory, which is not a Git checkout",
+  "files": [
+    {
+      "path": "scripts/gaming_v71_worker.py",
+      "before_sha256": "666652c712716f911ac835b62419b148646c0b7ad1e17675af2ca505bc980baa",
+      "after_sha256": "b5e7ad142eddd4ab948c361b19cdac67bbe5c99db165cf245070f456cacae931"
+    },
+    {
+      "path": "tests/test_v71_resubmission.py",
+      "after_sha256": "c4b7ca867201f1866bcd33a8d121ca202a0e36c84b7760a2800e4f426519d514"
+    }
+  ],
+  "tests": {
+    "new": 4,
+    "existing_recovery": 5,
+    "failed": 0
+  },
+  "protected_hashes_matching": 24
+}
