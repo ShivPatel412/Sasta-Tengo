@@ -1,0 +1,64 @@
+--- a/worker/reaction-vision/padded_private.py
++++ b/worker/reaction-vision/padded_private.py
+@@ -22,10 +22,13 @@
+     top=(resized.shape[0]-height)//2
+     return resized[top:top+height,left:left+width]
+ 
+-def compose(frame, facecam):
++def compose(frame, facecam, gameplay_mode="complete_source_fit"):
+     x,y,w,h=facecam
+-    gameplay=fit(frame,1080,1344)
+-    # Divider uses padding below the fitted source picture.
++    if gameplay_mode not in ("complete_source_fit","complete_source_stretch"):
++        raise ValueError("Unsupported private gameplay mode")
++    gameplay=(cv2.resize(frame,(1080,1344)) if gameplay_mode=="complete_source_stretch"
++              else fit(frame,1080,1344))
++    # Fixed divider at the 70:30 panel boundary.
+     gameplay[1342:1344]=(40,190,80)
+     return np.vstack((gameplay,cover(frame[y:y+h,x:x+w],1080,576)))
+ 
+@@ -99,7 +102,7 @@
+                     state="uncertain"
+             states[state]+=1
+             if state=="uncertain":gaps.append(first+i)
+-            output=compose(frame,spec["facecam"])
++            output=compose(frame,spec["facecam"],spec.get("gameplay_mode","complete_source_fit"))
+             enc.stdin.write(output.tobytes())
+             if (i+1)%120==0:
+                 (work/"progress.json").write_text(json.dumps({"frames":i+1,"expected":count,"visibility":states}))
+--- a/scripts/v72_padded_private.py
++++ b/scripts/v72_padded_private.py
+@@ -25,7 +25,7 @@
+             "reason":"Source has no dashboard job; private worker artifact retained",
+             "asset_sha256":result["asset"]["sha256"]})
+ 
+-def render(video_id, candidate_id, start_ms, end_ms, facecam, *, register=True):
++def render(video_id, candidate_id, start_ms, end_ms, facecam, *, register=True, gameplay_mode="complete_source_fit"):
+     if not re.fullmatch(r"[A-Za-z0-9_-]{11}",video_id) or not re.fullmatch(r"[a-z0-9-]{1,64}",candidate_id):
+         raise ValueError("Invalid source or candidate identity")
+     for box in (facecam,):
+@@ -38,12 +38,14 @@
+         raise ValueError("Source integrity changed")
+     if (type(start_ms) is not int or type(end_ms) is not int or not 0<=start_ms<end_ms<=round(source["duration"]*1000) or not 45000 <= end_ms-start_ms <= 60000):
+         raise ValueError("Invalid duration")
++    if gameplay_mode not in ("complete_source_fit","complete_source_stretch"):
++        raise ValueError("Unsupported private gameplay mode")
+     count=frame(end_ms)-frame(start_ms)
+     image=subprocess.check_output(["docker","image","inspect","--format","{{.Id}}","shiv-v7-reaction-vision:1"],text=True).strip()
+     request={"schema":"v72-padded-private-v1","source_sha256":source["sha256"],
+         "candidate_id":candidate_id,"interval_ms":[start_ms,end_ms],
+-        "first":frame(start_ms),"count":count,"facecam":facecam,"gameplay_mode":"complete_source_fit",
+-        "layout":[70,30],"facecam_mode":"cover","caption_mode":"none","padding_authorized":True,
++        "first":frame(start_ms),"count":count,"facecam":facecam,"gameplay_mode":gameplay_mode,
++        "layout":[70,30],"facecam_mode":"cover","caption_mode":"none","padding_authorized":gameplay_mode=="complete_source_fit",
+         "image_id":image,"implementation_sha256":sha256(VISION/"padded_private.py"),
+         "model_sha256":sha256(ROOT/"models/reaction-p1/face_landmarker.task"),
+         "driver_sha256":sha256(Path(__file__)),"gain_implementation_sha256":sha256(Path(normalize.__code__.co_filename)),"release_authorized":False}
+@@ -117,5 +119,6 @@
+     parser.add_argument("video_id");parser.add_argument("candidate_id")
+     parser.add_argument("start_ms",type=int);parser.add_argument("end_ms",type=int)
+     parser.add_argument("--facecam",nargs=4,type=int,required=True)
++    parser.add_argument("--gameplay-mode",choices=["complete_source_fit","complete_source_stretch"],default="complete_source_fit")
+     args=parser.parse_args()
+-    print(json.dumps(render(args.video_id,args.candidate_id,args.start_ms,args.end_ms,args.facecam)))
++    print(json.dumps(render(args.video_id,args.candidate_id,args.start_ms,args.end_ms,args.facecam,gameplay_mode=args.gameplay_mode)))
