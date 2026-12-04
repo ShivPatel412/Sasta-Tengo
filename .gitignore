@@ -13,3 +13,11 @@ coverage/
 *.log
 data-audit-*.json
 .pnpm-store/
+
+.hosting/
+
+.dev.vars*
+
+node_modules
+
+.wrangler/

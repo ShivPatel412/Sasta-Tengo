@@ -4,7 +4,7 @@ import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 export function CalibrationReview({readOnly}){
  const [data,setData]=useState(null),[index,setIndex]=useState(0),[scores,setScores]=useState({}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[reviewId,setReviewId]=useState(null);
  async function load(){try{const result=await adminApi('gaming-calibration');setData(result.calibration);}catch{setMessage('Calibration connection unavailable.');}}
- useEffect(()=>{load();const timer=setInterval(load,15000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{load();},[]);
  const row=data?.examples?.[index];
  useEffect(()=>{setScores({});setReviewId(null);setMessage('');},[row?.asset_sha256]);
  if(!row)return <p>Calibration previews are being prepared.</p>;

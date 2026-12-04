@@ -1,0 +1,20 @@
+[Unit]
+Description=Private studio.shivpatel.in dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/shivpatel-hosting-builds/dashboard
+EnvironmentFile=%h/.local/share/shiv-dashboard-fallback/manual-refresh-live-20261204/.env.production.local
+ExecStart=/usr/bin/env APP_ORIGIN=https://studio.shivpatel.in MIGRATION_READ_ONLY=1 %h/.nvm/versions/node/v24.22.2/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3003
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=CONTROL_ROOM_MANUAL_REFRESH=1
+Environment=SHIV_FALLBACK_COLLECTOR=1
+Environment=CONTROL_ROOM_SNAPSHOT_PATH=%h/.local/share/shiv-dashboard-fallback/manual-status/snapshot.json
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

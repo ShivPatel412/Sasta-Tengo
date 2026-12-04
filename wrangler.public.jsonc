@@ -1,0 +1,39 @@
+{
+  "name": "shivpatel-public",
+  "main": "hosting/public-worker.mjs",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": "../shivpatel-hosting-builds/public/out",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/dashboard",
+      "/dashboard/*"
+    ]
+  },
+  "vars": {
+    "MIGRATION_READ_ONLY": "1",
+    "NEXT_PUBLIC_LEADS_ENABLED": "0"
+  },
+  "account_id": "012c848330085e001b397b95ceb1b920",
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "27fdf2a0ce9c4b6fa3270751baf7f79d"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "shivpatel.in/*",
+      "zone_name": "shivpatel.in"
+    },
+    {
+      "pattern": "www.shivpatel.in/*",
+      "zone_name": "shivpatel.in"
+    }
+  ]
+}

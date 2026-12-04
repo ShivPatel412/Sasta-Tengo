@@ -27,7 +27,6 @@ export default function FunnyReelsStudio({readOnly}) {
   const [executionTab,setExecutionTab]=useState(executionTabs[0]),[logTab,setLogTab]=useState(logTabs[0]);
   const [activity,setActivity]=useState([]);
   const [liveSelection,setLiveSelection]=useState(null);
-  const needsPublishing=tab==='Overview'||tab==='Reels';
   const jobs=data?.jobs??[];
   const online=data?.online===true&&!error;
   const {unresolved,upcoming,kpis,startAvailable}=queueView(jobs,online);
@@ -36,6 +35,7 @@ export default function FunnyReelsStudio({readOnly}) {
   const controlsDisabled=busy||readOnly;
   const act=(id,action)=>send({action,request_id:id});
   useEffect(()=>{
+    if(reload===0)return;
     const controller=new AbortController();
     let statusPending=false;
     let publishingPending=false;
@@ -53,7 +53,7 @@ export default function FunnyReelsStudio({readOnly}) {
       }
     }
     async function refreshPublishing(){
-      if(!needsPublishing||publishingPending)return;
+      if(publishingPending)return;
       publishingPending=true;
       try{
         const snapshot=await adminApi('control-room',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
@@ -65,21 +65,18 @@ export default function FunnyReelsStudio({readOnly}) {
         if(!controller.signal.aborted)setPublishing(previous=>({clips:previous?.clips??[],available:false}));
       }finally{publishingPending=false;}
     }
-    function poll(){refresh();refreshPublishing();}
-    poll();
-    const timer=setInterval(poll,5000);
-    return ()=>{clearInterval(timer);controller.abort();};
-  },[reload,needsPublishing]);
+    refresh();
+    refreshPublishing();
+    return ()=>{controller.abort();};
+  },[reload]);
   async function send(input){
     setBusy(true);setMessage('');
     try{
       const result=await adminApi('funny-reels',jsonRequest('POST',input));
-      setReload(value=>value+1);
       if(!input.action){setUrl('');setRights(false);setRequestId(null);}
-      setMessage(result.duplicate?'This video already has a job.':'Request confirmed.');
+      setMessage((result.duplicate?'This video already has a job.':'Request confirmed.')+' Click Refresh status to see current progress.');
     }catch(failure){
       setMessage(failure.message||'Request unavailable.');
-      setReload(value=>value+1);
     }finally{setBusy(false);}
   }
   function submit(event){
@@ -91,9 +88,9 @@ export default function FunnyReelsStudio({readOnly}) {
   }
   return <div className={tab==='Overview'?'gaming-studio gaming-studio-overview':'gaming-studio'}>
     <div className="gaming-row gaming-status">
-      <div><strong className="gaming-pill" data-online={data?.online===true}>{data?.online?'Worker feed current':'Worker feed unavailable'}</strong>
+      <div><strong className="gaming-pill" data-online={data?.online===true}>{!data?'Status not loaded':data.online?'Worker feed current':'Worker feed unavailable'}</strong>
       {data?.updated&&<span>Feed updated {date(data.updated)}</span>}</div>
-      <div><span className="gaming-meta">{refreshing?'Checking for updates…':now?'Checked '+checkedTime.format(new Date(now))+' IST':''}</span>
+      <div><span className="gaming-meta">{refreshing?'Checking for updates…':now?'Checked '+checkedTime.format(new Date(now))+' IST':'Click Refresh status to load data.'}</span>
       <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={()=>{setRefreshing(true);setReload(value=>value+1);}}>
         <RefreshCw size={16} aria-hidden="true"/>{refreshing?'Refreshing…':'Refresh status'}
       </button></div>
