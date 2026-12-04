@@ -1,3 +1,4 @@
+import {gamingIntakeEnabled} from '../../../../lib/gaming-access.mjs';
 import {admin,sameOrigin,rateLimit} from '../../../../lib/auth.mjs';
 import {assertWritable,body,handle} from '../../../../lib/db.mjs';
 import {controlSnapshot} from '../../../../lib/control-room.mjs';
@@ -20,7 +21,7 @@ export async function POST(request) {
   return handle(async () => {
     const owner=await admin();
     sameOrigin(request);
-    assertWritable();
+    if(!gamingIntakeEnabled())assertWritable();
     await rateLimit(request,'gaming-intake',String(owner.id));
     const result=await submitGamingVideo(owner.id,await body(request,4096));
     return Response.json(result,{status:result.duplicate?200:202,headers});

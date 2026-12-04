@@ -7,7 +7,10 @@ import {spawnSync} from 'node:child_process';
 const root=resolve(fileURLToPath(new URL('../..',import.meta.url)));
 const target=process.argv[2];
 if(!['public','dashboard'].includes(target))throw Error('Use public or dashboard');
-const destination=resolve(root,'../shivpatel-hosting-builds',target);
+const buildId=process.env.HOSTING_BUILD_ID;
+if(buildId&&!/^[a-z0-9-]{1,64}$/.test(buildId))throw Error('Invalid build ID');
+if(target==='dashboard'&&!buildId)throw Error('Set HOSTING_BUILD_ID to a unique release before building a live dashboard');
+const destination=resolve(root,'../shivpatel-hosting-builds',target+(buildId?'-'+buildId:''));
 if(existsSync(destination)){
   if((await lstat(destination)).isSymbolicLink())throw Error('Build destination must be a directory');
   await rename(destination,destination+'-previous-'+Date.now());

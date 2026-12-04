@@ -1,6 +1,7 @@
 import mysql from 'mysql2/promise';
 import {hyperdriveDatabase} from './hyperdrive-database.mjs';
 import {withDatabase} from '../lib/db.mjs';
+import {deliver} from '../lib/mail.mjs';
 import {GET,POST} from '../lib/public-api.mjs';
 
 const readPaths=/^\/api\/v1\/(?:(?:services|projects|experience|education)(?:\/[1-9][0-9]*)?|projects\/featured|projects\/category\/[^/]{1,765})$/;
@@ -18,6 +19,18 @@ export function route(request){
 }
 
 export default {
+ async scheduled(event,env,context){
+  context.waitUntil((async()=>{
+   let pool;
+   try{
+    if(!env.HYPERDRIVE)throw new Error('Database binding missing');
+    pool=mysql.createPool({host:env.HYPERDRIVE.host,port:env.HYPERDRIVE.port,user:env.HYPERDRIVE.user,password:env.HYPERDRIVE.password,database:env.HYPERDRIVE.database,connectionLimit:1,connectTimeout:10000,timezone:'Z',dateStrings:true,supportBigNumbers:true,bigNumberStrings:true,multipleStatements:false,disableEval:true});
+    pool=await hyperdriveDatabase(pool);
+    await withDatabase(pool,()=>deliver());
+   }catch(error){console.error('Mail retry failed',{category:error.code||error.name});}
+   finally{if(pool)await pool.end().catch(()=>{});}
+  })());
+ },
  async fetch(request,env,context){
   const type=route(request);
   if(type==='dashboard'){

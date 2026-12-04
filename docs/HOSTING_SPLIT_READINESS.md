@@ -18,7 +18,7 @@ The Cloudflare preview is https://shivpatel-public.shivpatel-studio.workers.dev.
 - Existing MariaDB is reached via Hyperdrive, using VERIFY_IDENTITY and the trusted ISRG Root X1 CA.
 - Hyperdrive query caching is disabled; origin connection limit is five.
 - The text-protocol adapter handles Hyperdrive's lack of prepared statements. It keeps mysql2 value escaping and transaction ownership and rejects unknown SQL modes or NO_BACKSLASH_ESCAPES.
-- Contact and booking submissions remain migration-read-only pending write and notification acceptance. SMTP credentials are absent from the available local configuration; do not claim delivery works.
+- Contact and booking submissions are enabled and verified in the dashboard database. Email delivery remains paused due to the verified Hostinger/Cloudflare TCP restriction; see FORMS_AND_STUDIO_ACCEPTANCE.md.
 - Instagram and YouTube publishing remain disabled. No worker workflow was activated.
 
 The initial API deployment failed on Hyperdrive's unsupported prepared-statement protocol. The adapter corrected that failure. The initial SELECT of sql_mode was intercepted without a row by Hyperdrive; SHOW VARIABLES now obtains and validates the actual mode.
@@ -55,7 +55,7 @@ Authenticated login, media playback and downloads require the owner's existing s
 
     node --test tests/*.test.mjs
     node scripts/hosting/build-target.mjs public
-    node scripts/hosting/build-target.mjs dashboard
+    HOSTING_BUILD_ID=<unique-release> node scripts/hosting/build-target.mjs dashboard
     npx --yes wrangler@4.171.0 deploy --config wrangler.public.jsonc
 
 Builds archive their previous generated target. Live dashboard builds require an explicit deployment step; do not rebuild its directory during active use.

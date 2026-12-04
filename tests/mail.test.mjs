@@ -40,3 +40,9 @@ test('an empty SMTP password leaves queued enquiries untouched',async t=>{
  t.mock.property(process,'env',{...process.env,SMTP_HOST:'smtp.hostinger.com',SMTP_FROM:'Shiv Patel <info@shivpatel.in>',SMTP_USER:'info@shivpatel.in',SMTP_PASSWORD:'',LEAD_RECIPIENT:'info@shivpatel.in'});
  await assert.rejects(deliver(),/SMTP not configured/);
 });
+
+test('paused delivery preserves outbox and retry budget without opening SMTP',async t=>{
+ t.mock.property(process,'env',{...process.env,MAIL_DELIVERY_ENABLED:'0'});
+ t.mock.method(nodemailer,'createTransport',()=>{throw Error('SMTP must remain closed');});
+ assert.equal(await deliver({run:async()=>{throw Error('Outbox must remain untouched');}}),0);
+});
