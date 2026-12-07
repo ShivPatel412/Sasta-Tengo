@@ -4,6 +4,7 @@ import { admin, sameOrigin, rateLimit, signIn, signOut } from '../../../../lib/a
 import { loginSchema, contactUpdate, appointmentUpdate, projectSchema, experienceSchema, typeSchema, storageData, serialize } from '../../../../lib/validation.mjs';
 import {loadAppearance,saveAppearance} from '../../../../lib/dashboard-preferences.mjs';
 import {dashboardStats} from '../../../../lib/dashboard-stats.mjs';
+import {lockBooking,bookingConflict} from '../../../../lib/booking.mjs';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const tables = { contacts: 'contacts', appointments: 'appointments', projects: 'projects', experiences: 'experience', types: 'project_types' };
@@ -84,6 +85,12 @@ async function route(request, context) {
     if (resource === 'types' && !id) data.category = data.name;
     if (resource === 'experiences' && data.is_current) data.end_date = null;
     const save = async connection => {
+      if (resource === 'appointments' && existing.appointment_date) {
+        await lockBooking(connection);
+        if (['pending','confirmed'].includes(data.status) && await bookingConflict(existing.appointment_date, connection, id)) {
+          throw new HttpError(409, 'This time slot is no longer available.');
+        }
+      }
       if (resource === 'projects') {
         const categories = await query('SELECT id FROM project_types WHERE category=? FOR UPDATE', [data.category], connection);
         const legacy = await query('SELECT id FROM projects WHERE category=? LIMIT 1', [data.category], connection);
