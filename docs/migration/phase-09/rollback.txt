@@ -1,0 +1,3 @@
+PASS failed candidate rejected and previous route remains healthy
+PASS healthy candidate functional gate and isolated route switch
+PASS previous image and routing configuration restored
