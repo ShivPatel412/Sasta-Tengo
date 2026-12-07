@@ -4,7 +4,8 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "git": {
     "deploymentEnabled": {
-      "serveros-deployment": false
+      "serveros-deployment": false,
+      "release/st-05h-backend": false
     }
   }
 }
