@@ -1,0 +1,4 @@
+/api/admin/funny-reels 401
+/api/admin/gaming-v7/framing 401
+/api/photo-posts/status 404
+/api/admin/workflows 401

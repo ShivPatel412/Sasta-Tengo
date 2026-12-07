@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: waiting and handoff do not claim processing or publication
+ok 1 - waiting and handoff do not claim processing or publication
+  ---
+  duration_ms: 2.143788
+  type: 'test'
+  ...
+# Subtest: old running jobs need checking, fresh jobs show reported stage, errors take precedence
+ok 2 - old running jobs need checking, fresh jobs show reported stage, errors take precedence
+  ---
+  duration_ms: 0.300744
+  type: 'test'
+  ...
+# Subtest: unknown workflows and on-demand workflows are different from disabled triggers
+ok 3 - unknown workflows and on-demand workflows are different from disabled triggers
+  ---
+  duration_ms: 0.466619
+  type: 'test'
+  ...
+# Subtest: YouTube-only public receipts appear without matching a different clip from the same source
+ok 4 - YouTube-only public receipts appear without matching a different clip from the same source
+  ---
+  duration_ms: 0.474213
+  type: 'test'
+  ...
+# Subtest: unsafe preview and action links are rejected
+ok 5 - unsafe preview and action links are rejected
+  ---
+  duration_ms: 0.195585
+  type: 'test'
+  ...
+# Subtest: ETA waits for video size, pauses for stale data and never calls handoff finished
+ok 6 - ETA waits for video size, pauses for stale data and never calls handoff finished
+  ---
+  duration_ms: 0.85911
+  type: 'test'
+  ...
+# Subtest: ETA uses clip pace, counts down and provides a finish window for ten clips
+ok 7 - ETA uses clip pace, counts down and provides a finish window for ten clips
+  ---
+  duration_ms: 0.627879
+  type: 'test'
+  ...
+# Subtest: analysis starts a provisional estimate and publishing overruns do not count down to finished
+ok 8 - analysis starts a provisional estimate and publishing overruns do not count down to finished
+  ---
+  duration_ms: 0.455788
+  type: 'test'
+  ...
+# Subtest: publication receipt pace refines the provisional platform budget
+ok 9 - publication receipt pace refines the provisional platform budget
+  ---
+  duration_ms: 0.674345
+  type: 'test'
+  ...
+# Subtest: a held job stays visible even when the worker can start another job
+ok 10 - a held job stays visible even when the worker can start another job
+  ---
+  duration_ms: 1.447989
+  type: 'test'
+  ...
+# Subtest: running takes precedence and unresolved recovery and paused states remain selectable
+ok 11 - running takes precedence and unresolved recovery and paused states remain selectable
+  ---
+  duration_ms: 0.411857
+  type: 'test'
+  ...
+# Subtest: pending jobs keep submission order and unavailable telemetry never implies immediate start
+ok 12 - pending jobs keep submission order and unavailable telemetry never implies immediate start
+  ---
+  duration_ms: 0.300891
+  type: 'test'
+  ...
+# Subtest: overall progress counts resolved stages and excludes disabled delivery
+ok 13 - overall progress counts resolved stages and excludes disabled delivery
+  ---
+  duration_ms: 0.159186
+  type: 'test'
+  ...
+# Subtest: separates verified stage progress from ambiguous legacy overall progress
+ok 14 - separates verified stage progress from ambiguous legacy overall progress
+  ---
+  duration_ms: 4.523331
+  type: 'test'
+  ...
+# Subtest: only matching public platform receipts count for the same generated reel
+ok 15 - only matching public platform receipts count for the same generated reel
+  ---
+  duration_ms: 1.266319
+  type: 'test'
+  ...
+# Subtest: strips worker paths and diagnostics, deduplicates events and ignores older snapshots
+ok 16 - strips worker paths and diagnostics, deduplicates events and ignores older snapshots
+  ---
+  duration_ms: 0.5743
+  type: 'test'
+  ...
+# Subtest: keeps the last failed run and pairs the last cover step with a clip from that execution
+ok 17 - keeps the last failed run and pairs the last cover step with a clip from that execution
+  ---
+  duration_ms: 2.450132
+  type: 'test'
+  ...
+# Subtest: isolates segment evidence across attempts and recovers recorded historical runs
+ok 18 - isolates segment evidence across attempts and recovers recorded historical runs
+  ---
+  duration_ms: 2.35868
+  type: 'test'
+  ...
+# Subtest: weekly gaming queue distinguishes dated and undated reels and retains an active render
+ok 19 - weekly gaming queue distinguishes dated and undated reels and retains an active render
+  ---
+  duration_ms: 0.989233
+  type: 'test'
+  ...
+# Subtest: a scheduled platform release belongs to the matching reel and displays in its IST month
+ok 20 - a scheduled platform release belongs to the matching reel and displays in its IST month
+  ---
+  duration_ms: 0.595008
+  type: 'test'
+  ...
+# Subtest: published, canceled, missing and ambiguous times do not appear on the calendar
+ok 21 - published, canceled, missing and ambiguous times do not appear on the calendar
+  ---
+  duration_ms: 0.441052
+  type: 'test'
+  ...
+# Subtest: calendar groups both platform posts into one reel on the right IST date
+ok 22 - calendar groups both platform posts into one reel on the right IST date
+  ---
+  duration_ms: 2.852622
+  type: 'test'
+  ...
+# Subtest: WhatsApp is optional; explicit consent requires a country code and boolean
+ok 23 - WhatsApp is optional; explicit consent requires a country code and boolean
+  ---
+  duration_ms: 4.24849
+  type: 'test'
+  ...
+# Subtest: no consent queues nothing; consent stores server timestamp, version, normalized phone in submission transaction
+ok 24 - no consent queues nothing; consent stores server timestamp, version, normalized phone in submission transaction
+  ---
+  duration_ms: 0.900517
+  type: 'test'
+  ...
+# Subtest: webhook destination and authentication are restricted
+ok 25 - webhook destination and authentication are restricted
+  ---
+  duration_ms: 16.11127
+  type: 'test'
+  ...
+# Subtest: unconfigured dispatch leaves durable queued leads untouched
+ok 26 - unconfigured dispatch leaves durable queued leads untouched
+  ---
+  duration_ms: 0.768872
+  type: 'test'
+  ...
+# Subtest: dispatch claims atomically, sends only an ID, and treats lost acknowledgements as uncertain without retries
+ok 27 - dispatch claims atomically, sends only an ID, and treats lost acknowledgements as uncertain without retries
+  ---
+  duration_ms: 1.965811
+  type: 'test'
+  ...
+# Subtest: call preference needs a future instant and valid time zone; request never confirms an appointment
+ok 28 - call preference needs a future instant and valid time zone; request never confirms an appointment
+  ---
+  duration_ms: 12.673186
+  type: 'test'
+  ...
+# Subtest: stale updates cannot override takeover or opt-out; stopping queued leads is allowed
+ok 29 - stale updates cannot override takeover or opt-out; stopping queued leads is allowed
+  ---
+  duration_ms: 1.111941
+  type: 'test'
+  ...
+# Subtest: workers must read current state and may not message a deleted lead
+ok 30 - workers must read current state and may not message a deleted lead
+  ---
+  duration_ms: 0.285321
+  type: 'test'
+  ...
+# Subtest: private media forwards ranges only after job ownership and streams downloads
+ok 31 - private media forwards ranges only after job ownership and streams downloads
+  ---
+  duration_ms: 18.541594
+  type: 'test'
+  ...
+# Subtest: other owners, expired URLs and poisoned origins never fetch
+ok 32 - other owners, expired URLs and poisoned origins never fetch
+  ---
+  duration_ms: 0.621738
+  type: 'test'
+  ...
+# Subtest: private cards expose no signed URLs, filesystem paths or approval
+ok 33 - private cards expose no signed URLs, filesystem paths or approval
+  ---
+  duration_ms: 0.295109
+  type: 'test'
+  ...
+# Subtest: reel submissions require explicit rights, valid source and one to ten clips
+ok 34 - reel submissions require explicit rights, valid source and one to ten clips
+  ---
+  duration_ms: 3.955615
+  type: 'test'
+  ...
+# Subtest: submission accepts only a matching durable worker receipt
+ok 35 - submission accepts only a matching durable worker receipt
+  ---
+  duration_ms: 15.830607
+  type: 'test'
+  ...
+# Subtest: lost acknowledgement is uncertain and the same request never dispatches twice
+ok 36 - lost acknowledgement is uncertain and the same request never dispatches twice
+  ---
+  duration_ms: 0.635082
+  type: 'test'
+  ...
+# Subtest: worker requires fresh status, active entry points and the verified clips destination
+ok 37 - worker requires fresh status, active entry points and the verified clips destination
+  ---
+  duration_ms: 0.535447
+  type: 'test'
+  ...
+# Subtest: timeline marks only recorded milestones, not every step as ready
+ok 38 - timeline marks only recorded milestones, not every step as ready
+  ---
+  duration_ms: 0.363747
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 233.823317
