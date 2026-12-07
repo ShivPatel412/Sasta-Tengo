@@ -1,0 +1,4 @@
+local.sql.gz.enc: OK
+media.tar.gz.enc: OK
+studio-runtime.json.gz.enc: OK
+repository-compose.yaml.gz.enc: OK

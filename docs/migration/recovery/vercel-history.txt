@@ -1,0 +1,4 @@
+d14d73d Prepare configurable backend activation with safe defaults
+9855f1f Exclude ST-05H server release from Vercel deployment
+31d33c6 Add persistent self-hosted ServerOS deployment
+42fed9d Initialize full-stack Next.js portfolio

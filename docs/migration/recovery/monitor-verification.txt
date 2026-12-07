@@ -1,0 +1,8 @@
+PASS apex
+PASS studio-login
+PASS studio-public-project-schema
+PASS anonymous-admin-session
+PASS docker-health
+PASS mysql-query
+PASS cloudflared
+PASS simulated unavailable target reported a failure and nonzero exit

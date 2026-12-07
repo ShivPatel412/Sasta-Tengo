@@ -1,0 +1,4 @@
+Authorized Vercel deployment details confirmed target production and READY release metadata for dpl_Hcs3YFGNkQs4m4cws6mrgvR43vmH at source 37ef8888ea759d927364a4cdbfae9576e97fe392.
+Recorded aliases include shivpatel.in, www.shivpatel.in and sasta-tengo-six.vercel.app.
+The current project reports live=false. READY is historical release metadata. Current public operational status is independently checked.
+The project and deployment endpoints did not expose cron definitions. Authenticated Windows CLI did not return raw project JSON. Tracked history has no configured cron definition.
