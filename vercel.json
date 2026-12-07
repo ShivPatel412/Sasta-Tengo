@@ -5,7 +5,8 @@
   "git": {
     "deploymentEnabled": {
       "serveros-deployment": false,
-      "release/st-05h-backend": false
+      "release/st-05h-backend": false,
+      "release/st-05i-activation": false
     }
   }
 }
