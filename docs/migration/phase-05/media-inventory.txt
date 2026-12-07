@@ -1,0 +1,19 @@
+projects {"rows":3,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+experience {"rows":3,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+project_automation_drafts {"rows":3,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+studio_photos {"rows":8,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+studio_drafts {"rows":1,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+studio_jobs {"rows":0,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+next_control_snapshot {"rows":0,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+next_v7_framing_dossiers {"rows":0,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+next_v7_framing_events {"rows":0,"blobRows":0,"signedGatewayRows":0,"localProjectReferences":0,"missing":0}
+next_v7_framing_assets 0
+next_v7_framing_candidates 0
+next_v7_source_requests 0
+media covers {"files":0,"bytes":0,"symlinks":0,"digestFilenameMatches":0}
+media photos {"files":0,"bytes":0,"symlinks":0,"digestFilenameMatches":0}
+media projects {"files":1,"bytes":1286,"symlinks":0,"digestFilenameMatches":1}
+media screenshots {"files":0,"bytes":0,"symlinks":0,"digestFilenameMatches":0}
+media temporary {"files":0,"bytes":0,"symlinks":0,"digestFilenameMatches":0}
+media uploads {"files":0,"bytes":0,"symlinks":0,"digestFilenameMatches":0}
+media videos {"files":0,"bytes":0,"symlinks":0,"digestFilenameMatches":0}

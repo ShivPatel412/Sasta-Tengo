@@ -1,0 +1,75 @@
+Bugle LMS - Notifications|f|default|n8n-nodes-base.executeWorkflowTrigger|none
+HomeLab | Project Quality Gate (Git + Tests)|f|default|none|none
+HomeLab | Read-only V7 Recovery Status|f|default|n8n-nodes-base.manualTrigger|none
+LEGACY | ARC-05 - WhatsApp Approval (Inactive)|f|Asia/Kolkata|n8n-nodes-base.executeWorkflowTrigger, n8n-nodes-base.manualTrigger, n8n-nodes-base.webhook|none
+Sastatengo | Cloud Videos → ChatCut|f|Asia/Kolkata|n8n-nodes-base.manualTrigger|none
+Shiv Instagram AI Studio | private analysis|f|Asia/Kolkata|n8n-nodes-base.webhook|none
+Shiv Leads → WhatsApp | account setup pending|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | GAMING-02 - Render Reel and Queue Weekly IG and YouTube|f|default|n8n-nodes-base.executeWorkflowTrigger, n8n-nodes-base.manualTrigger|none
+SHIV OS | GAMING-03 - Daily IG and YouTube Distribution|f|Asia/Kolkata|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "cronExpression", "expression": "0 0 19 * * *"}]
+SHIV OS | Gaming Dashboard Add-to-Queue (2-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger, n8n-nodes-base.webhook|[{"field": "minutes", "minutesInterval": 2}]
+SHIV OS | Gaming Download Bytes Monitor (1 min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 1}]
+SHIV OS | Gaming Reel Creator V4 - Hybrid Test|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | Gaming Sheet Live Progress (2-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 2}]
+SHIV OS | Gaming Sheet Priority Intake (5-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 5}]
+SHIV OS | Gaming Sheet Process Events (2-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 2}]
+SHIV OS | Gaming Sheet Reel Receipts (5-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 5}]
+SHIV OS | Gaming Sheets Access QA - Draft|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | Gaming V5 - Completed Batch QA Monitor|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | JOB WhatsApp Template Audit (manual read-only)|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | LEAD-01 - WhatsApp Buttons & AI (TEST)|f|default|none|none
+SHIV OS | LEAD-02 - Follow-up Review Every 6 Hours (DRAFT)|f|Asia/Kolkata|n8n-nodes-base.scheduleTrigger|[{"field": "hours", "hoursInterval": 6}]
+SHIV OS | LEAD-03 - VGraple Signed Webhook Receiver (DRAFT)|f|default|n8n-nodes-base.webhook|none
+SHIV OS | Meta WhatsApp Read-only Diagnostic (DRAFT)|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | QA - Authorized Gaming Queue Reset|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | QA - One Original End-to-End Gaming Clip|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | QA - Read Instagram Gaming Reel History|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | QA - Validate and Hold Original Gaming Clip|f|default|n8n-nodes-base.manualTrigger|none
+SHIV OS | SOCIAL-QA-01 - Create Original Gaming Test MP4|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.webhook|none
+Studio SSH Development|f|default|n8n-nodes-base.manualTrigger|none
+TEMP - Portfolio and social link check|f|default|n8n-nodes-base.manualTrigger|none
+TEMP - WhatsApp menu reply live check|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Dynamic Gameplay and Facecam Layout QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Gaming Download Bytes Monitor (1 min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 1}]
+V7 | Gaming Sheet Live Progress (2-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 2}]
+V7 | Gaming Sheet Priority Intake (5-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 5}]
+V7 | Gaming Sheet Process Events (2-min)|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 2}]
+V7 | GPU Transcription and Checkpoint QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | HQ AI Facecam Video Render QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | HQ AI Temporal Stabilization QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Intelligent Audio and Scene Color QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Interrupted Processing Recovery QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Isolated Post-export Corrective Review|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P0 Full Source Fixed Crop Calibration QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P0 Full Source Fixed Framing Preview QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P0 Full Source Ingestion and Dedupe QA|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.webhook|none
+V7 | P0 Three Reel Geometry Regression|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P1 Isolated TalkNet Setup|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P1 Isolated Vocal Separation Setup|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P1 Local Model Inventory|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P1 Multimodal Reaction Evidence QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P1 Reaction Evidence to Layout Plan QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P1 Voice Source and Candidate Audit|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-02 Flagged Segment Quality Review|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-02 Full Livestream Semantic Analysis|f|default|n8n-nodes-base.executeWorkflowTrigger, n8n-nodes-base.manualTrigger|none
+V7 | P2-02 Real Audiovisual Semantic QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-02 Recovery and Live Progress|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-02 Semantic Analysis Preflight|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-03 Audiovisual Emotion and Scoring|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-03 Context Review and Progress|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2-03 Emotion Scoring Rules QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2 Expanded Candidate QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2 Parallel Readiness Audit|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2 Remaining Timecode Corrections|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2 Timecode Merge and Receipt QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P2 Timecode Window Benchmark|f|default|n8n-nodes-base.manualTrigger|none
+V7 | P3 Editing Director QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Reaction Layout Three Reel QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Reaction Reel Test Intake|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Real-ESRGAN 2x Facecam QA|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Render Recovery Inventory|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Storage Manager - Safe WSL Cleanup|f|default|n8n-nodes-base.manualTrigger, n8n-nodes-base.manualTrigger, n8n-nodes-base.scheduleTrigger|[{"field": "minutes", "minutesInterval": 30}]
+V7 | Three Reel HQ Enhancement Batch|f|default|n8n-nodes-base.manualTrigger|none
+V7 | Three Reel Quality Benchmark|f|default|n8n-nodes-base.manualTrigger|none
+WhatsApp Gemini check - temporary|f|default|n8n-nodes-base.manualTrigger|none
+WhatsApp integration diagnostic - temporary|f|default|n8n-nodes-base.manualTrigger|none

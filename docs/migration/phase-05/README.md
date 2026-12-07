@@ -1,0 +1,14 @@
+# Phase 5 • Vercel runtime independence
+
+| Task | Result |
+|---|---|
+| ST-15 media | Partial. The candidate runs without @vercel/blob. The live mount has one 1,286-byte PNG with matching content SHA-256. Checked local and public records exposed no Blob URLs. Eight Studio photo rows retain relative storage keys, while the mounted photos directory is empty. No source object transfer was claimed. |
+| ST-16 schedules | Partial. Historical tracked vercel.json changes contain no cron declaration. The five-minute mail job is proposed documentation. The Vercel connector returned no matching visible project. Local authorized CLI could authenticate but could not resolve the project in its historical scope. Dashboard project/export and Blob listing remain unavailable. |
+| ST-17 configuration | Candidate runtime dependency removal verified. Full integration configuration is partial. See the environment inventory for the live presence check. |
+
+- [Media evidence](media-inventory.txt), [n8n discovery](n8n-schedules.txt), [environment inventory](environment.md), and [test results](verification.txt).
+- Protected Shiv app and infrastructure directories and the approved E: Sasta-Tengo database backup tree yielded the Phase 2 SHA256SUMS only. The prior WSL archive remains unmounted. No original manifest, private object export or cron configuration export was recovered.
+- Portfolio replacement uses the persistent local media mount and a public content-addressed image route. Keep private historical assets under an authenticated store with range and expiry behavior. Gaming private Reel playback uses the existing media.shivpatel.in signed gateway. The older Instagram Studio Blob adapter was removed in Git history. Its data requires a separately verified export with original object key, checksum, MIME, metadata and ACL. Do not infer completeness from zero public Blob references.
+- Existing active systemd timers cover V7 production queue (30s), dashboard queue (15s), and private staging (1m); the master snapshot push timer is inactive. The scoped n8n workflow discovery snapshot shows no active matching workflows. The portfolio repository export proposes an hourly schedule. The lead follow-up draft has a six-hour schedule. Retain event-driven callbacks separately from schedules.
+- Keep mail disabled until the historical scheduler and recipient policy are confirmed. Use one approved n8n owner for notification polling, with UTC cadence confirmed from the source export, a bearer key, alerts, and existing outbox row claims/recipient checkpoints. Use either n8n or the project worker's scheduler for GitHub scans. No new scheduler was activated, so this phase introduced no duplicate execution.
+- Vercel remains connected. Its endpoint returns HTTP 402 DEPLOYMENT_DISABLED, so operational rollback through Vercel cannot be accepted.
