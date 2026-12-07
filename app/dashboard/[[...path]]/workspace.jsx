@@ -20,9 +20,10 @@ const ManagementPanels=dynamic(()=>import('./management-panels'));
 const AppearanceSettings=dynamic(()=>import('./appearance-settings'));
 const ProjectApprovals=dynamic(()=>import('./project-approvals'));
 const FunnyReelsStudio=dynamic(()=>import('./funny-reels-studio'));
+const WorkspaceSettings=dynamic(()=>import('./workspace-settings'));
 const JobHunterDashboard=dynamic(()=>import('./job-hunter-dashboard'));
 
-const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,jobs:Briefcase};
+const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
   return <main className={`workspace-login glass-login${master?' master-login':''}`} style={appearanceVariables(appearance)}>
     <section className="login-form-side">
@@ -44,17 +45,11 @@ function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master
   </main>;
 }
 export default function Dashboard({section,recordId,master=false,local=false}){
-  const funnyReels=section==='funny-reels';
+  const v7=section==='gaming-v7';
+  const funnyReels=section==='funny-reels'||v7;
   const jobs=section==='jobs';
   const management=['tasks','crm','forms'].includes(section);
-  const sections=master?{
-    'funny-reels':{label:'Gaming Studio',description:''},
-    jobs:{label:'Job Hunter',description:'AI-assisted job discovery, scoring, tailored applications and tracking.'},
-    ...websiteSections
-  }:{
-    jobs:{label:'Job Hunter',description:'AI-assisted job discovery, scoring, tailored applications and tracking.'},
-    ...websiteSections
-  };
+  const sections=websiteSections;
   const approvals=section==='approvals';
   const router=useRouter();
   const [menuOpen,setMenuOpen]=useState(false);
@@ -169,11 +164,11 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   }
   if(section==='login')return <Login credentials={credentials} setCredentials={setCredentials} busy={busy} error={error} onSubmit={login} appearance={appearance} master={master}/>;
   if(!sections[section])return <main className="workspace-not-found" style={appearanceVariables(appearance)}><h1>Page not found</h1><Link href="/dashboard">Back to workspace</Link></main>;
-  const projectSection=['projects','tasks','types','approvals'].includes(section);
+  const projectSection=['projects','types','approvals'].includes(section);
   const title=sections[section].label;
   const addTarget=section==='overview'?'projects':section;
   const addLabel={projects:'Add project',experiences:'Add experience',types:'Add type'}[addTarget];
-  return <div className={`workspace glass-workspace${master?' master-workspace'+(menuOpen?' menu-open':''):''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>{master&&<a className="master-skip" href="#workspace-content">Skip to content</a>}<aside id="master-sidebar" ref={sidebarRef} className="workspace-sidebar" role={menuOpen?'dialog':undefined} aria-modal={menuOpen?true:undefined} aria-label="Workspace navigation">{master&&<button className="master-menu-close" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}><X size={24}/></button>}<Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link><nav aria-label="Dashboard" onClick={event=>{if(event.target.closest('a'))setMenuOpen(false);}}>{[...dashboardGroups,...(master?[['Automation',['funny-reels','jobs']]]:[['Automation',['jobs']],['',['settings']]])].map(([group,keys])=><div className="master-nav-group" key={group}>{group&&<span className="sidebar-label caption-3">{group}</span>}{keys.map(key=>{const Icon=icons[key];const active=section===key||(key==='projects'&&projectSection)||(key==='forms'&&['crm','contacts','appointments'].includes(section));return <Link href={key==='overview'?'/dashboard':'/dashboard/'+key} key={key} aria-current={active?'page':undefined}><Icon size={master?20:18} aria-hidden="true"/><span>{sections[key].label}</span></Link>;})}</div>)}{master&&<div className="master-nav-group"><Link href="/dashboard/settings" aria-current={section==='settings'?'page':undefined}><Settings size={20} aria-hidden="true"/><span>Settings</span></Link></div>}</nav><div className="sidebar-bottom">{master&&<a className="sidebar-website" href="https://www.shivpatel.in" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={15} aria-hidden="true"/></a>}<div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}catch(e){setError(e.message);}}}><LogOut size={17}/></button></div></div></aside>
+  return <div className={`workspace glass-workspace${master?' master-workspace'+(menuOpen?' menu-open':''):''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>{master&&<a className="master-skip" href="#workspace-content">Skip to content</a>}<aside id="master-sidebar" ref={sidebarRef} className="workspace-sidebar" role={menuOpen?'dialog':undefined} aria-modal={menuOpen?true:undefined} aria-label="Workspace navigation">{master&&<button className="master-menu-close" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}><X size={24}/></button>}<Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link><nav aria-label="Dashboard" onClick={event=>{if(event.target.closest('a'))setMenuOpen(false);}}>{dashboardGroups.map(([group,keys])=><div className="master-nav-group" key={group}>{group&&<span className="sidebar-label caption-3">{group}</span>}{keys.map(key=>{const Icon=icons[key];const active=section===key||(key==='projects'&&projectSection)||(key==='forms'&&['crm','contacts','appointments'].includes(section));return <Link href={key==='overview'?'/dashboard':'/dashboard/'+key} key={key} aria-current={active?'page':undefined}><Icon size={master?20:18} aria-hidden="true"/><span>{sections[key].label}</span></Link>;})}</div>)}<div className="master-nav-group"><Link href="/dashboard/settings" aria-current={section==='settings'?'page':undefined}><Settings size={20} aria-hidden="true"/><span>Settings</span></Link></div></nav><div className="sidebar-bottom">{master&&<a className="sidebar-website" href="https://www.shivpatel.in" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={15} aria-hidden="true"/></a>}<div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}catch(e){setError(e.message);}}}><LogOut size={17}/></button></div></div></aside>
     <div className="workspace-body" inert={master&&menuOpen?true:undefined}>
     <div className="workspace-topbar">
       <div>
@@ -197,12 +192,13 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {readOnly&&loaded&&ready&&<div className="review-banner"><ShieldCheck size={18} aria-hidden="true"/><strong>Review mode · Editing disabled</strong></div>}
       {activeError&&!draft&&<p className="feedback error" role="alert">{activeError}</p>}{notice&&!draft&&<p className="feedback notice" role="status">{notice}</p>}
       {(!loaded||!ready)&&<div className="workspace-loading" role="status" aria-busy="true"><div className="master-loading-bars" aria-hidden="true"><i/><i/><i/></div><span>Loading…</span></div>}
-      {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/tasks" aria-current={section==='tasks'?'page':undefined}>Tasks</Link><Link href="/dashboard/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/approvals" aria-current={section==='approvals'?'page':undefined}>Approvals</Link></nav>}
+      {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
       {loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
-      {loaded&&ready&&funnyReels&&<FunnyReelsStudio readOnly={readOnly&&!session.gamingIntakeEnabled}/>}
+      {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
       {loaded&&ready&&approvals&&<ProjectApprovals readOnly={readOnly} local={local}/>}
+      {loaded&&ready&&section==='settings'&&session.user&&<WorkspaceSettings user={session.user} readOnly={readOnly}/>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}
 
       {loaded&&ready&&section!=='overview'&&section!=='settings'&&!approvals&&!funnyReels&&!jobs&&!management&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}

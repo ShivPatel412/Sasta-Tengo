@@ -32,17 +32,16 @@ test('Forms combines both storage tables and filters every source before paginat
   await assert.rejects(listLeads(new URL('https://example.test/?source=users')),error=>error.status===422);
 });
 
-test('Forms and CV navigation preserve the original projects and experience editors',()=>{
-  const cv=dashboardGroups.find(([name])=>name==='CV')[1];
-  assert.ok(cv.includes('projects'));assert.ok(cv.includes('experiences'));
-  assert.ok(!cv.includes('types'));assert.ok(sections.types);
-  assert.ok(dashboardGroups[0][1].includes('forms'));
-  assert.ok(!dashboardGroups[0][1].includes('tasks'));assert.ok(sections.tasks);
-  assert.ok(!dashboardGroups[0][1].includes('crm'));assert.ok(sections.crm);
-  const keys=dashboardGroups.flatMap(([,keys])=>keys);
-  assert.equal(new Set(keys).size,keys.length);
-  for(const key of keys)assert.ok(sections[key]);
-  assert.ok(sections.contacts);assert.ok(sections.appointments);
+test('dashboard sidebar uses the approved grouped order without removing shared editors',()=>{
+  assert.deepEqual(dashboardGroups,[
+    ['Workspace',['overview','forms','tasks']],
+    ['Portfolio',['projects','experiences']],
+    ['Automation',['funny-reels','gaming-v7','jobs']],
+  ]);
+  assert.deepEqual(dashboardGroups.flatMap(([,keys])=>keys).map(key=>sections[key].label),[
+    'Overview','Forms','Tasks','Projects','Experience','Gaming Studio','Gaming Reel V7','Job Hunter',
+  ]);
+  assert.ok(sections.types&&sections.crm&&sections.contacts&&sections.appointments);
 });
 
 test('Forms API remains authenticated and prevents caching private submissions',async()=>{

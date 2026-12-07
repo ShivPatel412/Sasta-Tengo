@@ -12,7 +12,6 @@ import threading
 import time
 from urllib.parse import urlsplit
 import website_auth
-import photo_routes
 import project_routes
 
 ROOT=Path(__file__).resolve().parent
@@ -67,7 +66,6 @@ class Handler(BaseHTTPRequestHandler):
         except (KeyError,http.cookies.CookieError): return False
     def do_GET(self):
         path=urlsplit(self.path).path
-        if photo_routes.get(self,path,ROOT): return
         if project_routes.get(self,path,ROOT): return
         if path=='/healthz': return self.reply(200,{'ok':True})
         if path=='/api/session': return self.reply(200,{'authenticated':self.session(),'setup_available':not website_login_enabled() and not AUTH.exists() and self.local(),'auth_provider':'website' if website_login_enabled() else 'local'})
@@ -92,7 +90,6 @@ class Handler(BaseHTTPRequestHandler):
             body=json.loads(self.rfile.read(length))
             if not isinstance(body,dict): raise ValueError()
         except (ValueError,UnicodeError): return self.reply(400,{'error':'Invalid request.'})
-        if photo_routes.post(self,path,body): return
         if project_routes.post(self,path,body): return
         if path=='/api/setup':
             if website_login_enabled(): return self.reply(403,{'error':'Both dashboards use your website account. Local account setup is disabled.'})
