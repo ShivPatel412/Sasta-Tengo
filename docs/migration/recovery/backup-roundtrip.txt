@@ -1,0 +1,2 @@
+recovered.tar.gz.enc: OK
+PASS encrypted E drive roundtrip recovers verified database snapshot byte-for-byte
