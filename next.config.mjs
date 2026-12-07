@@ -26,7 +26,7 @@ const securityHeaders = [
 export default {
   poweredByHeader: false,
   devIndicators: false,
-  serverExternalPackages: ['mysql2', 'nodemailer', '@vercel/blob'],
+  serverExternalPackages: ['mysql2', 'nodemailer'],
   async rewrites(){
     return {beforeFiles:process.env.NODE_ENV==='development'&&process.env.MASTER_DASHBOARD_LOCAL==='1'?[{source:'/',destination:'/dashboard'}]:[]};
   },

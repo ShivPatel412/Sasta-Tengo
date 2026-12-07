@@ -83,7 +83,7 @@ A separate development/staging database is required for backend integration. Con
 - Database: DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSL and optionally DB_SSL_CA. Use verified TLS for network databases; never use production credentials.
 - Authentication: ADMIN_EMAIL matching an existing staging administrator, a separate random RATE_LIMIT_SECRET of at least 32 characters, and exact APP_ORIGIN. Login/rate limiting can write session/rate rows even when MIGRATION_READ_ONLY=1, so that switch does not make production credentials safe locally.
 - Optional email: SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, LEAD_RECIPIENT. Use sandbox delivery credentials locally.
-- Optional media: MEDIA_BASE_URL and a separate development BLOB_READ_WRITE_TOKEN; Studio requires its own private storage credentials.
+- Optional media: use a development-only MEDIA_STORAGE_ROOT and set MEDIA_BASE_URL for existing relative paths.
 - Optional jobs: independent CRON_SECRET, PROJECT_AUTOMATION_KEY, and Studio keys below. Leave automatic publishing disabled.
 
 Keep secrets server-side and never prefix them with NEXT_PUBLIC_. Use `.env.example` and the relevant feature docs for optional settings. Do not paste secrets into tickets, logs, chat, or Git.

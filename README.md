@@ -22,7 +22,7 @@ For a frontend-only local preview without restored data, create an ignored `.env
 - Protected dashboard: summary/pipeline, paginated contacts and requests, notes/status, project and experience management, project type management, and optional durable image uploads.
 - Existing MySQL names, primary keys, JSON fields, media paths and bcrypt credentials retained. No ORM reset, seed or destructive schema migration runs at build/start.
 - Server-side sessions, exact-origin checks for dashboard writes, validated input, parameterized SQL, persisted submission/login limits, a read-only switch and a notification outbox.
-- Optional SMTP delivery and Vercel Blob uploads. Existing uploads are served from `MEDIA_BASE_URL` after copying to durable public media storage.
+- Optional SMTP delivery and uploads to a persistent `MEDIA_STORAGE_ROOT`. Existing relative media paths still use `MEDIA_BASE_URL`.
 - Repository-root GitHub Actions build/test workflow and a reproducible dependency lockfile at the repository root.
 
 ## Limits to resolve before launch

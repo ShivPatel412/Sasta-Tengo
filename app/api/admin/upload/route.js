@@ -1,25 +1,13 @@
 import { saveMedia } from '../../../../lib/local-media-storage.mjs';
 import { admin, sameOrigin } from '../../../../lib/auth.mjs';
 import { assertWritable, handle, HttpError } from '../../../../lib/db.mjs';
-import { imageExtension } from '../../../../lib/media.mjs';
+import { saveImageUpload } from '../../../../lib/image-upload.mjs';
 export const runtime = 'nodejs';
 export async function POST(request) {
   return handle(async () => {
     sameOrigin(request); await admin(); assertWritable();
     if (!process.env.MEDIA_STORAGE_ROOT) throw new HttpError(503, 'Media storage is not configured.');
-    const length = Number(request.headers.get('content-length'));
-    if (!length || length > 4000000) throw new HttpError(413, 'Images must be under 4 MB.');
-    const reader = request.body?.getReader(); if (!reader) throw new HttpError(400, 'Image required.');
-    const chunks = []; let size = 0;
-    while (true) {
-      const { done,value } = await reader.read(); if (done) break;
-      size += value.byteLength;
-      if (size > 4000000) { await reader.cancel(); throw new HttpError(413, 'Image too large.'); }
-      chunks.push(value);
-    }
-    const bytes = Buffer.concat(chunks); const extension = imageExtension(bytes);
-    if (!extension) throw new HttpError(422, 'Use JPEG, PNG, GIF or WebP.');
-    const media = await saveMedia(bytes, 'projects');
+    const media = await saveImageUpload(request, bytes => saveMedia(bytes, 'projects'));
     return Response.json({
       url: '/api/media/projects/' + media.filename
     });

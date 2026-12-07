@@ -30,7 +30,7 @@ Use a persistent MySQL-compatible database that the selected Vercel function reg
 
 The code uses a small reusable pool of three connections per function instance; the total can grow across instances. Confirm provider capacity and use a compatible managed connection proxy if necessary. Runtime access needs SELECT on relevant legacy tables, INSERT on contacts/appointments/projects/experience/project_types, UPDATE on the editable tables, DELETE only where dashboard deletion is intended, and appropriate CRUD on the new support tables. Schema installation uses a separate account. A read-only audit account needs SELECT/metadata access only.
 
-Vercel's function filesystem is ephemeral. Never save customer records, SQLite files or new uploads inside the deployed project. Restore old public media at `MEDIA_BASE_URL`, ending in `/`, using stable object keys. For new uploads, attach a public Vercel Blob store to the correct environment and set its server token. Only intended public portfolio images go there. Browser uploads are capped at 4 MB each; SVGs and arbitrary document uploads are rejected. Originals are retained when editing/deleting projects; cleanup requires separate backup review.
+For self-hosted project uploads, mount a persistent `MEDIA_STORAGE_ROOT` owned by the application user. New assets use `/api/media/projects/<hash>.<ext>`. Existing relative paths still use `MEDIA_BASE_URL` (ending in `/`), and existing HTTPS URLs remain valid. A Vercel function filesystem is ephemeral. Use a durable backend with these local uploads disabled on ephemeral hosts.
 
 ## Notifications
 

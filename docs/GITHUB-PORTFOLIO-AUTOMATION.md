@@ -30,8 +30,7 @@ is conceptual artwork, never a replacement for a real screenshot.
 2. Configure website environment variables privately:
    `PROJECT_GITHUB_OWNER=ShivPatel412`, `PROJECT_AUTOMATION_KEY` (32+ random
    characters), `PROJECT_AUTOMATION_AUTO_PUBLISH=1`, existing `ADMIN_EMAIL`,
-   `BLOB_READ_WRITE_TOKEN`, and `MIGRATION_READ_ONLY=0`. Redeploy after changing
-   Vercel environment variables. The machine key can publish projects when this
+   `MEDIA_STORAGE_ROOT` on a persistent local mount, and `MIGRATION_READ_ONLY=0` when explicitly enabling writes. The machine key can publish projects when this
    opt-in is enabled; it cannot log in as the administrator.
 3. Keep the worker configuration outside Git, using
    `control-room/project-worker/config.example.json` as its shape. Set
