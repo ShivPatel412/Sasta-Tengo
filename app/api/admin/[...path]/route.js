@@ -66,8 +66,9 @@ async function route(request, context) {
       if (!id || resource === 'appointments') throw new HttpError(405, 'Method not allowed.');
       if (resource === 'types') {
         await transaction(async connection => {
-          await query('SELECT id FROM project_types WHERE id=? FOR UPDATE', [id], connection);
-          if ((await query('SELECT id FROM projects WHERE category=? LIMIT 1', [existing.category], connection)).length) throw new HttpError(409, 'Move projects to another type first.');
+          const [category] = await query('SELECT category FROM project_types WHERE id=? FOR UPDATE', [id], connection);
+          if (!category) throw new HttpError(404, 'Not found.');
+          if ((await query('SELECT id FROM projects WHERE category=? LIMIT 1', [category.category], connection)).length) throw new HttpError(409, 'Move projects to another type first.');
           await query('DELETE FROM project_types WHERE id=?', [id], connection);
         });
       } else if(['contacts','appointments'].includes(resource)&&process.env.NEXT_PUBLIC_LEADS_ENABLED==='1'){
@@ -82,7 +83,7 @@ async function route(request, context) {
     if (!['POST','PUT'].includes(request.method) || (request.method === 'POST' && id) || (request.method === 'PUT' && !id)) throw new HttpError(405, 'Method not allowed.');
     if (['contacts','appointments'].includes(resource) && !id) throw new HttpError(405, 'Create leads through the public form.');
     let data = schemas[resource].parse(await body(request));
-    if (resource === 'types' && !id) data.category = data.name;
+    if (resource === 'types') data.category = data.name;
     if (resource === 'experiences' && data.is_current) data.end_date = null;
     const save = async connection => {
       if (resource === 'appointments' && existing.appointment_date) {
@@ -90,6 +91,16 @@ async function route(request, context) {
         if (['pending','confirmed'].includes(data.status) && await bookingConflict(existing.appointment_date, connection, id)) {
           throw new HttpError(409, 'This time slot is no longer available.');
         }
+      }
+      if (resource === 'types' && id) {
+        const [category] = await query('SELECT category FROM project_types WHERE id=? FOR UPDATE', [id], connection);
+        if (!category) throw new HttpError(404, 'Not found.');
+        await query('UPDATE project_types SET name=?,category=?,updated_at=UTC_TIMESTAMP() WHERE id=?',
+          [data.name,data.category,id], connection);
+        if (category.category !== data.category) {
+          await query('UPDATE projects SET category=? WHERE category=?', [data.category,category.category], connection);
+        }
+        return;
       }
       if (resource === 'projects') {
         const categories = await query('SELECT id FROM project_types WHERE category=? FOR UPDATE', [data.category], connection);
@@ -100,7 +111,11 @@ async function route(request, context) {
       if (id) await query(`UPDATE \`${table}\` SET ${Object.keys(data).map(k => `\`${k}\`=?`).join(',')},updated_at=UTC_TIMESTAMP() WHERE id=?`, [...Object.values(data),id], connection);
       else await insert(table, data, connection);
     };
-    await transaction(save);
+    try { await transaction(save); }
+    catch (error) {
+      if (resource === 'types' && error.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'A category with this name already exists.');
+      throw error;
+    }
     return json({ ok: true });
   });
 }
