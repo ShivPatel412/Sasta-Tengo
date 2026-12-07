@@ -1,0 +1,33 @@
+appointments InnoDB 2
+contacts InnoDB 3
+education InnoDB 0
+experience InnoDB 3
+next_booking_mutex InnoDB 1
+next_control_snapshot InnoDB 1
+next_dashboard_preferences InnoDB 1
+next_mail_outbox InnoDB 5
+next_rate_limits InnoDB 6
+next_sessions InnoDB 5
+next_v7_framing_assets InnoDB 28
+next_v7_framing_candidates InnoDB 2
+next_v7_framing_dossiers InnoDB 2
+next_v7_framing_events InnoDB 0
+next_v7_framing_heads InnoDB 1
+next_v7_source_requests InnoDB 3
+next_workflow_runs InnoDB 2
+next_workspace_tasks InnoDB 0
+projects InnoDB 6
+project_automation_drafts InnoDB 9
+project_types InnoDB 5
+services InnoDB 0
+studio_albums InnoDB 0
+studio_album_photos InnoDB 0
+studio_drafts InnoDB 0
+studio_jobs InnoDB 0
+studio_job_events InnoDB 0
+studio_photos InnoDB 36
+studio_post_history InnoDB 0
+studio_settings InnoDB 0
+users InnoDB 1
+Visible routines, triggers, events {"routines":[],"triggers":"0","events":"0"}
+PASS consistent read-only snapshot 31 base tables

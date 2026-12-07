@@ -1,0 +1,1 @@
+Verified TLS read-only source connection failed. MySQL code 2026

@@ -1,0 +1,7 @@
+45052049556e22567bdca8ca7ff13d5478d80cdd76114fb3703868f942a5c584 sha256:8b2da2cfb665c4f0e3570164a84fcdbbeef5329d21e961be4b9ef8408ba7b28a healthy restarts=0
+read_only true mail_disabled true autopublish_disabled true
+https://studio.shivpatel.in/dashboard/login 200
+https://shivpatel.in/ 200
+https://sasta-tengo-six.vercel.app/ 402
+active
+7671e3342e9d351df7adfe0371d6a79f4dfa0906	refs/heads/serveros-deployment

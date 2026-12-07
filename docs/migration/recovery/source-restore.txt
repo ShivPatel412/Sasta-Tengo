@@ -1,0 +1,3 @@
+PASS source MariaDB export restored to isolated MySQL 8.4
+Verified row counts 31 tables 122 rows
+Verified V7 media count and size 28 3967718

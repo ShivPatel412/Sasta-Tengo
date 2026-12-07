@@ -1,0 +1,50 @@
+Source/local base tables 31 35 shared 31
+Source-only tables none
+Studio-only tables next_lead_conversations,next_rsvps,shiv_whatsapp_leads,shiv_whatsapp_message_claims
+appointments 2 0
+contacts 3 0
+education 0 0
+experience 3 3
+next_booking_mutex 1 1
+next_control_snapshot 1 0
+next_dashboard_preferences 1 1
+next_lead_conversations absent 0
+next_mail_outbox 5 0
+next_rate_limits 6 22
+next_rsvps absent 0
+next_sessions 5 2
+next_v7_framing_assets 28 0
+next_v7_framing_candidates 2 0
+next_v7_framing_dossiers 2 0
+next_v7_framing_events 0 0
+next_v7_framing_heads 1 0
+next_v7_source_requests 3 0
+next_workflow_runs 2 0
+next_workspace_tasks 0 0
+project_automation_drafts 9 3
+project_types 5 3
+projects 6 3
+services 0 0
+shiv_whatsapp_leads absent 0
+shiv_whatsapp_message_claims absent 0
+studio_album_photos 0 0
+studio_albums 0 0
+studio_drafts 0 1
+studio_job_events 0 0
+studio_jobs 0 0
+studio_photos 36 8
+studio_post_history 0 0
+studio_settings 0 0
+users 1 1
+COLUMN next_control_snapshot payload source longtext NO local json NO
+COLUMN project_automation_drafts payload source longtext NO local json NO
+COLUMN project_automation_drafts provenance source longtext NO local json NO
+COLUMN studio_drafts payload source longtext NO local json NO
+COLUMN studio_jobs request source longtext NO local json NO
+COLUMN studio_jobs result source longtext YES local json YES
+COLUMN studio_photos metadata source longtext NO local json NO
+COLUMN studio_post_history photo_ids source longtext NO local json NO
+COLUMN studio_settings payload source longtext NO local json NO
+Index column entries source/local/shared 78 93 78
+Source FK clauses 1
+Project mapping rehearsal: IDs 4,5,6 retained; source ID 7 maps to reviewed local ID 1

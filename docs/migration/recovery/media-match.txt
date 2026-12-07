@@ -1,0 +1,4 @@
+PASS all 36 original Studio private photo records match recovered provider URLs, bytes, MIME, sizes and export SHA-256
+Source DB original-upload SHA-256 equals recovered stored image SHA-256 0 of 36
+Historic code hashes input before normalization, then stores JPEG. Keep both values and preserve private ACL.
+Archived local project images 3 content hashes match filenames 3

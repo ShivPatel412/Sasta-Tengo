@@ -1,0 +1,11 @@
+Archive datadir copied to disposable volume
+tables	25
+projects	3	1,2,3
+photos	8
+drafts	3
+users	1
+sessions	2
+outbox	0
+historical photo key matches 8 of 8 stored SHA-256 matches 0
+live photo key matches 8 of 8 stored SHA-256 matches 0
+PASS historical restore queries and cleanup
