@@ -1,0 +1,45 @@
+docs/migration/phase-01
+dade820 Document Phase 1 Studio production audit
+docs/migration/phase-02
+e6ac459 Document and rehearse Phase 2 Studio database reconciliation
+docs/migration/phase-03
+9d92229 Select original Studio master layout and verify staging parity
+docs/migration/phase-04
+c086c46 Route Studio project automation and verify Phase 4 backend
+docs/migration/phase-05
+58f5a93 Verify Studio media and scheduler independence evidence
+docs/migration/phase-06
+a26db81 Verify Studio ingress and isolated Traefik routing
+docs/migration/phase-07
+541004e Verify Studio integration fixtures and identify live gaps
+docs/migration/phase-08
+7b0977a Record Studio production hardening and restore evidence
+docs/migration/phase-09
+714921a Rehearse gated Studio traffic switch and rollback
+VISUAL desktop 0/1296000 pixels changed
+VISUAL projects 0/1296000 pixels changed
+VISUAL contacts 74/1296000 pixels changed
+VISUAL palette 33/1296000 pixels changed
+VISUAL tablet 0/967600 pixels changed
+VISUAL mobile 0/329160 pixels changed
+PASS no browser exceptions or failed local asset responses
+PASS failed candidate rejected and previous route remains healthy
+PASS healthy candidate functional gate and isolated route switch
+PASS previous image and routing configuration restored
+ compose.yaml                                    |  1 +
+ control-room/github-automation/workflow.json    |  2 +-
+ control-room/project-worker/config.example.json |  2 +-
+ control-room/project-worker/test_worker.py      | 16 ++++++++++++++++
+ control-room/project-worker/worker.py           |  2 +-
+ docs/GITHUB-PORTFOLIO-AUTOMATION.md             |  4 ++--
+ tests/github-workflow.test.mjs                  |  1 +
+ 7 files changed, 23 insertions(+), 5 deletions(-)
+714921a Rehearse gated Studio traffic switch and rollback
+7b0977a Record Studio production hardening and restore evidence
+541004e Verify Studio integration fixtures and identify live gaps
+a26db81 Verify Studio ingress and isolated Traefik routing
+58f5a93 Verify Studio media and scheduler independence evidence
+c086c46 Route Studio project automation and verify Phase 4 backend
+9d92229 Select original Studio master layout and verify staging parity
+e6ac459 Document and rehearse Phase 2 Studio database reconciliation
+dade820 Document Phase 1 Studio production audit

@@ -1,0 +1,3 @@
+HEAD:lib/github-inspection.mjs:4:const packages={'next':'Next.js','react':'React','express':'Express','mysql2':'MySQL','better-sqlite3':'SQLite','nodemailer':'Nodemailer','zod':'Zo
+HEAD:next.config.mjs:15:      "img-src 'self' data: blob: https: https://*.vercel-storage.com https://*.googleusercontent.com https://opengraph.githubassets.com",
+HEAD:next.config.mjs:17:      "connect-src 'self' https://api.github.com https://*.supabase.co https://n8n.shivpatel.in https://*.vercel-storage.com",

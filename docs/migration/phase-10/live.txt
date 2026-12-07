@@ -1,0 +1,19 @@
+45052049556e22567bdca8ca7ff13d5478d80cdd76114fb3703868f942a5c584 sha256:8b2da2cfb665c4f0e3570164a84fcdbbeef5329d21e961be4b9ef8408ba7b28a healthy 0 2026-12-07T16:09:35.818298603Z
+readonly true mail paused true auto publish off true
+/proc/net/tcp established remote port counts {"3306":3}
+/proc/net/tcp6 established remote port counts {}
+Blob SDK absent
+http://127.0.0.1:13003/dashboard/login 200 0.006776s
+http://127.0.0.1:13003/api/v1/projects 200 0.002963s
+https://studio.shivpatel.in/dashboard/login 200 0.767484s
+https://shivpatel.in/ 200 0.579793s
+https://sasta-tengo-six.vercel.app/ 402 0.089069s
+tables	35
+projects	3
+services	0
+contacts	0
+appointments	0
+outbox	0
+studio photos	8
+active
+unhealthy reported 0
