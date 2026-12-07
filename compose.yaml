@@ -1,6 +1,8 @@
 services:
   app:
     build:
+      args:
+        SOURCE_REVISION: "${SOURCE_REVISION:-unknown}"
       context: .
       dockerfile: Dockerfile
 
