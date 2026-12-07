@@ -37,7 +37,7 @@ services:
       ADMIN_EMAIL: info@shivpatel.in
       RATE_LIMIT_SECRET: "${RATE_LIMIT_SECRET:?Required}"
 
-      APP_ORIGIN: http://127.0.0.1:13003
+      APP_ORIGIN: "${APP_ORIGIN:-http://127.0.0.1:13003}"
 
       MIGRATION_READ_ONLY: "1"
       LOCAL_PREVIEW: "0"
