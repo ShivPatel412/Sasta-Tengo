@@ -10,7 +10,7 @@ forks and archived repositories, and compares repository revisions with the
 portfolio API. Changed repositories receive factual descriptions from README,
 language and topic data, GitHub and live links, a generated black and `#98FF02`
 cover, and a genuine Chromium screenshot of their live website. Images are
-uploaded to the existing Vercel Blob storage before project ingestion.
+uploaded through the Studio automation API to its persistent local media before project ingestion.
 
 The website can publish automatically with the configured administrator recorded
 as publisher. Missing screenshots leave projects pending; capture is retried on
@@ -34,7 +34,7 @@ is conceptual artwork, never a replacement for a real screenshot.
    opt-in is enabled; it cannot log in as the administrator.
 3. Keep the worker configuration outside Git, using
    `control-room/project-worker/config.example.json` as its shape. Set
-   `portfolio_origin=https://www.shivpatel.in`, matching `portfolio_key`, the
+   `portfolio_origin=https://studio.shivpatel.in`, matching `portfolio_key`, the
    existing worker token and Gemini bridge settings (or an existing Gemini API
    key), verified text/image model IDs, and an existing website project category.
    Preserve all private credentials already configured. Remove the earlier

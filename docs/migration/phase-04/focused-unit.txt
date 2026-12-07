@@ -1,0 +1,371 @@
+TAP version 13
+# Subtest: repository import accepts canonical HTTPS GitHub links and refuses arbitrary hosts and paths
+ok 1 - repository import accepts canonical HTTPS GitHub links and refuses arbitrary hosts and paths
+  ---
+  duration_ms: 4.814045
+  type: 'test'
+  ...
+# Subtest: import maps only supported public metadata and converts README to inert text
+ok 2 - import maps only supported public metadata and converts README to inert text
+  ---
+  duration_ms: 33.659959
+  type: 'test'
+  ...
+# Subtest: missing README or languages keeps metadata and reports limitations; invalid links are not imported
+ok 3 - missing README or languages keeps metadata and reports limitations; invalid links are not imported
+  ---
+  duration_ms: 2.170601
+  type: 'test'
+  ...
+# Subtest: oversized metadata is refused and oversized README is skipped safely
+ok 4 - oversized metadata is refused and oversized README is skipped safely
+  ---
+  duration_ms: 2.687952
+  type: 'test'
+  ...
+# Subtest: repository evidence identifies real PHP/database technologies beyond GitHub primary language
+ok 5 - repository evidence identifies real PHP/database technologies beyond GitHub primary language
+  ---
+  duration_ms: 4.846424
+  type: 'test'
+  ...
+# Subtest: manifests and notebook imports enrich stacks without executing repository code
+ok 6 - manifests and notebook imports enrich stacks without executing repository code
+  ---
+  duration_ms: 2.856168
+  type: 'test'
+  ...
+# Subtest: client descriptions exclude migration runbooks and restoration instructions
+ok 7 - client descriptions exclude migration runbooks and restoration instructions
+  ---
+  duration_ms: 0.323402
+  type: 'test'
+  ...
+# Subtest: inspection bounds source reads, omits private/backup files and respects the public branch
+ok 8 - inspection bounds source reads, omits private/backup files and respects the public branch
+  ---
+  duration_ms: 53.156936
+  type: 'test'
+  ...
+# Subtest: media recovery preserves the saved revision and skips completed pending drafts
+ok 9 - media recovery preserves the saved revision and skips completed pending drafts
+  ---
+  duration_ms: 3.957284
+  type: 'test'
+  ...
+# Subtest: screenshot retries reuse covers and checkpoint before automatic publication
+ok 10 - screenshot retries reuse covers and checkpoint before automatic publication
+  ---
+  duration_ms: 2.948238
+  type: 'test'
+  ...
+# Subtest: automatic publishing follows repository inspection and removes the checkpoint approval flag
+ok 11 - automatic publishing follows repository inspection and removes the checkpoint approval flag
+  ---
+  duration_ms: 0.432455
+  type: 'test'
+  ...
+# Subtest: media switches do not change repository revisions
+ok 12 - media switches do not change repository revisions
+  ---
+  duration_ms: 0.885338
+  type: 'test'
+  ...
+# Subtest: GitHub draft workflow uses credentials and never disguises preview covers as AI artwork
+ok 13 - GitHub draft workflow uses credentials and never disguises preview covers as AI artwork
+  ---
+  duration_ms: 0.868557
+  type: 'test'
+  ...
+# Subtest: GitHub homepage validation works in n8n without the browser URL global
+ok 14 - GitHub homepage validation works in n8n without the browser URL global
+  ---
+  duration_ms: 1.337701
+  type: 'test'
+  ...
+# Subtest: disabled automatic publishing retains manual review even when the API enables auto publishing
+ok 15 - disabled automatic publishing retains manual review even when the API enables auto publishing
+  ---
+  duration_ms: 0.359459
+  type: 'test'
+  ...
+# Subtest: WhatsApp is optional; explicit consent requires a country code and boolean
+ok 16 - WhatsApp is optional; explicit consent requires a country code and boolean
+  ---
+  duration_ms: 8.685311
+  type: 'test'
+  ...
+# Subtest: no consent queues nothing; consent stores server timestamp, version, normalized phone in submission transaction
+ok 17 - no consent queues nothing; consent stores server timestamp, version, normalized phone in submission transaction
+  ---
+  duration_ms: 1.798089
+  type: 'test'
+  ...
+# Subtest: webhook destination and authentication are restricted
+ok 18 - webhook destination and authentication are restricted
+  ---
+  duration_ms: 25.880406
+  type: 'test'
+  ...
+# Subtest: unconfigured dispatch leaves durable queued leads untouched
+ok 19 - unconfigured dispatch leaves durable queued leads untouched
+  ---
+  duration_ms: 1.212529
+  type: 'test'
+  ...
+# Subtest: dispatch claims atomically, sends only an ID, and treats lost acknowledgements as uncertain without retries
+ok 20 - dispatch claims atomically, sends only an ID, and treats lost acknowledgements as uncertain without retries
+  ---
+  duration_ms: 2.83878
+  type: 'test'
+  ...
+# Subtest: call preference needs a future instant and valid time zone; request never confirms an appointment
+ok 21 - call preference needs a future instant and valid time zone; request never confirms an appointment
+  ---
+  duration_ms: 23.81427
+  type: 'test'
+  ...
+# Subtest: stale updates cannot override takeover or opt-out; stopping queued leads is allowed
+ok 22 - stale updates cannot override takeover or opt-out; stopping queued leads is allowed
+  ---
+  duration_ms: 1.239234
+  type: 'test'
+  ...
+# Subtest: workers must read current state and may not message a deleted lead
+ok 23 - workers must read current state and may not message a deleted lead
+  ---
+  duration_ms: 0.307041
+  type: 'test'
+  ...
+# Mail delivery failed { category: 'Error', responseCode: undefined, stage: 'OTHER' }
+# Subtest: RSVP notifications use certificate-verified TLS and inert plain text
+ok 24 - RSVP notifications use certificate-verified TLS and inert plain text
+  ---
+  duration_ms: 4.283365
+  type: 'test'
+  ...
+# Subtest: implicit TLS works on port 465 without weakening certificate checks
+ok 25 - implicit TLS works on port 465 without weakening certificate checks
+  ---
+  duration_ms: 0.988912
+  type: 'test'
+  ...
+# Subtest: failed RSVP notification stays pending for retry
+ok 26 - failed RSVP notification stays pending for retry
+  ---
+  duration_ms: 1.737316
+  type: 'test'
+  ...
+# Subtest: existing contact notifications still send admin and guest acknowledgements
+ok 27 - existing contact notifications still send admin and guest acknowledgements
+  ---
+  duration_ms: 0.556375
+  type: 'test'
+  ...
+# Subtest: an empty SMTP password leaves queued enquiries untouched
+ok 28 - an empty SMTP password leaves queued enquiries untouched
+  ---
+  duration_ms: 1.710464
+  type: 'test'
+  ...
+# Subtest: paused delivery preserves outbox and retry budget without opening SMTP
+ok 29 - paused delivery preserves outbox and retry budget without opening SMTP
+  ---
+  duration_ms: 0.623501
+  type: 'test'
+  ...
+# Subtest: machine auth fails closed; signed key does not imply a user publishing session
+ok 30 - machine auth fails closed; signed key does not imply a user publishing session
+  ---
+  duration_ms: 21.869259
+  type: 'test'
+  ...
+# Subtest: draft evidence binds the configured repository and real capture metadata
+ok 31 - draft evidence binds the configured repository and real capture metadata
+  ---
+  duration_ms: 6.768844
+  type: 'test'
+  ...
+# Subtest: duplicate callbacks do not reset a published or rejected draft
+ok 32 - duplicate callbacks do not reset a published or rejected draft
+  ---
+  duration_ms: 1.10108
+  type: 'test'
+  ...
+# Subtest: changed revision stages an update without touching live projects
+ok 33 - changed revision stages an update without touching live projects
+  ---
+  duration_ms: 0.434439
+  type: 'test'
+  ...
+# Subtest: stale approvals and edited live projects fail before changing project data
+ok 34 - stale approvals and edited live projects fail before changing project data
+  ---
+  duration_ms: 0.923279
+  type: 'test'
+  ...
+# Subtest: approved update preserves featured position and manually added media
+ok 35 - approved update preserves featured position and manually added media
+  ---
+  duration_ms: 0.721103
+  type: 'test'
+  ...
+# Subtest: rejecting and repeating publish never insert a second project
+ok 36 - rejecting and repeating publish never insert a second project
+  ---
+  duration_ms: 0.376421
+  type: 'test'
+  ...
+# Subtest: private local cover URLs are accepted only in explicit local development
+ok 37 - private local cover URLs are accepted only in explicit local development
+  ---
+  duration_ms: 0.945721
+  type: 'test'
+  ...
+# Subtest: a project with a missing AI cover cannot be approved
+ok 38 - a project with a missing AI cover cannot be approved
+  ---
+  duration_ms: 0.387892
+  type: 'test'
+  ...
+# Subtest: automatic publishing requires explicit configuration and real screenshot evidence
+ok 39 - automatic publishing requires explicit configuration and real screenshot evidence
+  ---
+  duration_ms: 0.572936
+  type: 'test'
+  ...
+# Subtest: a successful screenshot retry updates pending evidence while preserving edited text
+ok 40 - a successful screenshot retry updates pending evidence while preserving edited text
+  ---
+  duration_ms: 0.83797
+  type: 'test'
+  ...
+# Subtest: a recovered AI cover upgrades a pending draft without a live website
+ok 41 - a recovered AI cover upgrades a pending draft without a live website
+  ---
+  duration_ms: 0.326919
+  type: 'test'
+  ...
+# Subtest: media recovery rejects stale revisions, reviewed drafts and concurrent live URL edits
+ok 42 - media recovery rejects stale revisions, reviewed drafts and concurrent live URL edits
+  ---
+  duration_ms: 0.952373
+  type: 'test'
+  ...
+# Subtest: screenshot retries preserve edited fields, gallery and cover without downgrading evidence
+ok 43 - screenshot retries preserve edited fields, gallery and cover without downgrading evidence
+  ---
+  duration_ms: 0.39774
+  type: 'test'
+  ...
+# Subtest: recovering a cover preserves existing screenshots and does not restore removed gallery items
+ok 44 - recovering a cover preserves existing screenshots and does not restore removed gallery items
+  ---
+  duration_ms: 0.40258
+  type: 'test'
+  ...
+# Subtest: manual workflow approval overrides automatic publishing configuration
+ok 45 - manual workflow approval overrides automatic publishing configuration
+  ---
+  duration_ms: 0.134351
+  type: 'test'
+  ...
+# Subtest: explicit automatic publication works without a live URL, but still requires a generated cover
+ok 46 - explicit automatic publication works without a live URL, but still requires a generated cover
+  ---
+  duration_ms: 0.250236
+  type: 'test'
+  ...
+# Subtest: a full gallery rejects screenshot recovery without discarding edited media
+ok 47 - a full gallery rejects screenshot recovery without discarding edited media
+  ---
+  duration_ms: 0.344742
+  type: 'test'
+  ...
+# Subtest: approval queue selects pending drafts before applying the limit
+ok 48 - approval queue selects pending drafts before applying the limit
+  ---
+  duration_ms: 0.371662
+  type: 'test'
+  ...
+# Subtest: local project media refuses traversal, non-image bytes and oversized content
+ok 49 - local project media refuses traversal, non-image bytes and oversized content
+  ---
+  duration_ms: 1.424182
+  type: 'test'
+  ...
+# Subtest: local project media stays on its authenticated route when existing project records are serialized
+ok 50 - local project media stays on its authenticated route when existing project records are serialized
+  ---
+  duration_ms: 0.758593
+  type: 'test'
+  ...
+# Subtest: RSVP rejects malformed, oversized, invalid and tracking inputs before persistence
+ok 51 - RSVP rejects malformed, oversized, invalid and tracking inputs before persistence
+  ---
+  duration_ms: 8.947009
+  type: 'test'
+  ...
+# Subtest: RSVP enforces origin, read-only mode and rate limiting before saving
+ok 52 - RSVP enforces origin, read-only mode and rate limiting before saving
+  ---
+  duration_ms: 1.684496
+  type: 'test'
+  ...
+# Subtest: RSVP commits choices and one notification before confirming and deduplicates retries
+ok 53 - RSVP commits choices and one notification before confirming and deduplicates retries
+  ---
+  duration_ms: 2.76595
+  type: 'test'
+  ...
+# Subtest: RSVP never acknowledges a failed transaction or missing migration
+ok 54 - RSVP never acknowledges a failed transaction or missing migration
+  ---
+  duration_ms: 1.081524
+  type: 'test'
+  ...
+# Subtest: concurrent incoming events claim a message only once
+ok 55 - concurrent incoming events claim a message only once
+  ---
+  duration_ms: 4.591228
+  type: 'test'
+  ...
+# Subtest: lead upsert preserves existing data and stopped state
+ok 56 - lead upsert preserves existing data and stopped state
+  ---
+  duration_ms: 2.205446
+  type: 'test'
+  ...
+# Subtest: same WhatsApp message cannot update a lead twice
+ok 57 - same WhatsApp message cannot update a lead twice
+  ---
+  duration_ms: 0.550024
+  type: 'test'
+  ...
+# Subtest: invalid sender and status are rejected
+ok 58 - invalid sender and status are rejected
+  ---
+  duration_ms: 1.503611
+  type: 'test'
+  ...
+# Subtest: incoming AI classifications cannot resume a lead in human takeover
+ok 59 - incoming AI classifications cannot resume a lead in human takeover
+  ---
+  duration_ms: 1.531522
+  type: 'test'
+  ...
+# Subtest: opt-out supersedes a closed lead and cannot be reversed by later AI classifications
+ok 60 - opt-out supersedes a closed lead and cannot be reversed by later AI classifications
+  ---
+  duration_ms: 0.653637
+  type: 'test'
+  ...
+1..60
+# tests 60
+# suites 0
+# pass 60
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 373.296818

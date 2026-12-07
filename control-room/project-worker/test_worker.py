@@ -9,6 +9,22 @@ spec=importlib.util.spec_from_file_location('project_worker',Path(__file__).with
 worker=importlib.util.module_from_spec(spec);spec.loader.exec_module(worker)
 
 class Worker(unittest.TestCase):
+    def test_studio_origin_is_allowed_but_unrelated_hosts_are_rejected(self):
+        fixture = {
+            'github_owner': 'fixture', 'category': 'Synthetic',
+            'token': 'x' * 32, 'portfolio_key': 'y' * 32,
+            'gemini_key': 'fixture', 'text_model': 'text', 'image_model': 'image',
+            'portfolio_origin': 'https://studio.shivpatel.in',
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'fixture.json'
+            with patch.object(worker, 'CONFIG', config):
+                worker.atomic(config, fixture)
+                self.assertEqual(worker.config()['portfolio_origin'], fixture['portfolio_origin'])
+                worker.atomic(config, {**fixture, 'portfolio_origin': 'https://unrelated.example.invalid'})
+                with self.assertRaisesRegex(ValueError, 'portfolio origin'):
+                    worker.config()
+
     def test_revision_covers_pushes_and_metadata(self):
         repo={'id':1,'name':'project','pushed_at':'one','description':'a'}
         self.assertNotEqual(worker.revision(repo),worker.revision({**repo,'pushed_at':'two'}))

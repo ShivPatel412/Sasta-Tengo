@@ -61,6 +61,7 @@ test('media switches do not change repository revisions',()=>{
 });
 test('GitHub draft workflow uses credentials and never disguises preview covers as AI artwork',()=>{
  const config=new Function(node('Configuration').parameters.jsCode)()[0].json;
+ assert.equal(config.websiteOrigin,'https://studio.shivpatel.in');
  assert.equal(config.generateCover,false);assert.equal(config.captureScreenshots,false);assert.equal(w.active,false);
  for(const name of ['Read existing dashboard projects','Upload cover to website','Upload screenshot to website','Upload project to dashboard'])assert.equal(node(name).credentials.httpHeaderAuth.id,'ShivGithubWebsite01');
  const repo={repository:'ShivPatel412/Sasta-Tengo',name:'Sasta-Tengo',title:'Sasta Tengo',description:'Repository metadata',revision:'a'.repeat(64),generated_at:new Date().toISOString(),live_url:'https://www.shivpatel.in/'};
