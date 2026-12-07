@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contactSchema, requestSchema, projectSchema, experienceSchema, serialize } from '../lib/validation.mjs';
-import { sameOrigin, clientIp } from '../lib/auth.mjs';
-import { assertWritable, body } from '../lib/db.mjs';
+import { sameOrigin } from '../lib/auth.mjs';
+import { clientIp } from '../lib/rate-limit.mjs';
+import { assertWritable, body, transaction, withDatabase } from '../lib/db.mjs';
 import { imageExtension } from '../lib/media.mjs';
 test('contact accepts expected fields and rejects privilege fields and excessive messages', () => {
   const input = { name:'Jane', email:'jane@example.com', subject:'Website', message:'Hello' };
@@ -14,13 +15,13 @@ test('project requests preserve all wizard answers and require consent', () => {
   const input = { service:'Web',projectType:'New',description:'A shop',budget:'1000',timeline:'1 month',fullName:'Jane',email:'jane@example.com',phone:'123',country:'India',confirmed:true,features:['Checkout'],assets:['Logo'] };
   assert.deepEqual(requestSchema.parse(input).features,['Checkout']);
   assert.equal(requestSchema.safeParse({...input,confirmed:false}).success,false);
-  assert.equal(requestSchema.safeParse({...input,existingUrl:'javascript:alert(1)'}).success,false);
+  assert.equal(requestSchema.safeParse({...input,existingUrl:'mailto:fixture@example.invalid'}).success,false);
 });
 test('project edits preserve media arrays and reject unsafe URLs and traversal', () => {
   const input = { title:'Portfolio',description:'Demo',category:'web',technologies:['React'],gallery:['projects/photo.webp'] };
   assert.deepEqual(projectSchema.parse(input).gallery,['projects/photo.webp']);
-  assert.equal(projectSchema.safeParse({...input,live_url:'javascript:alert(1)'}).success,false);
-  assert.equal(projectSchema.safeParse({...input,poster:'../private/file'}).success,false);
+  assert.equal(projectSchema.safeParse({...input,live_url:'mailto:fixture@example.invalid'}).success,false);
+  assert.equal(projectSchema.safeParse({...input,poster:'projects/../fixture.png'}).success,false);
 });
 test('Laravel JSON and boolean casts and public media URLs remain compatible', () => {
   const row = serialize({ id:'9007199254740993',poster:'projects/a.jpg',gallery:'["projects/b.jpg","https://blob.example/c.jpg"]',technologies:'["Next.js"]',is_featured:0 },'projects','https://media.example/storage/');
@@ -39,11 +40,31 @@ test('admin mutations reject absent or foreign origins', () => {
   assert.throws(() => sameOrigin(new Request('https://shivpatel.in/api/admin/projects',{headers:{origin:'https://shivpatel.in','sec-fetch-site':'cross-site'}})), /Cross-site/);
   sameOrigin(new Request('https://shivpatel.in/api/admin/projects',{headers:{origin:'https://shivpatel.in','sec-fetch-site':'same-origin'}}));
 });
-test('clientIp resolves trusted proxy headers with precedence', () => {
-  assert.equal(clientIp(new Request('http://localhost', { headers: { 'cf-connecting-ip': '203.0.113.195', 'x-forwarded-for': '198.51.100.1, 10.0.0.1' } })), '203.0.113.195');
-  assert.equal(clientIp(new Request('http://localhost', { headers: { 'x-forwarded-for': '198.51.100.22, 10.0.0.1' } })), '198.51.100.22');
-  assert.equal(clientIp(new Request('http://localhost', { headers: { 'x-real-ip': '198.51.100.33' } })), '198.51.100.33');
-  assert.equal(clientIp(new Request('http://localhost')), 'local');
+test('client IP uses only a valid Cloudflare address when trust is explicit', () => {
+  const request = headers => new Request('http://localhost', { headers });
+  const trusted = {TRUST_CF_CONNECTING_IP:'1'};
+  const allHeaders = {'cf-connecting-ip':'203.0.113.195','x-forwarded-for':'198.51.100.1','x-real-ip':'198.51.100.2'};
+  assert.equal(clientIp(request(allHeaders), {}), 'local');
+  assert.equal(clientIp(request(allHeaders), trusted), '203.0.113.195');
+  assert.equal(clientIp(request({'cf-connecting-ip':'2001:0db8::000a'}), trusted), '2001:db8::a');
+  assert.equal(clientIp(request({'cf-connecting-ip':'203.0.113.195, 198.51.100.1'}), trusted), 'local');
+  assert.equal(clientIp(request({'x-forwarded-for':'198.51.100.22','x-real-ip':'198.51.100.33'}), trusted), 'local');
+});
+test('transaction returns a healthy connection or discards it if rollback fails', async () => {
+  for (const rollbackFails of [false,true]) {
+    const calls=[];
+    const failure=new Error('work failed');
+    const connection={
+      async beginTransaction(){calls.push('begin');},
+      async rollback(){calls.push('rollback');if(rollbackFails)throw new Error('rollback failed');},
+      release(){calls.push('release');},
+      destroy(){calls.push('destroy');}
+    };
+    await assert.rejects(withDatabase({getConnection:async()=>connection},()=>transaction(()=>{
+      throw failure;
+    })), error=>error===failure);
+    assert.deepEqual(calls,['begin','rollback',rollbackFails?'destroy':'release']);
+  }
 });
 test('writes are denied unless explicitly enabled', () => {
   delete process.env.MIGRATION_READ_ONLY; assert.throws(assertWritable,/review mode/);
@@ -57,7 +78,7 @@ test('request parsing enforces a streaming size limit and valid JSON', async () 
   assert.deepEqual(await body(request('{"ok":true}')),{ok:true});
 });
 test('upload accepts image signatures and rejects disguised executable/SVG input', () => {
-  assert.equal(imageExtension(Buffer.from('<svg onload="alert(1)">')),null);
+  assert.equal(imageExtension(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg">')),null);
   assert.equal(imageExtension(Buffer.from('RIFF1234WEBPabc')),'webp');
   assert.equal(imageExtension(Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0])),'png');
 });

@@ -6,7 +6,8 @@ function connectionAdapter(connection) {
   beginTransaction:()=>connection.beginTransaction(),
   commit:()=>connection.commit(),
   rollback:()=>connection.rollback(),
-  release:()=>connection.release()
+  release:()=>connection.release(),
+  destroy:()=>connection.destroy()
  };
 }
 export async function hyperdriveDatabase(pool) {

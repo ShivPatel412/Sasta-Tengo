@@ -51,7 +51,7 @@ start_app() {
     -e DB_HOST="$db" -e DB_NAME=st05d -e DB_USER=root -e DB_PASSWORD="$password" -e DB_SSL=false \
     -e MIGRATION_READ_ONLY="$readonly" -e MAIL_DELIVERY_ENABLED=0 -e LOCAL_PREVIEW=0 \
     -e APP_ORIGIN=http://localhost:3000 -e ADMIN_EMAIL=st05d-admin@example.invalid \
-    -e TZ=Asia/Kolkata -e RATE_LIMIT_SECRET="$password" "$image" >/dev/null
+    -e TZ=Asia/Kolkata -e TRUST_CF_CONNECTING_IP=1 -e RATE_LIMIT_SECRET="$password" "$image" >/dev/null
   for ((i=0;i<30;i++)); do
     docker exec "$target" node -e 'fetch("http://127.0.0.1:3000/api/v1/services").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))' >/dev/null 2>&1 && return
     sleep 1
