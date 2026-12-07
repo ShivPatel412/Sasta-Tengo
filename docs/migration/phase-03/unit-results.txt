@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: composite pagination preserves same candidate IDs from distinct sources
+ok 1 - composite pagination preserves same candidate IDs from distinct sources
+  ---
+  duration_ms: 1.389397
+  type: 'test'
+  ...
+# Subtest: cursor rejects oversized and malformed input
+ok 2 - cursor rejects oversized and malformed input
+  ---
+  duration_ms: 0.374707
+  type: 'test'
+  ...
+# Subtest: malformed raster magic is insufficient for asset ingestion
+ok 3 - malformed raster magic is insufficient for asset ingestion
+  ---
+  duration_ms: 5.894456
+  type: 'test'
+  ...
+# Subtest: registered raster MIME must match actual bytes
+ok 4 - registered raster MIME must match actual bytes
+  ---
+  duration_ms: 4.148223
+  type: 'test'
+  ...
+# Subtest: Origin is mandatory, exact, and rejects cross-site requests
+ok 5 - Origin is mandatory, exact, and rejects cross-site requests
+  ---
+  duration_ms: 1.942998
+  type: 'test'
+  ...
+# Subtest: collector rejects missing, changed and truncated bearer credentials
+ok 6 - collector rejects missing, changed and truncated bearer credentials
+  ---
+  duration_ms: 0.63891
+  type: 'test'
+  ...
+# Subtest: streaming JSON body enforces size, media type and malformed JSON
+ok 7 - streaming JSON body enforces size, media type and malformed JSON
+  ---
+  duration_ms: 2.420007
+  type: 'test'
+  ...
+# Subtest: generic errors are sanitized
+ok 8 - generic errors are sanitized
+  ---
+  duration_ms: 1.002687
+  type: 'test'
+  ...
+# Subtest: session utility checks expiry, server-owned administrator and fresh tokens
+ok 9 - session utility checks expiry, server-owned administrator and fresh tokens
+  ---
+  duration_ms: 2.703535
+  type: 'test'
+  ...
+# Subtest: actual admin function rejects missing and invalid sessions before database access
+ok 10 - actual admin function rejects missing and invalid sessions before database access
+  ---
+  duration_ms: 3.509568
+  type: 'test'
+  ...
+# Subtest: actual admin function rejects expired/unmatched and non-admin database sessions
+ok 11 - actual admin function rejects expired/unmatched and non-admin database sessions
+  ---
+  duration_ms: 2.618812
+  type: 'test'
+  ...
+# Subtest: actual admin identity comes from authenticated server row
+ok 12 - actual admin identity comes from authenticated server row
+  ---
+  duration_ms: 1.399406
+  type: 'test'
+  ...
+# Subtest: all four palette colors are validated and drive dashboard CSS
+ok 13 - all four palette colors are validated and drive dashboard CSS
+  ---
+  duration_ms: 1.481038
+  type: 'test'
+  ...
+# Subtest: account preferences retain legacy typography and round-trip the four colors
+ok 14 - account preferences retain legacy typography and round-trip the four colors
+  ---
+  duration_ms: 1.88486
+  type: 'test'
+  ...
+# Subtest: typography uses allowlisted fonts and bounded integer sizes
+ok 15 - typography uses allowlisted fonts and bounded integer sizes
+  ---
+  duration_ms: 0.333902
+  type: 'test'
+  ...
+# Subtest: concurrent dashboard reads share a request but completed data is never cached
+ok 16 - concurrent dashboard reads share a request but completed data is never cached
+  ---
+  duration_ms: 29.142875
+  type: 'test'
+  ...
+# Subtest: writes are not shared and invalidate any pending read for a subsequent refresh
+ok 17 - writes are not shared and invalidate any pending read for a subsequent refresh
+  ---
+  duration_ms: 1.71248
+  type: 'test'
+  ...
+# Subtest: failed requests preserve the server message and can be retried
+ok 18 - failed requests preserve the server message and can be retried
+  ---
+  duration_ms: 1.816733
+  type: 'test'
+  ...
+# Subtest: overview starts independent reads together and preserves all counts and recent details
+ok 19 - overview starts independent reads together and preserves all counts and recent details
+  ---
+  duration_ms: 1.318215
+  type: 'test'
+  ...
+# Subtest: project editor preserves media and arrays without submitting derived or privileged fields
+ok 20 - project editor preserves media and arrays without submitting derived or privileged fields
+  ---
+  duration_ms: 1.746731
+  type: 'test'
+  ...
+# Subtest: contact and request edits never overwrite submitted form answers
+ok 21 - contact and request edits never overwrite submitted form answers
+  ---
+  duration_ms: 0.322601
+  type: 'test'
+  ...
+# Subtest: current experience clears its end date and keeps achievements
+ok 22 - current experience clears its end date and keeps achievements
+  ---
+  duration_ms: 0.221983
+  type: 'test'
+  ...
+# Subtest: overview fills zero-activity days in UTC and combines both inquiry sources
+ok 23 - overview fills zero-activity days in UTC and combines both inquiry sources
+  ---
+  duration_ms: 2.383502
+  type: 'test'
+  ...
+# Subtest: dashboard previews and links reject executable and traversal URLs
+ok 24 - dashboard previews and links reject executable and traversal URLs
+  ---
+  duration_ms: 0.63356
+  type: 'test'
+  ...
+# Subtest: master mode is explicitly local and never enabled in production
+ok 25 - master mode is explicitly local and never enabled in production
+  ---
+  duration_ms: 0.857917
+  type: 'test'
+  ...
+# Subtest: collector freshness never turns missing, stale or future data into live metrics
+ok 26 - collector freshness never turns missing, stale or future data into live metrics
+  ---
+  duration_ms: 0.24731
+  type: 'test'
+  ...
+# Subtest: master snapshot reads only configured metadata and omits unrelated state
+ok 27 - master snapshot reads only configured metadata and omits unrelated state
+  ---
+  duration_ms: 0.968373
+  type: 'test'
+  ...
+# Subtest: missing, oversized or non-snapshot files fail clearly without disclosing paths
+ok 28 - missing, oversized or non-snapshot files fail clearly without disclosing paths
+  ---
+  duration_ms: 0.675517
+  type: 'test'
+  ...
+# Subtest: master bridge is unavailable outside local development
+ok 29 - master bridge is unavailable outside local development
+  ---
+  duration_ms: 0.229949
+  type: 'test'
+  ...
+# Subtest: fresh uploads cannot disguise stale or failed individual sources
+ok 30 - fresh uploads cannot disguise stale or failed individual sources
+  ---
+  duration_ms: 0.537921
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 233.301666

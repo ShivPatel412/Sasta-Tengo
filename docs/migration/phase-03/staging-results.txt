@@ -1,0 +1,34 @@
+PASS layout and login baseline desktop
+PASS protected dashboard and API reject anonymous access
+PASS layout and login studio desktop
+PASS expired synthetic session rejected
+PASS session survives reload; secure cookie confined to Studio host
+MODULE projects
+MODULE forms
+MODULE tasks
+MODULE crm
+MODULE contacts
+MODULE appointments
+MODULE experiences
+MODULE types
+MODULE approvals
+MODULE settings
+MODULE funny-reels
+MODULE jobs
+PASS source-defined retired routes redirect to overview
+PASS project pagination, search, editor dialog and section tabs
+PASS contact and appointment filters
+PASS settings palette preview and reset
+PASS CSRF origin restriction, logout invalidation and non-owner rejection
+VISUAL desktop 0/1296000 pixels changed
+VISUAL projects 0/1296000 pixels changed
+VISUAL contacts 74/1296000 pixels changed
+VISUAL palette 33/1296000 pixels changed
+PASS layout and login baseline tablet
+PASS layout and login studio tablet
+VISUAL tablet 0/967600 pixels changed
+PASS layout and login baseline mobile
+PASS layout and login studio mobile
+VISUAL mobile 0/329160 pixels changed
+PASS repeated invalid synthetic logins reach the configured rate limit
+PASS no browser exceptions or failed local asset responses
