@@ -15,7 +15,14 @@ services:
     security_opt:
       - no-new-privileges:true
 
+    volumes:
+      - type: bind
+        source: /home/patelsastatengo/server-data/sasta-tengo/media
+        target: /app/media
+        bind:
+          create_host_path: false
     environment:
+      MEDIA_STORAGE_ROOT: /app/media
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
