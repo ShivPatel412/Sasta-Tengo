@@ -1,0 +1,29 @@
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://*.vercel-storage.com https://*.googleusercontent.com https://opengraph.githubassets.com; media-src 'self' blob: data: https:; connect-src 'self' https://api.github.com https://*.supabase.co https://n8n.shivpatel.in https://*.vercel-storage.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+Cache-Control: private, no-store, max-age=0
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://*.vercel-storage.com https://*.googleusercontent.com https://opengraph.githubassets.com; media-src 'self' blob: data: https:; connect-src 'self' https://api.github.com https://*.supabase.co https://n8n.shivpatel.in https://*.vercel-storage.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+Cache-Control: private, no-store, max-age=0
+/serveros-sasta-tengo-app-1 restart=unless-stopped health=healthy
+/shiv-master-mysql restart=unless-stopped health=not-configured
+/traefik restart=unless-stopped health=not-configured
+/shiv-serveros-web-1 restart=unless-stopped health=healthy
+/n8n restart=unless-stopped health=not-configured
+Id=docker.service
+ActiveState=active
+Restart=always
+NRestarts=0
+
+Id=cloudflared.service
+ActiveState=active
+Restart=on-failure
+NRestarts=0
+Mon 2026-12-07 17:13:39 UTC       6s Mon 2026-12-07 17:12:39 UTC       53s ago shiv-gpu-monitor.timer       shiv-gpu-monitor.service
+Tue 2026-12-08 00:00:00 UTC       6h Mon 2026-12-07 00:00:01 UTC       17h ago dpkg-db-backup.timer         dpkg-db-backup.service
+internal=true

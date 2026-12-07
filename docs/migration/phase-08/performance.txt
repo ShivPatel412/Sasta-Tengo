@@ -1,0 +1,26 @@
+http://127.0.0.1:13003/ status=200 ttfb=0.002343 total=0.002389
+http://127.0.0.1:13003/ status=200 ttfb=0.001757 total=0.001792
+http://127.0.0.1:13003/ status=200 ttfb=0.001891 total=0.001938
+http://127.0.0.1:13003/api/v1/projects status=200 ttfb=0.003109 total=0.003242
+http://127.0.0.1:13003/api/v1/projects status=200 ttfb=0.002760 total=0.002869
+http://127.0.0.1:13003/api/v1/projects status=200 ttfb=0.002367 total=0.002500
+https://studio.shivpatel.in/dashboard/login status=200 ttfb=0.742626 total=0.747271
+https://studio.shivpatel.in/dashboard/login status=200 ttfb=0.745049 total=0.749643
+https://studio.shivpatel.in/dashboard/login status=200 ttfb=0.524884 total=0.529459
+https://shivpatel.in/api/v1/projects status=200 ttfb=0.666244 total=0.671738
+https://shivpatel.in/api/v1/projects status=200 ttfb=0.659170 total=0.664659
+https://shivpatel.in/api/v1/projects status=200 ttfb=1.280525 total=1.287968
+local concurrency=2 API status=200 total=0.004804
+local concurrency=2 API status=200 total=0.005443
+local concurrency=2 API status=200 total=0.004126
+local concurrency=2 API status=200 total=0.004691
+serveros-sasta-tengo-app-1 CPU=0.01% memory=83.16MiB / 2GiB PIDs=11
+shiv-master-mysql CPU=0.33% memory=544.9MiB / 768MiB PIDs=46
+MySQL projects count milliseconds 17.89
+MySQL projects count milliseconds 0.58
+MySQL projects count milliseconds 0.36
+MySQL projects count milliseconds 0.38
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       5.1Gi       1.1Gi       590Mi        26Gi        26Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  157G  800G  17% /
