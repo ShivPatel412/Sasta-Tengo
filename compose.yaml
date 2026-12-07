@@ -1,0 +1,62 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:13003:3000"
+
+    cpus: 2.0
+    mem_limit: 2048m
+
+    security_opt:
+      - no-new-privileges:true
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+
+      DB_HOST: shiv-master-mysql
+      DB_PORT: "3306"
+      DB_NAME: shiv_master_local
+      DB_USER: sasta_app
+      DB_PASSWORD: "${DB_PASSWORD:?Required}"
+      DB_SSL: "false"
+
+      ADMIN_EMAIL: info@shivpatel.in
+      RATE_LIMIT_SECRET: "${RATE_LIMIT_SECRET:?Required}"
+
+      APP_ORIGIN: http://127.0.0.1:13003
+
+      MIGRATION_READ_ONLY: "1"
+      LOCAL_PREVIEW: "0"
+      WORKSPACE_ALLOW_MIGRATION: "0"
+      PROJECT_ALLOW_MIGRATION: "0"
+      PROJECT_AUTOMATION_AUTO_PUBLISH: "0"
+
+    networks:
+      - frontend
+      - database
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "Promise.all(['/','/api/v1/projects','/api/v1/services'].map(p=>fetch('http://127.0.0.1:3000'+p))).then(rs=>process.exit(rs.every(r=>r.status===200)?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
+
+networks:
+  frontend:
+    driver: bridge
+
+  database:
+    external: true
+    name: sasta-db-net

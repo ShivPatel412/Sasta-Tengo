@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+.next
+.env
+.env.*
+*.env
+private
+backups
+*.log
+*.sql
+!.env.example
