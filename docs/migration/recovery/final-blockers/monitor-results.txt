@@ -1,0 +1,11 @@
+ALERT backup
+ALERT database
+ALERT deployment
+ALERT disk
+ALERT tunnel
+RECOVERED backup
+RECOVERED database
+RECOVERED deployment
+RECOVERED disk
+RECOVERED tunnel
+PASS synthetic failure, repeat suppression and recovery transitions without external notification

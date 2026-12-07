@@ -1,0 +1,1 @@
+PASS Compose propagates exact requested build revision and defaults to read-only

@@ -1,0 +1,27 @@
+PHOTO IDENTITY 8 overlaps with identical normalized bytes; local IDs retained
+PASS 36 provider JPEGs and eight archived local photos placed on a separate private staging mount
+PROJECT IDENTITY 7 1 repoEqual false changedFields description,poster,technologies,github_url,created_at,updated_at
+PROJECT IDENTITY 2 2 repoEqual false changedFields description,poster,technologies,github_url,updated_at
+PROJECT IDENTITY 3 3 repoEqual false changedFields description,poster,technologies,github_url,updated_at
+PROJECT REFERENCES source automation references to 7 1 local automation references to 1 0
+PROJECT REFERENCES declared incoming foreign keys 0
+PROJECT REFERENCES typed columns project_automation_drafts.project_id project_automation_drafts.project_id
+PROJECT REFERENCES source next_control_snapshot 0
+PROJECT REFERENCES source next_workflow_runs 0
+PROJECT REFERENCES source studio_drafts 0
+PROJECT REFERENCES source studio_jobs 0
+PROJECT REFERENCES source project_automation_drafts 1
+STAGE COUNT contacts 0 3
+STAGE COUNT appointments 0 2
+STAGE COUNT next_v7_framing_assets 0 28
+STAGE COUNT next_v7_framing_dossiers 0 2
+STAGE COUNT next_v7_framing_candidates 0 2
+STAGE COUNT next_v7_framing_heads 0 1
+STAGE COUNT next_v7_source_requests 0 3
+STAGE COUNT studio_photos 8 36
+PASS transactional rollback, idempotent reconciliation, staged joins, and no queued mail imported
+PASS all 36 photos read through authenticated HTTP, private checks, thumbnail and download
+PROJECT ASSETS exact-byte public test passed 2 of 3 archived hash verified for all
+PASS authenticated reconciled forms and six project reads, synthetic project create, edit and deletion
+PASS synthetic uploads, deduplication, CSRF rejection, album transactions, deletion, missing-file recovery and logout
+PASS isolated containers, mounts and network removed

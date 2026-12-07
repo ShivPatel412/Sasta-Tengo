@@ -1,0 +1,4 @@
+PASS failed candidate rejected and previous route remains healthy
+PASS healthy candidate functional gate and isolated route switch
+PASS interrupted candidate produced controlled proxy failure
+PASS previous image and routing configuration restored

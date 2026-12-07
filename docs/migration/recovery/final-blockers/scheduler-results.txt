@@ -1,0 +1,8 @@
+Normalized form: *-*-* *:00/5:00 UTC
+    Next elapse: Mon 2026-12-07 17:50:00 UTC
+       From now: 2min 14s left
+   Iteration #2: Mon 2026-12-07 17:55:00 UTC
+       From now: 7min left
+   Iteration #3: Mon 2026-12-07 18:00:00 UTC
+       From now: 12min left
+PASS proposed UTC interval parsed and overlapping isolated dispatch suppressed

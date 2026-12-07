@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: concurrent dashboard reads share a request but completed data is never cached
+ok 1 - concurrent dashboard reads share a request but completed data is never cached
+  ---
+  duration_ms: 23.596786
+  type: 'test'
+  ...
+# Subtest: writes are not shared and invalidate any pending read for a subsequent refresh
+ok 2 - writes are not shared and invalidate any pending read for a subsequent refresh
+  ---
+  duration_ms: 1.228392
+  type: 'test'
+  ...
+# Subtest: failed requests preserve the server message and can be retried
+ok 3 - failed requests preserve the server message and can be retried
+  ---
+  duration_ms: 1.174748
+  type: 'test'
+  ...
+# Subtest: intake requires explicit capability and valid controller credential
+ok 4 - intake requires explicit capability and valid controller credential
+  ---
+  duration_ms: 1.119045
+  type: 'test'
+  ...
+# Subtest: intake capability does not change global read-only or publication settings
+ok 5 - intake capability does not change global read-only or publication settings
+  ---
+  duration_ms: 0.777938
+  type: 'test'
+  ...
+# Subtest: private media forwards ranges only after job ownership and streams downloads
+ok 6 - private media forwards ranges only after job ownership and streams downloads
+  ---
+  duration_ms: 16.811952
+  type: 'test'
+  ...
+# Subtest: other owners, expired URLs and poisoned origins never fetch
+ok 7 - other owners, expired URLs and poisoned origins never fetch
+  ---
+  duration_ms: 0.780544
+  type: 'test'
+  ...
+# Subtest: private cards expose no signed URLs, filesystem paths or approval
+ok 8 - private cards expose no signed URLs, filesystem paths or approval
+  ---
+  duration_ms: 0.245377
+  type: 'test'
+  ...
+# Subtest: contact accepts expected fields and rejects privilege fields and excessive messages
+ok 9 - contact accepts expected fields and rejects privilege fields and excessive messages
+  ---
+  duration_ms: 2.662808
+  type: 'test'
+  ...
+# Subtest: project requests preserve all wizard answers and require consent
+ok 10 - project requests preserve all wizard answers and require consent
+  ---
+  duration_ms: 2.69014
+  type: 'test'
+  ...
+# Subtest: project edits preserve media arrays and reject unsafe URLs and traversal
+ok 11 - project edits preserve media arrays and reject unsafe URLs and traversal
+  ---
+  duration_ms: 1.235309
+  type: 'test'
+  ...
+# Subtest: Laravel JSON and boolean casts and public media URLs remain compatible
+ok 12 - Laravel JSON and boolean casts and public media URLs remain compatible
+  ---
+  duration_ms: 0.469584
+  type: 'test'
+  ...
+# Subtest: experience chronology is validated
+ok 13 - experience chronology is validated
+  ---
+  duration_ms: 1.000403
+  type: 'test'
+  ...
+# Subtest: admin mutations reject absent or foreign origins
+ok 14 - admin mutations reject absent or foreign origins
+  ---
+  duration_ms: 1.993222
+  type: 'test'
+  ...
+# Subtest: client IP uses only a valid Cloudflare address when trust is explicit
+ok 15 - client IP uses only a valid Cloudflare address when trust is explicit
+  ---
+  duration_ms: 4.088331
+  type: 'test'
+  ...
+# Subtest: transaction returns a healthy connection or discards it if rollback fails
+ok 16 - transaction returns a healthy connection or discards it if rollback fails
+  ---
+  duration_ms: 0.734117
+  type: 'test'
+  ...
+# Subtest: writes are denied unless explicitly enabled
+ok 17 - writes are denied unless explicitly enabled
+  ---
+  duration_ms: 0.366242
+  type: 'test'
+  ...
+# Subtest: request parsing enforces a streaming size limit and valid JSON
+ok 18 - request parsing enforces a streaming size limit and valid JSON
+  ---
+  duration_ms: 2.343203
+  type: 'test'
+  ...
+# Subtest: upload accepts image signatures and rejects disguised executable/SVG input
+ok 19 - upload accepts image signatures and rejects disguised executable/SVG input
+  ---
+  duration_ms: 0.254283
+  type: 'test'
+  ...
+# Subtest: complete source-bound dossier accepted without granting production
+ok 20 - complete source-bound dossier accepted without granting production
+  ---
+  duration_ms: 1.90096
+  type: 'test'
+  ...
+# Subtest: mock dossiers rejected
+ok 21 - mock dossiers rejected
+  ---
+  duration_ms: 0.659919
+  type: 'test'
+  ...
+# Subtest: wrong preview and framing digests rejected
+ok 22 - wrong preview and framing digests rejected
+  ---
+  duration_ms: 1.714291
+  type: 'test'
+  ...
+# Subtest: approval requires authenticated admin
+ok 23 - approval requires authenticated admin
+  ---
+  duration_ms: 0.642987
+  type: 'test'
+  ...
+# Subtest: approval binds interval and preserves other gates
+ok 24 - approval binds interval and preserves other gates
+  ---
+  duration_ms: 1.028525
+  type: 'test'
+  ...
+# Subtest: stale revision and concurrent decision rejected
+ok 25 - stale revision and concurrent decision rejected
+  ---
+  duration_ms: 0.468513
+  type: 'test'
+  ...
+# Subtest: missing full-interval acknowledgement blocks approval
+ok 26 - missing full-interval acknowledgement blocks approval
+  ---
+  duration_ms: 0.359509
+  type: 'test'
+  ...
+# Subtest: missing checks or draft reconciliation blocks approval
+ok 27 - missing checks or draft reconciliation blocks approval
+  ---
+  duration_ms: 0.652225
+  type: 'test'
+  ...
+# Subtest: revocation creates new event without editorial grant
+ok 28 - revocation creates new event without editorial grant
+  ---
+  duration_ms: 0.841227
+  type: 'test'
+  ...
+# Subtest: changed draft derives stale state
+ok 29 - changed draft derives stale state
+  ---
+  duration_ms: 0.602722
+  type: 'test'
+  ...
+# Subtest: canonical geometry is deterministic
+ok 30 - canonical geometry is deterministic
+  ---
+  duration_ms: 0.165167
+  type: 'test'
+  ...
+# Subtest: recovery counters preserve partial reviews and revoked decisions
+ok 31 - recovery counters preserve partial reviews and revoked decisions
+  ---
+  duration_ms: 0.566796
+  type: 'test'
+  ...
+# Subtest: wrong-source recovery and invalid counters do not imply completion
+ok 32 - wrong-source recovery and invalid counters do not imply completion
+  ---
+  duration_ms: 0.224879
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223.222121
