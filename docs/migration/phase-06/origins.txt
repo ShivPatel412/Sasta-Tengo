@@ -1,0 +1,70 @@
+shivpatel.in
+104.21.62.69
+172.67.221.15
+2606:4700:3036::6815:3e45
+2606:4700:3031::ac43:dd0f
+Matched rule #7
+	service: http_status:404
+curl: (28) Operation timed out after 5002 milliseconds with 1360 out of 44736 bytes received
+public 200 tls=0
+local Traefik 404
+www.shivpatel.in
+104.21.62.69
+172.67.221.15
+2606:4700:3036::6815:3e45
+2606:4700:3031::ac43:dd0f
+Matched rule #7
+	service: http_status:404
+public 200 tls=0
+local Traefik 404
+studio.shivpatel.in
+172.67.221.15
+104.21.62.69
+2606:4700:3036::6815:3e45
+2606:4700:3031::ac43:dd0f
+Matched rule #5
+	hostname: studio.shivpatel.in
+	service: http://127.0.0.1:13003
+curl: (28) Operation timed out after 5000 milliseconds with 35549 bytes received
+public 200 tls=0
+local Traefik 404
+media.shivpatel.in
+104.21.62.69
+172.67.221.15
+2606:4700:3031::ac43:dd0f
+2606:4700:3036::6815:3e45
+Matched rule #2
+	hostname: media.shivpatel.in
+	service: http://127.0.0.1:8090
+curl: (28) Connection timed out after 5002 milliseconds
+public 000 tls=1
+local Traefik 404
+n8n.shivpatel.in
+172.67.221.15
+104.21.62.69
+2606:4700:3031::ac43:dd0f
+2606:4700:3036::6815:3e45
+Matched rule #0
+	hostname: n8n.shivpatel.in
+	service: https://localhost:443
+public 200 tls=0
+local Traefik 200
+serveros.shivpatel.in
+127.0.0.1
+Matched rule #6
+	hostname: serveros.shivpatel.in
+	service: https://localhost:443
+public 302 tls=0
+local Traefik 302
+api.shivpatel.in
+Matched rule #7
+	service: http_status:404
+curl: (6) Could not resolve host: api.shivpatel.in
+public 000 tls=0
+local Traefik 404
+/serveros-sasta-tengo-app-1 {"3000/tcp":[{"HostIp":"127.0.0.1","HostPort":"13003"}]} sasta-db-net serveros-sasta-tengo_frontend
+/n8n {"5678/tcp":[{"HostIp":"0.0.0.0","HostPort":"5678"},{"HostIp":"::","HostPort":"5678"}]} db-net traefik-net
+/shiv-serveros-web-1 {"2019/tcp":null,"443/tcp":[{"HostIp":"127.0.0.1","HostPort":"18443"}],"443/udp":null,"80/tcp":[{"HostIp":"127.0.0.1","HostPort":"18080"}],"8443/tcp":null} shiv-serveros_default traefik-net
+/traefik {"443/tcp":[{"HostIp":"0.0.0.0","HostPort":"443"},{"HostIp":"::","HostPort":"443"}],"80/tcp":[{"HostIp":"0.0.0.0","HostPort":"80"},{"HostIp":"::","HostPort":"80"}]} traefik-net
+/shiv-master-mysql {"3306/tcp":[{"HostIp":"127.0.0.1","HostPort":"3307"}],"33060/tcp":null} askher-db-net bridge sasta-db-net
+sasta-db-net internal=true
