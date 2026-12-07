@@ -1,15 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,access} from 'node:fs/promises';
+import {sections,dashboardGroups} from '../lib/dashboard.mjs';
 
-test('retired dashboard sections redirect and Gaming Studio uses configured account identities',async()=>{
+test('retired dashboard sections are absent and Gaming Studio uses configured account identities',async()=>{
   const workspace=await readFile(new URL('../app/dashboard/[[...path]]/workspace.jsx',import.meta.url),'utf8');
   const page=await readFile(new URL('../app/dashboard/[[...path]]/page.jsx',import.meta.url),'utf8');
   const funny=await readFile(new URL('../app/dashboard/[[...path]]/funny-reels-studio.jsx',import.meta.url),'utf8');
   assert(!workspace.includes('YouTube Shorts'));
   assert(!workspace.includes('youtube-studio'));
   assert.doesNotMatch(workspace,/['"](?:youtube|workflows|agents|services)['"]/);
-  assert.match(page,/\['youtube','workflows','agents','services'\]\.includes\(path\[0\]\)\) redirect\('\/dashboard'\)/);
+  assert.deepEqual(dashboardGroups,[['Workspace',['overview','forms','tasks']],['Portfolio',['projects','experiences']],['Automation',['funny-reels','gaming-v7','jobs']]]);
+  assert.equal(sections.settings.label,'Settings');
+  for(const retired of ['youtube','workflows','agents','services','instagram','instagram-studio','photo-posts']) assert.equal(Object.hasOwn(sections,retired),false,retired);
+  assert.ok(page.includes('!Object.hasOwn(sections,path[0])'));
+  assert.ok(page.includes('notFound()'));
+  for(const route of ['../app/api/admin/instagram/[[...path]]/route.js','../app/api/photo-posts/[[...path]]/route.js']) await assert.rejects(access(new URL(route,import.meta.url)),{code:'ENOENT'});
   assert(!funny.includes('>VERIFIED</span>'));
   assert(!funny.includes('>60FPS RENDERED</span>'));
   for(const identity of ['17841467420993171','UCjixoELED6wc8keo98Txa8w','shiv__412__','@its.tango69'])assert(!funny.includes(identity),identity);
