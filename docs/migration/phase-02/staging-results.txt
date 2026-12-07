@@ -1,0 +1,48 @@
+PASS backup-drive SHA-256
+PASS media byte comparison and configuration decoding
+PASS isolated connectivity
+PASS database restore and table checks
+RECORDS appointments 0
+RECORDS contacts 0
+RECORDS education 0
+RECORDS experience 3
+RECORDS next_booking_mutex 1
+RECORDS next_control_snapshot 0
+RECORDS next_dashboard_preferences 1
+RECORDS next_lead_conversations 0
+RECORDS next_mail_outbox 0
+RECORDS next_rate_limits 22
+RECORDS next_rsvps 0
+RECORDS next_sessions 2
+RECORDS next_v7_framing_assets 0
+RECORDS next_v7_framing_candidates 0
+RECORDS next_v7_framing_dossiers 0
+RECORDS next_v7_framing_events 0
+RECORDS next_v7_framing_heads 0
+RECORDS next_v7_source_requests 0
+RECORDS next_workflow_runs 0
+RECORDS next_workspace_tasks 0
+RECORDS project_automation_drafts 3
+RECORDS project_types 3
+RECORDS projects 3
+RECORDS services 0
+RECORDS shiv_whatsapp_leads 0
+RECORDS shiv_whatsapp_message_claims 0
+RECORDS studio_album_photos 0
+RECORDS studio_albums 0
+RECORDS studio_drafts 1
+RECORDS studio_job_events 0
+RECORDS studio_jobs 0
+RECORDS studio_photos 8
+RECORDS studio_post_history 0
+RECORDS studio_settings 0
+RECORDS users 1
+PASS least-privilege access
+PASS synthetic CRUD transaction disconnect rollback
+PASS session relation, expiration selection and synthetic deletion
+PASS project reconciliation and original rows untouched
+PASS idempotent replay
+PASS conflicting row rejected without overwrite
+PASS staging DB survives container recreation
+PASS staged application login, session hash, expiry and logout
+PASS isolated cleanup
