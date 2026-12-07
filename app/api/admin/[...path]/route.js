@@ -27,7 +27,7 @@ async function route(request, context) {
       throw new HttpError(405,'Method not allowed.');
     }
     if (resource === 'logout' && path.length === 1 && request.method === 'POST') { await signOut(); return json({ ok: true }); }
-    if (resource === 'session' && path.length === 1 && request.method === 'GET') return json({ readOnly: process.env.MIGRATION_READ_ONLY !== '0', gamingIntakeEnabled:gamingIntakeEnabled(), uploadsEnabled: Boolean(process.env.MEDIA_STORAGE_ROOT || process.env.BLOB_READ_WRITE_TOKEN), user: { name:owner.name,email:owner.email },appearance:await loadAppearance(owner.id,query) });
+    if (resource === 'session' && path.length === 1 && request.method === 'GET') return json({ readOnly: process.env.MIGRATION_READ_ONLY !== '0', gamingIntakeEnabled:gamingIntakeEnabled(), uploadsEnabled: Boolean(process.env.MEDIA_STORAGE_ROOT), user: { name:owner.name,email:owner.email },appearance:await loadAppearance(owner.id,query) });
     if (resource === 'categories' && path.length === 1 && request.method === 'GET') {
       return json(await query('SELECT category,name FROM project_types UNION SELECT category,category AS name FROM projects WHERE category NOT IN (SELECT category FROM project_types WHERE category IS NOT NULL) ORDER BY name'));
     }

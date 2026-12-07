@@ -21,7 +21,6 @@
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
-    "@vercel/blob": "2.8.2",
     "bcryptjs": "3.0.3",
     "lucide-react": "1.28.0",
     "motion": "12.23.24",
