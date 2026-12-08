@@ -38,7 +38,7 @@ docker run -d --pull=never --name "$app" --network "$net" --network-alias studio
  --tmpfs /app/media:rw,noexec,nosuid,uid=1000,gid=1000 \
  -e DB_HOST=database -e DB_NAME=phase04 -e DB_USER=stage -e DB_PASSWORD="$password" -e DB_SSL=false \
  -e APP_ORIGIN=http://127.0.0.1:3000 -e ADMIN_EMAIL=owner@example.invalid -e PROJECT_GITHUB_OWNER=fixture \
- -e PROJECT_AUTOMATION_KEY="$key" -e CRON_SECRET="$cron" -e MEDIA_STORAGE_ROOT=/app/media -e LOCAL_PREVIEW=0 \
+ -e AUTOMATION_CALLBACK_KEY="$cron" -e PROJECT_AUTOMATION_KEY="$key" -e CRON_SECRET="$cron" -e MEDIA_STORAGE_ROOT=/app/media -e LOCAL_PREVIEW=0 \
  -e MIGRATION_READ_ONLY=0 -e MAIL_DELIVERY_ENABLED=0 -e PROJECT_AUTOMATION_AUTO_PUBLISH=0 \
  -e RATE_LIMIT_SECRET="$password" "$image" >/dev/null
 for _ in $(seq 1 30); do
@@ -47,4 +47,5 @@ for _ in $(seq 1 30); do
 done
 docker exec "$app" node --input-type=module -e "import sharp from 'sharp';import fs from 'node:fs';const data=[];for(const background of ['red','blue'])data.push((await sharp({create:{width:400,height:225,channels:3,background}}).png().toBuffer()).toString('base64'));fs.writeFileSync('/tmp/phase04-gallery.json',JSON.stringify(data))"
 docker exec -i "$app" node --input-type=module - < "$dir/integration-stage.mjs"
-echo 'PASS all isolated backend integration groups'
+docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-callback-http.acceptance.mjs"
+echo 'PASS all isolated backend integration and callback groups'
