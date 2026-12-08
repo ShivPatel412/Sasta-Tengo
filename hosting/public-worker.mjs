@@ -136,13 +136,24 @@ export async function forwardPublicMedia(request,fetchOrigin=fetch){
   if(response.status===404)return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
   if(response.status!==200||response.headers.get('content-type')?.split(';')[0].trim()!==expected)throw Error('Invalid media response');
   const length=response.headers.get('content-length');
-  if(!length||!/^\d+$/.test(length)||Number(length)<1||Number(length)>4000000)throw Error('Invalid media length');
-  const bytes=await response.arrayBuffer();
-  if(bytes.byteLength!==Number(length))throw Error('Invalid media length');
+  if(length!==null&&(!/^\d+$/.test(length)||Number(length)<1||Number(length)>4000000))throw Error('Invalid media length');
+  const reader=response.body?.getReader();
+  if(!reader)throw Error('Missing media body');
+  const chunks=[];let total=0;
+  while(true){
+   const {value,done}=await reader.read();
+   if(done)break;
+   total+=value.byteLength;
+   if(total>4000000){void reader.cancel().catch(()=>{});throw Error('Invalid media length');}
+   chunks.push(value);
+  }
+  if(total<1||(length!==null&&total!==Number(length)))throw Error('Invalid media length');
+  const bytes=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(digest!==path.split('/').at(-1).split('.')[0])throw Error('Media integrity mismatch');
   return new Response(bytes,{status:200,headers:{
-   'Content-Type':expected,'Content-Length':length,'Cache-Control':'public, max-age=31536000, immutable',
+   'Content-Type':expected,'Content-Length':String(bytes.byteLength),'Cache-Control':'public, max-age=31536000, immutable',
    'X-Content-Type-Options':'nosniff','Content-Disposition':'inline'
   }});
  }catch{
