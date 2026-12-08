@@ -7,7 +7,7 @@ export async function GET(request, context) {
   const { category, filename } = await context.params;
 
   if (category !== 'projects') {
-    return new Response('Not found', { status: 404 });
+    return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
   try {
