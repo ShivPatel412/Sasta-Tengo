@@ -100,3 +100,15 @@ test('active session references are owner scoped and never expose token hashes',
  assert.deepEqual(calls.at(-1)[1],[other,7]);
  assert.match(calls.at(-1)[0],/user_id=\?/);
 });
+
+test('expired auth maintenance is bounded and throttled independently of mail',async()=>{
+ const {maintainExpiredAuthRecords}=await import('../lib/rate-limit.mjs');
+ const calls=[];
+ const run=async(sql)=>{calls.push(sql);};
+ await Promise.all([maintainExpiredAuthRecords(run,100000),maintainExpiredAuthRecords(run,100000)]);
+ await maintainExpiredAuthRecords(run,100001);
+ assert.equal(calls.length,2);
+ for(const sql of calls)assert.match(sql,/WHERE expires_at<UTC_TIMESTAMP\(\) ORDER BY expires_at LIMIT 500/);
+ await maintainExpiredAuthRecords(run,160001);
+ assert.equal(calls.length,4);
+});
