@@ -47,7 +47,8 @@ def config():
     if not value.get('category') or len(value.get('token',''))<32 or len(value.get('portfolio_key',''))<32:raise ValueError('credentials')
     if not (value.get('gemini_key') or (value.get('gemini_webhook') and len(value.get('gemini_token',''))>=32)) or not all(re.fullmatch(r'[A-Za-z0-9.-]{1,100}',value.get(k,'')) for k in ('text_model','image_model')):raise ValueError('AI configuration')
     if value.get('gemini_webhook') and value['gemini_webhook']!='http://127.0.0.1:5678/webhook/shiv-project-gemini':raise ValueError('Gemini bridge origin')
-    if value.get('portfolio_origin') not in ('https://studio.shivpatel.in','https://www.shivpatel.in','https://shivpatel.in','http://127.0.0.1:3001'):raise ValueError('portfolio origin')
+    if value.get('portfolio_origin') not in ('https://studio.shivpatel.in','http://127.0.0.1:3001'):raise ValueError('portfolio origin')
+    if value.get('public_origin','https://shivpatel.in')!='https://shivpatel.in':raise ValueError('public origin')
     return value
 
 

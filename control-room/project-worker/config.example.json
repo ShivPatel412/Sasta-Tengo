@@ -8,11 +8,15 @@
   "text_model": "",
   "image_model": "",
   "category": "",
-  "screenshot_hosts": ["shivpatel.in", "www.shivpatel.in"],
+  "screenshot_hosts": [
+    "shivpatel.in",
+    "www.shivpatel.in"
+  ],
   "exclude_repositories": [],
   "max_per_scan": 3,
   "schedule_enabled": false,
   "interval_seconds": 3600,
   "auto_publish": false,
-  "capture_repository_homepages": true
+  "capture_repository_homepages": true,
+  "public_origin": "https://shivpatel.in"
 }
