@@ -12,7 +12,7 @@ key=${BACKUP_KEY_FILE:?Set an existing private raw 32-byte key file}
 base=$(realpath -m "${BACKUP_ROOT:-/mnt/e/ServerBackups/Databases/Sasta-Tengo/phase-04}")
 case "$base/" in /mnt/e/ServerBackups/Databases/Sasta-Tengo/*) ;; *) echo 'Unapproved destination' >&2; exit 1;; esac
 key=$(realpath -e "$key")
-case "$key" in "$base"/*) echo 'Keep keys separately from archives' >&2; exit 1;; esac
+case "$key" in /mnt/e/ServerBackups/Databases/Sasta-Tengo/*) echo 'Keep keys separately from archives' >&2; exit 1;; esac
 cd "$(dirname "$0")/../.."
 revision=$(git rev-parse HEAD)
 run=$(date -u +%Y%m%dT%H%M%SZ)
