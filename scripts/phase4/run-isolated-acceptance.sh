@@ -22,6 +22,9 @@ db=inspect('container',env['DB_HOST'])
 if (db['Config'].get('Labels') or {}).get('sasta.phase4.role')!='acceptance-database':raise SystemExit('Unsafe database container')
 if db['HostConfig'].get('PortBindings'):raise SystemExit('Database host ports forbidden')
 for c in [app,db]:
+ for mount in c.get('Mounts',[]):
+  source=mount.get('Source','')
+  if source.startswith('/home/patelsastatengo/server-data/') or 'shiv-master' in source:raise SystemExit('Production data mounts forbidden')
  networks=c['NetworkSettings']['Networks']
  if not networks:raise SystemExit('Missing isolated network')
  for name in networks:

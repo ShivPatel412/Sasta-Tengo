@@ -12,7 +12,7 @@ approved=pathlib.Path('/mnt/e/ServerBackups/Databases/Sasta-Tengo')
 if not root.is_relative_to(approved):parser.error('Unapproved backup root')
 sets=[]
 for path in root.iterdir():
- if path.is_symlink() or not path.is_dir() or not (path/'manifest.json').is_file():continue
+ if path.is_symlink() or not path.is_dir() or (path/'manifest.json').is_symlink() or not (path/'manifest.json').is_file():continue
  try:
   data=json.loads((path/'manifest.json').read_text())
   date=datetime.datetime.fromisoformat(data['created_utc'])
