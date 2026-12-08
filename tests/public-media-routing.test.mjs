@@ -23,8 +23,8 @@ test('private categories, invalid hashes, traversal and write methods are blocke
  }
  assert.equal(route(request(path,{method:'POST'})),'blocked');
 });
-test('legacy mode keeps local media unavailable',async()=>{
- assert.equal((await worker.fetch(request(),{},{})).status,404);
+test('missing local configuration fails closed for media',async()=>{
+ assert.equal((await worker.fetch(request(),{},{})).status,503);
 });
 test('missing files remain 404 and are not cached',async()=>{
  const r=await forwardPublicMedia(request(),async()=>new Response('missing',{status:404}));
