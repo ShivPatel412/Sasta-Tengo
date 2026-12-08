@@ -53,7 +53,7 @@ test('BE05.02 media inventory safely lists and paginates only portfolio files',a
  const {default:sharp}=await import('sharp');
  const root=await mkdtemp(join(tmpdir(),'be05-library-'));
  try{
-  assert.deepEqual(await listStoredPortfolioMedia(root),{data:[],count:0,page:1,limit:24});
+  assert.deepEqual(await listStoredPortfolioMedia(root),{data:[],count:0,page:1,limit:24,totalBytes:0});
   const bytes=await sharp({create:{width:10,height:10,channels:3,background:'red'}}).png().toBuffer();
   const a=await saveStoredImage(root,'projects',bytes);
   const b=await saveStoredImage(root,'projects',await sharp({create:{width:10,height:10,channels:3,background:'blue'}}).jpeg().toBuffer());
