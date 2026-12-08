@@ -1,0 +1,36 @@
+restore_reconcile.appointments	check	status	OK
+restore_reconcile.contacts	check	status	OK
+restore_reconcile.education	check	status	OK
+restore_reconcile.experience	check	status	OK
+restore_reconcile.next_booking_mutex	check	status	OK
+restore_reconcile.next_control_snapshot	check	status	OK
+restore_reconcile.next_dashboard_preferences	check	status	OK
+restore_reconcile.next_lead_conversations	check	status	OK
+restore_reconcile.next_mail_outbox	check	status	OK
+restore_reconcile.next_rate_limits	check	status	OK
+restore_reconcile.next_rsvps	check	status	OK
+restore_reconcile.next_sessions	check	status	OK
+restore_reconcile.next_v7_framing_assets	check	status	OK
+restore_reconcile.next_v7_framing_candidates	check	status	OK
+restore_reconcile.next_v7_framing_dossiers	check	status	OK
+restore_reconcile.next_v7_framing_events	check	status	OK
+restore_reconcile.next_v7_framing_heads	check	status	OK
+restore_reconcile.next_v7_source_requests	check	status	OK
+restore_reconcile.next_workflow_runs	check	status	OK
+restore_reconcile.next_workspace_tasks	check	status	OK
+restore_reconcile.project_automation_drafts	check	status	OK
+restore_reconcile.project_types	check	status	OK
+restore_reconcile.projects	check	status	OK
+restore_reconcile.services	check	status	OK
+restore_reconcile.shiv_whatsapp_leads	check	status	OK
+restore_reconcile.shiv_whatsapp_message_claims	check	status	OK
+restore_reconcile.users	check	status	OK
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/covers
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/screenshots
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/videos
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/projects
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/uploads
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/temporary
+/home/patelsastatengo/.local/state/sasta-tengo/db14/media-restore-20261208T101412Z/photos
+PASS SQL restoration; table checks complete

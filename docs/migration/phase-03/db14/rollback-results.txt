@@ -1,0 +1,5 @@
+PASS previous backend starts and reads restored projects/experience
+PASS simulated isolated database failure: HTTP 503 generic response
+PASS recovered database/API; isolated backend remains read-only
+PASS restored media byte equality
+CLEANUP PASS

@@ -1,0 +1,74 @@
+
+> shivpatel-portfolio@0.1.0 build
+> node -e "if(process.env.WORKSPACE_ALLOW_MIGRATION==='1') import('./scripts/migrate-workspace-management.mjs')" && node -e "if(process.env.PROJECT_ALLOW_MIGRATION==='1') import('./scripts/migrate-project-automation.mjs')" && node -e "if(process.env.WORKSPACE_ALLOW_MIGRATION==='appearance') import('./scripts/migrate-dashboard-appearance.mjs')" && next build
+
+▲ Next.js 16.4.5 (Turbopack)
+✓ Running next.config.mjs took 12ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 351ms
+  Running TypeScript ...
+  Finished TypeScript in 4ms ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/22) ...
+  Generating static pages using 15 workers (5/22)
+  Generating static pages using 15 workers (10/22)
+  Generating static pages using 15 workers (16/22)
+✓ Generating static pages using 15 workers (22/22) in 304ms
+  Finalizing page optimization ...
+
+Route (app)                                               Revalidate  Expire
+┌ ○ /                                                             1h      1y
+├ ○ /_not-found
+├ ƒ /api/admin/[...path]
+├ ƒ /api/admin/control-room
+├ ƒ /api/admin/crm/[[...path]]
+├ ƒ /api/admin/forms
+├ ƒ /api/admin/funny-reels
+├ ƒ /api/admin/gaming-calibration
+├ ƒ /api/admin/gaming-calibration/[dataset]/[asset]
+├ ƒ /api/admin/gaming-private-reels/[job]/[asset]/[kind]
+├ ƒ /api/admin/gaming-v7/framing
+├ ƒ /api/admin/gaming-v7/framing/assets/[assetId]
+├ ƒ /api/admin/github-import
+├ ƒ /api/admin/jobs
+├ ƒ /api/admin/lead-conversations
+├ ƒ /api/admin/project-drafts/[[...path]]
+├ ƒ /api/admin/project-media/[file]
+├ ƒ /api/admin/project-worker
+├ ƒ /api/admin/tasks/[[...path]]
+├ ƒ /api/admin/upload
+├ ƒ /api/admin/whatsapp-leads
+├ ƒ /api/admin/workflows/[[...path]]
+├ ƒ /api/admin/workspace-settings
+├ ƒ /api/admin/youtube
+├ ƒ /api/control-room/framing-approvals
+├ ƒ /api/control-room/snapshot
+├ ƒ /api/job-hunter/agent-tasks
+├ ƒ /api/job-hunter/application-drafts
+├ ƒ /api/job-hunter/follow-ups
+├ ƒ /api/job-hunter/ingest
+├ ƒ /api/job-hunter/interview-packs
+├ ƒ /api/job-hunter/recovery
+├ ƒ /api/job-hunter/reminders
+├ ƒ /api/job-hunter/resume-drafts
+├ ƒ /api/job-hunter/score
+├ ƒ /api/jobs/leads/[[...path]]
+├ ƒ /api/jobs/notifications
+├ ƒ /api/jobs/projects
+├ ƒ /api/jobs/whatsapp-leads
+├ ƒ /api/media/[category]/[filename]
+├ ƒ /api/overview
+├ ƒ /api/submit-rsvp
+├ ƒ /api/v1/[...path]
+├ ○ /booking                                                      1h      1y
+├ ƒ /dashboard/[[...path]]
+├ ○ /hire
+├ ƒ /invitation
+├ ƒ /master-assets/[asset]
+├ ○ /privacy-policy                                               1h      1y
+└ ○ /sitemap.xml
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

@@ -1,0 +1,40 @@
+PASS authenticated encryption and isolated SQL restore
+appointments	InnoDB	utf8mb4_unicode_ci	1
+contacts	InnoDB	utf8mb4_unicode_ci	1
+education	InnoDB	utf8mb4_unicode_ci	1
+experience	InnoDB	utf8mb4_unicode_ci	5
+next_booking_mutex	InnoDB	utf8mb4_unicode_ci	NULL
+next_control_snapshot	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_dashboard_preferences	InnoDB	utf8mb4_unicode_ci	NULL
+next_lead_conversations	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_mail_outbox	InnoDB	utf8mb4_unicode_ci	1
+next_rate_limits	InnoDB	utf8mb4_unicode_ci	NULL
+next_rsvps	InnoDB	utf8mb4_0900_ai_ci	1
+next_sessions	InnoDB	utf8mb4_unicode_ci	NULL
+next_v7_framing_assets	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_v7_framing_candidates	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_v7_framing_dossiers	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_v7_framing_events	InnoDB	utf8mb4_0900_ai_ci	1
+next_v7_framing_heads	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_v7_source_requests	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_workflow_runs	InnoDB	utf8mb4_0900_ai_ci	NULL
+next_workspace_tasks	InnoDB	utf8mb4_0900_ai_ci	1
+project_automation_drafts	InnoDB	utf8mb4_unicode_ci	25
+project_types	InnoDB	utf8mb4_unicode_ci	6
+projects	InnoDB	utf8mb4_unicode_ci	8
+services	InnoDB	utf8mb4_unicode_ci	1
+shiv_whatsapp_leads	InnoDB	utf8mb4_unicode_ci	NULL
+shiv_whatsapp_message_claims	InnoDB	utf8mb4_unicode_ci	NULL
+users	InnoDB	utf8mb4_unicode_ci	2
+projects	7
+experience	3
+categories	5
+contacts	0
+appointments	0
+outbox	0
+bad hashes	0
+orphan candidate	0
+mutex1	1
+primary keys	27
+retired tables	0
+OCI runtime exec failed: exec failed: unable to start container process: exec: "mysqlcheck": executable file not found in $PATH

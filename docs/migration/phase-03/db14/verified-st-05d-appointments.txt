@@ -1,0 +1,27 @@
+PASS booking_mutex_seed
+PASS active_service_list
+PASS booking_created
+PASS booking_service_and_status
+PASS invalid_service
+PASS inactive_service
+PASS past_date
+PASS invalid_fields
+PASS sequential_duplicates
+PASS concurrent_same_service
+PASS concurrent_different_service
+PASS cancellation
+PASS rebooking
+PASS conflicting_reactivation
+PASS timezone_equivalence
+PASS timezone_required
+PASS invalid_calendar_date
+PASS rollback
+PASS lock_released_after_rollback
+PASS rate_limit
+PASS unauthorized_management
+PASS outbox_consistency
+PASS outbox_no_orphans
+PASS missing_mutex_fails_closed
+PASS read_only_no_writes
+TOTAL PASS=25 FAIL=0
+CLEANUP PASS

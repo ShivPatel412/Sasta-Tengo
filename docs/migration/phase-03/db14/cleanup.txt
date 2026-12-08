@@ -1,0 +1,5 @@
+No owned DB14/st05d/e/f/g containers, networks or named volumes remained after suites and rehearsals.
+Final verified image retained for review; backups/keys retained in protected locations.
+
+Task-created decrypted restore trees and temporary plaintext archives removed; verified E: ciphertexts and separate keys retained.
+Removed failed temporary candidate tag; final verified image retained. Shell runner syntax checks pass.

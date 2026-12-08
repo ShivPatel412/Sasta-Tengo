@@ -1,0 +1,25 @@
+PASS authenticated_jpeg
+PASS authenticated_png
+PASS authenticated_gif
+PASS authenticated_webp
+PASS public_exact_bytes_and_type
+PASS unauthorized_upload
+PASS invalid_and_mismatched_mime
+PASS file_size_limit
+PASS chunked_upload_and_stream_size_limit
+PASS corrupted_decoding
+PASS pixel_limit
+PASS traversal_validation
+PASS private_media_routes
+PASS symlink_file_read_and_dedup_rejected
+PASS symlink_category_read_and_write_rejected
+PASS concurrent_dedup_and_atomic_visibility
+PASS failed_write_cleans_temporary_files
+PASS project_image_gallery_cover_round_trip
+PASS automation_local_upload_and_draft
+PASS no_temporary_files
+FIXTURE 86156e5e20d4ba1ae18da8553dd24cdf8c63fecf552daf9db99c7d20b12227d3.png
+ROUTES PASS=20 FAIL=0
+PASS persistence_after_container_recreation
+PASS chromium_decoded_uploaded_image
+CLEANUP PASS
