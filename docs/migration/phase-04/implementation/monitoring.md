@@ -1,0 +1,6 @@
+# BE-09 — Implemented; Pending independent verification
+Admin-only GET /api/admin/backend-health reports application, DB SELECT readiness, existing collector freshness/n8n/GPU receipts, storage statfs, process CPU/RAM, per-process API latency/error aggregates and workflow failure/stale-job conditions. No worker or new monitoring service. GPU unavailable/missing receipts stay unknown; no GPU job is triggered.
+GET ?view=history reads last 50 prepared history rows. POST captures a snapshot only after auth, same-origin, write gate and rate limit. Migration 019 prepares the history table; no background writer or retention deletion is activated.
+Shared handle emits X-Correlation-ID, bounded aggregate timing and structured sanitized failure logs without SQL/URLs/bodies/credentials; query records aggregate latency and error count. Correlation IDs are server-generated, not accepted from arbitrary headers.
+CPU is sampled from process usage, not claimed as Windows/WSL host utilization. GPU/n8n are collector reports, not independent live probes. DB outage can prevent admin authentication itself; a separate container-exec health command is prepared in BE-10.
+No monitoring endpoints called, host metrics inspected or production health checks executed. Docker's built-in bounded log rotation is prepared in BE-10.
