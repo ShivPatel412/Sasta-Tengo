@@ -3,6 +3,8 @@ import {hyperdriveDatabase} from './hyperdrive-database.mjs';
 import {withDatabase} from '../lib/db.mjs';
 import {deliver} from '../lib/mail.mjs';
 import {GET,POST} from '../lib/public-api.mjs';
+import {signProxyRequest} from '../lib/trusted-proxy.mjs';
+
 
 const readPaths=/^\/api\/v1\/(?:(?:services|projects|experience|education)(?:\/[1-9][0-9]*)?|projects\/featured|projects\/category\/[^/]{1,765})$/;
 const mediaPaths=/^\/api\/media\/projects\/[a-f0-9]{64}\.(jpg|png|gif|webp)$/;
@@ -21,7 +23,11 @@ export function route(request){
 }
 
 // Fixed origin; never forward browser credentials or follow origin redirects.
-export async function forwardPublicApi(request, fetchOrigin=fetch){
+export async function forwardPublicApi(
+ request,
+ fetchOrigin=fetch,
+ env={}
+){
  const type=route(request);
  if(type!=='read'&&type!=='write')return new Response('Not found',{status:404});
  const incoming=new URL(request.url);
@@ -39,8 +45,69 @@ export async function forwardPublicApi(request, fetchOrigin=fetch){
   if(value)headers.set(key,value);
  }
  try{
+  let forwardBody=type==='write'?request.body:undefined;
+
+  if(type==='write'&&env.TRUSTED_PROXY_REQUIRED==='1'){
+   if(!env.TRUSTED_PROXY_SECRET)
+    throw new Error('Proxy configuration unavailable');
+
+   const ip=request.headers.get('cf-connecting-ip');
+
+   if(!ip)
+    throw new Error('Client identity unavailable');
+
+   const reader=request.body?.getReader();
+
+   if(!reader)
+    return Response.json(
+     {message:'Request body required.'},
+     {status:400}
+    );
+
+   const chunks=[];
+   let total=0;
+
+   while(true){
+    const {value,done}=await reader.read();
+    if(done)break;
+
+    total+=value.byteLength;
+
+    if(total>64000){
+     await reader.cancel();
+
+     return Response.json(
+      {message:'Request too large.'},
+      {status:413}
+     );
+    }
+
+    chunks.push(value);
+   }
+
+   const bytes=new Uint8Array(total);
+   let offset=0;
+
+   for(const chunk of chunks){
+    bytes.set(chunk,offset);
+    offset+=chunk.byteLength;
+   }
+
+   const signed=await signProxyRequest(
+    request,
+    bytes,
+    ip,
+    env.TRUSTED_PROXY_SECRET
+   );
+
+   for(const [name,value] of Object.entries(signed))
+    headers.set(name,value);
+
+   forwardBody=bytes;
+  }
+
   const response=await fetchOrigin(target.toString(),{
-   method:request.method,headers,body:type==='write'?request.body:undefined,
+   method:request.method,headers,body:forwardBody,
    redirect:'manual',signal:AbortSignal.timeout(15000),
    ...(type==='write'?{duplex:'half'}:{})
   });
@@ -107,7 +174,7 @@ export default {
   if(type==='asset')return env.ASSETS.fetch(request);
   if(type==='blocked')return new Response('Not found',{status:404});
   if(type==='media')return env.PUBLIC_API_MODE==='local'?forwardPublicMedia(request):new Response('Not found',{status:404});
-  if(env.PUBLIC_API_MODE==='local')return forwardPublicApi(request);
+  if(env.PUBLIC_API_MODE==='local')return forwardPublicApi(request,fetch,env);
   let path;
   try{path=new URL(request.url).pathname.split('/').slice(3).map(decodeURIComponent);}
   catch{return Response.json({message:'Invalid URL encoding'},{status:400});}
