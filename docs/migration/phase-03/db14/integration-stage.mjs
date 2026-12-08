@@ -165,6 +165,25 @@ try {
   assert.equal(leads.count, 1);
   assert.equal(leads.data[0].status, 'opted_out');
   console.log('PASS authenticated WhatsApp input, replay prevention, persisted leads and opt-out readback');
+  // Exercise the new session management against the isolated database.
+  await call('/api/admin/sessions',401);
+  const rotated=await post('/api/admin/login',200,{email:owner,password},auth);
+  const current={cookie:rotated.headers.get('set-cookie').split(';')[0]};
+  await call('/api/admin/sessions',401,{headers:auth});
+  const second=await post('/api/admin/login',200,{email:owner,password});
+  const other={cookie:second.headers.get('set-cookie').split(';')[0]};
+  const sessions=(await (await call('/api/admin/sessions',200,{headers:current})).json()).data;
+  assert.equal(sessions.length,2);
+  assert.equal(sessions.filter(s=>s.current).length,1);
+  const target=sessions.find(s=>!s.current);
+  await call('/api/admin/sessions/'+target.id,403,{method:'DELETE',headers:{...current,origin:'https://example.invalid'}});
+  await call('/api/admin/sessions/'+sessions.find(s=>s.current).id,409,{method:'DELETE',headers:current});
+  await call('/api/admin/sessions/'+target.id,200,{method:'DELETE',headers:current});
+  await call('/api/admin/sessions',401,{headers:other});
+  await call('/api/admin/sessions',200,{headers:current});
+  await post('/api/admin/logout',200,{},current);
+  await call('/api/admin/sessions',401,{headers:current});
+  console.log('PASS real session rotation, listing, cross-origin rejection, scoped revocation and logout');
 } finally {
   await db.end();
 }
