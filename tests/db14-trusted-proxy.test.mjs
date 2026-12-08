@@ -313,3 +313,145 @@ test('Worker rejects missing proxy secret', async () => {
   assert.equal(response.status, 503);
   assert.equal(calls, 0);
 });
+
+import {authenticatePublicProxy}
+  from '../lib/public-proxy-auth.mjs';
+
+import {claimProxyNonce}
+  from '../lib/proxy-replay.mjs';
+
+test('Backend accepts authenticated visitor identity', async () => {
+  const headers = await signProxyRequest(
+    request(),
+    bytes,
+    '192.0.2.10',
+    secret
+  );
+
+  let claimed = 0;
+
+  const result = await authenticatePublicProxy(
+    request(headers),
+    proxyEnv,
+    async () => { claimed++; }
+  );
+
+  assert.equal(result, '192.0.2.10');
+  assert.equal(claimed, 1);
+});
+
+test('Backend rejects unsigned direct requests', async () => {
+  await assert.rejects(
+    authenticatePublicProxy(
+      request({'cf-connecting-ip':'192.0.2.99'}),
+      proxyEnv,
+      async () => {
+        assert.fail('Unsigned nonce claimed');
+      }
+    ),
+    /Invalid proxy identity/
+  );
+});
+
+test('Backend rejects missing secret', async () => {
+  await assert.rejects(
+    authenticatePublicProxy(
+      request(),
+      {TRUSTED_PROXY_REQUIRED:'1'}
+    ),
+    /Service temporarily unavailable/
+  );
+});
+
+test('Legacy backend mode remains compatible', async () => {
+  const result = await authenticatePublicProxy(
+    request(),
+    {},
+    async () => {
+      assert.fail('Legacy mode claimed nonce');
+    }
+  );
+
+  assert.equal(result, null);
+});
+
+test('Nonce claims use hashed database keys', async () => {
+  const nonce = crypto.randomUUID();
+
+  await claimProxyNonce(
+    nonce,
+    secret,
+    async (sql, params) => {
+      assert.match(sql, /INSERT INTO next_rate_limits/);
+      assert.match(params[0], /^[a-f0-9]{64}$/);
+      assert.notEqual(params[0], nonce);
+    }
+  );
+});
+
+test('Duplicate nonce produces replay rejection', async () => {
+  await assert.rejects(
+    claimProxyNonce(
+      crypto.randomUUID(),
+      secret,
+      async () => {
+        const error = new Error('Duplicate');
+        error.code = 'ER_DUP_ENTRY';
+        throw error;
+      }
+    ),
+    /Request already processed/
+  );
+});
+
+test('Backend propagates replay protection failure', async () => {
+  const headers = await signProxyRequest(
+    request(),
+    bytes,
+    '192.0.2.10',
+    secret
+  );
+
+  await assert.rejects(
+    authenticatePublicProxy(
+      request(headers),
+      proxyEnv,
+      async () => {
+        throw new Error('Replay rejected');
+      }
+    ),
+    /Replay rejected/
+  );
+});
+
+test('Nonce storage failure fails closed', async () => {
+  await assert.rejects(
+    claimProxyNonce(
+      crypto.randomUUID(),
+      secret,
+      async () => {
+        throw new Error('Database unavailable');
+      }
+    ),
+    /Database unavailable/
+  );
+});
+
+test('Backend authentication preserves original body', async () => {
+  const headers = await signProxyRequest(
+    request(),
+    bytes,
+    '192.0.2.10',
+    secret
+  );
+
+  const incoming = request(headers);
+
+  await authenticatePublicProxy(
+    incoming,
+    proxyEnv,
+    async () => {}
+  );
+
+  assert.deepEqual(await incoming.json(), {});
+});
