@@ -35,3 +35,12 @@ test('redirects, wrong MIME, wrong size, altered bytes and outages fail closed',
   const r=await forwardPublicMedia(request(),f);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');
  }
 });
+
+test('tunnel media without content-length is accepted only after bounded digest verification',async()=>{
+ const r=await forwardPublicMedia(request(),async()=>new Response(data,{headers:{'content-type':'image/png'}}));
+ assert.equal(r.status,200);assert.equal(r.headers.get('content-length'),String(data.length));assert.deepEqual(Buffer.from(await r.arrayBuffer()),data);
+ for(const bytes of [Buffer.from('altered'),Buffer.alloc(4000001),Buffer.alloc(0)]){
+  const rejected=await forwardPublicMedia(request(),async()=>new Response(bytes,{headers:{'content-type':'image/png'}}));
+  assert.equal(rejected.status,503);
+ }
+});
