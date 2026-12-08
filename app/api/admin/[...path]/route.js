@@ -1,6 +1,6 @@
 import {gamingIntakeEnabled} from '../../../../lib/gaming-access.mjs';
 import { query, insert, transaction, assertWritable, handle, body, HttpError } from '../../../../lib/db.mjs';
-import { admin, sameOrigin, rateLimit, signIn, signOut } from '../../../../lib/auth.mjs';
+import { admin, sameOrigin, rateLimit, signIn, signOut, listSessions, revokeSession, currentSessionToken } from '../../../../lib/auth.mjs';
 import { loginSchema, contactUpdate, appointmentUpdate, projectSchema, experienceSchema, typeSchema, storageData, serialize } from '../../../../lib/validation.mjs';
 import {loadAppearance,saveAppearance} from '../../../../lib/dashboard-preferences.mjs';
 import {dashboardStats} from '../../../../lib/dashboard-stats.mjs';
@@ -22,6 +22,11 @@ async function route(request, context) {
       await signIn(input.email, input.password); return json({ ok: true });
     }
     const owner = await admin();
+    if(resource==='sessions'){
+      if(request.method==='GET'&&path.length===1)return json({data:await listSessions(owner.id,await currentSessionToken())});
+      if(request.method==='DELETE'&&path.length===2){await revokeSession(owner.id,id,await currentSessionToken());return json({ok:true});}
+      throw new HttpError(405,'Method not allowed.');
+    }
     if(resource==='appearance'&&path.length===1){
       if(request.method==='GET')return json(await loadAppearance(owner.id,query));
       if(request.method==='PUT'){assertWritable();return json(await saveAppearance(owner.id,await body(request,2000),query));}
