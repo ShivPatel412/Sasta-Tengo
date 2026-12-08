@@ -1,0 +1,63 @@
+# Prepared configuration only. NOT an override for the running ServerOS project.
+services:
+  app:
+    image: "${SASTA_RELEASE_IMAGE:?Set an independently accepted immutable image digest}"
+    init: true
+    user: "1000:1000"
+    restart: unless-stopped
+    env_file:
+      - "${SASTA_RUNTIME_ENV_FILE:?Absolute protected env file outside Git, mode 0600}"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      DB_HOST: shiv-master-mysql
+      DB_PORT: "3306"
+      DB_NAME: shiv_master_local
+      DB_SSL: "false"
+      APP_ORIGIN: https://studio.shivpatel.in
+      MEDIA_STORAGE_ROOT: /app/media
+      MIGRATION_READ_ONLY: "1"
+      MAIL_DELIVERY_ENABLED: "0"
+      PROJECT_AUTOMATION_AUTO_PUBLISH: "0"
+      PROJECT_GITHUB_OWNER: ShivPatel412
+      LOCAL_PREVIEW: "0"
+      WORKSPACE_ALLOW_MIGRATION: "0"
+      PROJECT_ALLOW_MIGRATION: "0"
+    ports:
+      - "127.0.0.1:${SASTA_HOST_PORT:-13003}:3000"
+    cpus: 2.0
+    mem_limit: 2048m
+    pids_limit: 192
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+      - /app/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+    volumes:
+      - type: bind
+        source: /home/patelsastatengo/server-data/sasta-tengo/media
+        target: /app/media
+        bind:
+          create_host_path: false
+    networks: [frontend,database]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD","node","scripts/phase4/container-health.mjs"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
+networks:
+  database:
+    external: true
+    name: sasta-db-net
+  frontend:
+    external: true
+    name: "${SASTA_FRONTEND_NETWORK:?Operator must supply the existing approved Traefik network}"
