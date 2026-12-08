@@ -5,12 +5,14 @@ import {deliver} from '../lib/mail.mjs';
 import {GET,POST} from '../lib/public-api.mjs';
 
 const readPaths=/^\/api\/v1\/(?:(?:services|projects|experience|education)(?:\/[1-9][0-9]*)?|projects\/featured|projects\/category\/[^/]{1,765})$/;
+const mediaPaths=/^\/api\/media\/projects\/[a-f0-9]{64}\.(jpg|png|gif|webp)$/;
 const writePaths=new Set(['/api/v1/contacts','/api/v1/appointments','/api/v1/project-requests']);
 
 export function route(request){
   const path=new URL(request.url).pathname;
   if(path==='/dashboard'||path.startsWith('/dashboard/'))return 'dashboard';
   if(path.startsWith('/api/')){
+    if(request.method==='GET'&&mediaPaths.test(path))return 'media';
     if(request.method==='GET'&&readPaths.test(path))return 'read';
     if(request.method==='POST'&&writePaths.has(path))return 'write';
     return 'blocked';
@@ -18,8 +20,67 @@ export function route(request){
   return 'asset';
 }
 
+// Fixed origin; never forward browser credentials or follow origin redirects.
+export async function forwardPublicApi(request, fetchOrigin=fetch){
+ const type=route(request);
+ if(type!=='read'&&type!=='write')return new Response('Not found',{status:404});
+ const incoming=new URL(request.url);
+ const target=new URL('https://studio.shivpatel.in');
+ target.pathname=incoming.pathname;
+ target.search=incoming.search;
+ const headers=new Headers();
+ for(const key of ['accept','content-type']){
+  const value=request.headers.get(key);
+  if(value)headers.set(key,value);
+ }
+ try{
+  const response=await fetchOrigin(target.toString(),{
+   method:request.method,headers,body:type==='write'?request.body:undefined,
+   redirect:'manual',signal:AbortSignal.timeout(15000),
+   ...(type==='write'?{duplex:'half'}:{})
+  });
+  if(response.status>=300&&response.status<400)throw new Error('Unexpected origin redirect');
+  const resultHeaders=new Headers({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+  const contentType=response.headers.get('content-type');
+  if(contentType)resultHeaders.set('Content-Type',contentType);
+  return new Response(response.body,{status:response.status,headers:resultHeaders});
+ }catch{
+  return Response.json({message:'The service is temporarily unavailable. Please try again.'},{status:503,headers:{'Cache-Control':'no-store'}});
+ }
+}
+
+// Only content-addressed project images are public; no private media or arbitrary proxying.
+export async function forwardPublicMedia(request,fetchOrigin=fetch){
+ if(route(request)!=='media')return new Response('Not found',{status:404});
+ const path=new URL(request.url).pathname;
+ const extension=path.split('.').at(-1);
+ const expected='image/'+(extension==='jpg'?'jpeg':extension);
+ const target=new URL('https://studio.shivpatel.in');
+ target.pathname=path;
+ try{
+  const response=await fetchOrigin(target.toString(),{
+   method:'GET',headers:{accept:expected},redirect:'manual',signal:AbortSignal.timeout(15000)
+  });
+  if(response.status===404)return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
+  if(response.status!==200||response.headers.get('content-type')?.split(';')[0].trim()!==expected)throw Error('Invalid media response');
+  const length=response.headers.get('content-length');
+  if(!length||!/^\d+$/.test(length)||Number(length)<1||Number(length)>4000000)throw Error('Invalid media length');
+  const bytes=await response.arrayBuffer();
+  if(bytes.byteLength!==Number(length))throw Error('Invalid media length');
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(digest!==path.split('/').at(-1).split('.')[0])throw Error('Media integrity mismatch');
+  return new Response(bytes,{status:200,headers:{
+   'Content-Type':expected,'Content-Length':length,'Cache-Control':'public, max-age=31536000, immutable',
+   'X-Content-Type-Options':'nosniff','Content-Disposition':'inline'
+  }});
+ }catch{
+  return new Response('Media temporarily unavailable',{status:503,headers:{'Cache-Control':'no-store'}});
+ }
+}
+
 export default {
  async scheduled(event,env,context){
+  if(env.PUBLIC_API_MODE==='local')return;
   context.waitUntil((async()=>{
    let pool;
    try{
@@ -40,6 +101,8 @@ export default {
   }
   if(type==='asset')return env.ASSETS.fetch(request);
   if(type==='blocked')return new Response('Not found',{status:404});
+  if(type==='media')return env.PUBLIC_API_MODE==='local'?forwardPublicMedia(request):new Response('Not found',{status:404});
+  if(env.PUBLIC_API_MODE==='local')return forwardPublicApi(request);
   let path;
   try{path=new URL(request.url).pathname.split('/').slice(3).map(decodeURIComponent);}
   catch{return Response.json({message:'Invalid URL encoding'},{status:400});}
