@@ -8,29 +8,29 @@ test('public edge rejects private APIs without touching storage',async()=>{
  let touched=false;
  const env={ASSETS:{fetch(){touched=true;}}};
  for(const path of ['/api/admin/login','/api/control-room/snapshot','/api/jobs/leads']){
-  const response=await worker.fetch(new Request('https://www.shivpatel.in'+path),env,{});
+  const response=await worker.fetch(new Request('https://shivpatel.in'+path),env,{});
   assert.equal(response.status,404);
  }
  assert.equal(touched,false);
 });
 test('public route selection preserves project category encoding and limits mutations',()=>{
- assert.equal(route(new Request('https://www.shivpatel.in/api/v1/projects/category/Web%20Design')),'read');
- assert.equal(route(new Request('https://www.shivpatel.in/api/v1/contacts',{method:'POST'})),'write');
- assert.equal(route(new Request('https://www.shivpatel.in/api/v1/projects',{method:'DELETE'})),'blocked');
+ assert.equal(route(new Request('https://shivpatel.in/api/v1/projects/category/Web%20Design')),'read');
+ assert.equal(route(new Request('https://shivpatel.in/api/v1/contacts',{method:'POST'})),'write');
+ assert.equal(route(new Request('https://shivpatel.in/api/v1/projects',{method:'DELETE'})),'blocked');
 });
 test('missing managed database binding fails closed without disclosing secrets',async()=>{
- const result=await worker.fetch(new Request('https://www.shivpatel.in/api/v1/services'),{},{});
+ const result=await worker.fetch(new Request('https://shivpatel.in/api/v1/services'),{},{});
  assert.equal(result.status,503);
  assert.deepEqual(await result.json(),{message:'The service is temporarily unavailable. Please try again.'});
 });
 test('dashboard redirect retains path and query on the fixed private origin',async()=>{
- const result=await worker.fetch(new Request('https://www.shivpatel.in/dashboard/reels?tab=draft'),{},{});
+ const result=await worker.fetch(new Request('https://shivpatel.in/dashboard/reels?tab=draft'),{},{});
  assert.equal(result.headers.get('location'),'https://studio.shivpatel.in/dashboard/reels?tab=draft');
 });
 test('public API retains parameterized queries through scoped database',async()=>{
  const calls=[];
  const db={async execute(sql,params){calls.push({sql,params});return [[{id:'1',title:'Example project'}]];}};
- const response=await withDatabase(db,()=>GET(new Request('https://www.shivpatel.in/api/v1/projects'),
+ const response=await withDatabase(db,()=>GET(new Request('https://shivpatel.in/api/v1/projects'),
    {params:Promise.resolve({path:['projects']})}));
  assert.equal(response.status,200);
  assert.equal((await response.json())[0].title,'Example project');

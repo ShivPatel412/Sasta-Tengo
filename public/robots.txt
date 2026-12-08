@@ -5,4 +5,4 @@ Disallow: /dashboard
 Disallow: /hq/
 Disallow: /master-assets/
 
-Sitemap: https://www.shivpatel.in/sitemap.xml
+Sitemap: https://shivpatel.in/sitemap.xml

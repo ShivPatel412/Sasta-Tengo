@@ -54,7 +54,7 @@ const result=spawnSync(process.execPath,[join(root,'node_modules/next/dist/bin/n
 });
 if(result.status!==0)process.exit(result.status||1);
 const manifest={
- target,publicOrigin:'https://www.shivpatel.in',dashboardOrigin:'https://studio.shivpatel.in',
+ target,publicOrigin:'https://shivpatel.in',dashboardOrigin:'https://studio.shivpatel.in',
  status:target==='public'?'STATIC_FRONTEND_BUILT_BACKEND_REQUIRED':'DASHBOARD_BUILT_RUNTIME_CONFIGURATION_REQUIRED',
  publicApi:target==='public'?'Existing projects, booking and contact APIs require an always-on backend before cutover':null,
  gpuProcessing:'Local PC',publishingEnabled:false,liveDnsChanged:false

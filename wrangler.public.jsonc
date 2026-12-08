@@ -32,10 +32,6 @@
     {
       "pattern": "shivpatel.in/*",
       "zone_name": "shivpatel.in"
-    },
-    {
-      "pattern": "www.shivpatel.in/*",
-      "zone_name": "shivpatel.in"
     }
   ],
   "triggers": {

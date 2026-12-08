@@ -7,7 +7,7 @@ export const metadata = {
   description: 'Work directly with Shiv Patel, a freelance developer for website design, web development, custom software, and business automation. Tell me about your project.',
   robots: { index: false, follow: true },
   icons: { icon: '/favicon.ico' },
-  openGraph: { title: 'Your next idea. Built with Shiv.', description: 'Website design, web development, custom software, and automation. One developer, from first conversation to launch.', url: 'https://www.shivpatel.in/hire', images: [{ url: 'https://www.shivpatel.in/Boy.jpg', alt: 'Shiv Patel, freelance developer' }] }
+  openGraph: { title: 'Your next idea. Built with Shiv.', description: 'Website design, web development, custom software, and automation. One developer, from first conversation to launch.', url: 'https://shivpatel.in/hire', images: [{ url: 'https://shivpatel.in/Boy.jpg', alt: 'Shiv Patel, freelance developer' }] }
 };
 
 const services = [
