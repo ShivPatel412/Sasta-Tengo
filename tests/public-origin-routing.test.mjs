@@ -32,7 +32,8 @@ test('origin outage and redirect fail closed',async()=>{
   assert.equal(r.status,503);
  }
 });
-test('local mode keeps private API blocked and disables legacy scheduled handler',async()=>{
+test('local-only worker blocks private API and has no legacy scheduled handler',async()=>{
  assert.equal((await worker.fetch(new Request('https://shivpatel.in/api/admin/projects'),{PUBLIC_API_MODE:'local'},{})).status,404);
- await worker.scheduled({}, {PUBLIC_API_MODE:'local'}, {waitUntil(){assert.fail('legacy job ran')}});
+ assert.equal(worker.scheduled,undefined);
+ assert.equal((await worker.fetch(new Request('https://shivpatel.in/api/v1/projects'),{PUBLIC_API_MODE:'local'},{})).status,503);
 });
