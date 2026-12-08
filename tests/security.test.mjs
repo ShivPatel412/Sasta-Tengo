@@ -82,3 +82,21 @@ test('upload accepts image signatures and rejects disguised executable/SVG input
   assert.equal(imageExtension(Buffer.from('RIFF1234WEBPabc')),'webp');
   assert.equal(imageExtension(Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0])),'png');
 });
+
+test('active session references are owner scoped and never expose token hashes',async()=>{
+ const {listSessions,revokeSession}=await import('../lib/auth.mjs');
+ const {createHash}=await import('node:crypto');
+ const token='a'.repeat(64), current=createHash('sha256').update(token).digest('hex'), other='b'.repeat(64);
+ const calls=[];
+ const run=async(sql,args)=>{calls.push([sql,args]);return sql.startsWith('SELECT')?[{token_hash:current,expires_at:'2026-12-09 00:00:00'},{token_hash:other,expires_at:'2026-12-09 00:00:00'}]:{affectedRows:1}};
+ const sessions=await listSessions(7,token,run);
+ assert.equal(sessions[0].current,true);
+ assert.equal(sessions[1].current,false);
+ assert.notEqual(sessions[0].id,current);
+ assert.equal(JSON.stringify(sessions).includes(other),false);
+ await assert.rejects(revokeSession(7,sessions[0].id,token,run),e=>e.status===409);
+ await assert.rejects(revokeSession(7,'c'.repeat(64),token,run),e=>e.status===404);
+ await revokeSession(7,sessions[1].id,token,run);
+ assert.deepEqual(calls.at(-1)[1],[other,7]);
+ assert.match(calls.at(-1)[0],/user_id=\?/);
+});
