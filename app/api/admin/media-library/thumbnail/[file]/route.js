@@ -1,12 +1,12 @@
 import {admin} from '../../../../../../lib/auth.mjs';
-import {handle,HttpError} from '../../../../../../lib/db.mjs';
+import {handle,HttpError,assertWritable} from '../../../../../../lib/db.mjs';
 import {createPortfolioThumbnail} from '../../../../../../lib/media-thumbnails.mjs';
 import {readStoredImage,MediaInputError} from '../../../../../../lib/local-media-storage.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export async function GET(request,context){
  return handle(async()=>{
-  await admin();
+  await admin(); assertWritable();
   if(!process.env.MEDIA_STORAGE_ROOT)throw new HttpError(503,'Media storage is not configured.');
   const {file}=await context.params;
   try{

@@ -70,6 +70,27 @@ try {
   await post('/api/admin/project-drafts/' + draft.id, 401, { action: 'publish', revision: input.revision }, machine);
   const login = await post('/api/admin/login', 200, { email: owner, password });
   const auth = { cookie: login.headers.get('set-cookie').split(';')[0] };
+  await call('/api/admin/media-library',401);
+  await call('/api/admin/media-library/summary',401);
+  const rawImage=Buffer.from(screenshots[0],'base64');
+  const uploaded=await (await call('/api/admin/upload?purpose=logo',200,{method:'POST',headers:{...auth,'content-type':'image/png'},raw:rawImage})).json();
+  assert.match(uploaded.url,/^\/api\/media\/projects\/[a-f0-9]{64}\.webp$/);
+  const filename=uploaded.url.split('/').at(-1);
+  const listing=await (await call('/api/admin/media-library?search='+filename,200,{headers:auth})).json();
+  assert.equal(listing.count,1);
+  const detail=await (await call('/api/admin/media-library/'+filename,200,{headers:auth})).json();
+  assert.equal(detail.variants.originals.length,1);
+  assert.equal(detail.url,uploaded.url);
+  const thumb=await call(detail.thumbnailUrl,200,{headers:auth});
+  assert.match(thumb.headers.get('content-type'),/^image\/webp/);
+  await call(detail.thumbnailUrl,401);
+  await call('/api/admin/media-library/'+'f'.repeat(64)+'.jpg',404,{headers:auth});
+  await call('/api/admin/media-library?limit=101',422,{headers:auth});
+  await call('/api/admin/upload',403,{method:'POST',headers:{...auth,origin:'https://example.invalid','content-type':'image/png'},raw:rawImage});
+  const summary=await (await call('/api/admin/media-library/summary',200,{headers:auth})).json();
+  assert(summary.count>=1&&summary.totalBytes>0);
+  console.log('PASS authenticated media inventory, optimized upload, details, thumbnail, summary and access controls');
+
   const exp = {title:'Synthetic Engineer',company:'Synthetic Company',logo:data[0],website:'https://example.invalid',location:'Synthetic',start_date:'2026-01-01',end_date:null,is_current:true,description:'Synthetic role',summary:'Synthetic',highlights:['Synthetic result'],technologies:['JavaScript'],order:1};
   await post('/api/admin/experiences',200,exp,auth);
   const createdExp=(await (await call('/api/v1/experience',200)).json())[0];
