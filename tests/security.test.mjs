@@ -112,3 +112,32 @@ test('expired auth maintenance is bounded and throttled independently of mail',a
  await maintainExpiredAuthRecords(run,160001);
  assert.equal(calls.length,4);
 });
+
+test('BE04 normalizes pagination and preserves bigint record identifiers',async()=>{
+ const {pageNumber,validRecordId}=await import('../lib/db.mjs');
+ for(const [input,expected] of [[null,1],['bad',1],['2.9',2],['-10',1],['Infinity',1],['2000000',1000000]])assert.equal(pageNumber(input),expected);
+ for(const value of ['0','01','-1','1e3','18446744073709551616','9'.repeat(1000)])assert.equal(validRecordId(value),false);
+ assert.equal(validRecordId('18446744073709551615'),true);
+});
+test('BE04 response cache defaults preserve explicit cache policy and redirects',async()=>{
+ const {handle,HttpError}=await import('../lib/db.mjs');
+ for(const response of [await handle(()=>Response.json({ok:true})),await handle(()=>{throw new HttpError(403,'Denied');}),await handle(()=>Response.redirect('https://example.invalid'))])assert.equal(response.headers.get('cache-control'),'no-store');
+ const response=await handle(()=>new Response('media',{headers:{'Cache-Control':'public, max-age=60'}}));
+ assert.equal(response.headers.get('cache-control'),'public, max-age=60');
+});
+test('BE04 rejects spoofed JSON MIME types and oversized declared lengths',async()=>{
+ const {body}=await import('../lib/db.mjs');
+ const request=(type,headers={})=>new Request('http://localhost',{method:'POST',body:'{}',headers:{'content-type':type,...headers}});
+ for(const type of ['text/application/json','application/jsonp'])await assert.rejects(body(request(type)),e=>e.status===415);
+ assert.deepEqual(await body(request('Application/JSON; charset=utf-8')),{});
+ await assert.rejects(body(request('application/json',{'content-length':'64001'})),e=>e.status===413);
+});
+test('BE04 rejects prototype resource names and excludes inactive service item reads',async()=>{
+ const {GET}=await import('../lib/public-api.mjs');
+ const req=new Request('https://shivpatel.in/api/v1/services/1');
+ const response=await withDatabase({execute(){assert.fail('Unexpected database access');}},()=>GET(req,{params:Promise.resolve({path:['constructor']})}));
+ assert.equal(response.status,404);
+ const db={async execute(sql,params){assert.match(sql,/id=\? AND is_active=1/);assert.deepEqual(params,['1']);return [[]];}};
+ const service=await withDatabase(db,()=>GET(req,{params:Promise.resolve({path:['services','1']})}));
+ assert.equal(service.status,404);
+});
