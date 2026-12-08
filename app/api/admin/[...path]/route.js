@@ -1,5 +1,5 @@
 import {gamingIntakeEnabled} from '../../../../lib/gaming-access.mjs';
-import { query, insert, transaction, assertWritable, handle, body, HttpError } from '../../../../lib/db.mjs';
+import { query, insert, transaction, assertWritable, handle, body, HttpError, validRecordId, pageNumber } from '../../../../lib/db.mjs';
 import { admin, sameOrigin, rateLimit, signIn, signOut, listSessions, revokeSession, currentSessionToken } from '../../../../lib/auth.mjs';
 import { loginSchema, contactUpdate, appointmentUpdate, projectSchema, experienceSchema, typeSchema, storageData, serialize } from '../../../../lib/validation.mjs';
 import {loadAppearance,saveAppearance} from '../../../../lib/dashboard-preferences.mjs';
@@ -38,11 +38,11 @@ async function route(request, context) {
       return json(await query('SELECT category,name FROM project_types UNION SELECT category,category AS name FROM projects WHERE category NOT IN (SELECT category FROM project_types WHERE category IS NOT NULL) ORDER BY name'));
     }
     if (resource === 'stats' && path.length === 1 && request.method === 'GET') return json(await dashboardStats(query));
-    const table = tables[resource];
-    if (!table || path.length > 2 || (id && !/^[1-9][0-9]*$/.test(id))) throw new HttpError(404, 'Not found.');
+    const table = Object.hasOwn(tables,resource)?tables[resource]:null;
+    if (!table || path.length > 2 || (id && !validRecordId(id))) throw new HttpError(404, 'Not found.');
     if (request.method === 'GET') {
       const url = new URL(request.url);
-      const page = Math.max(1, Math.min(1000000, Number(url.searchParams.get('page')) || 1));
+      const page = pageNumber(url.searchParams.get('page'));
       const clauses = [], values = [];
       if (id) { clauses.push('id=?'); values.push(id); }
       const search = url.searchParams.get('search')?.slice(0,255);
