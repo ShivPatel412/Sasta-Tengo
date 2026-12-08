@@ -179,9 +179,13 @@ def details(value):
     return value
 
 
-def prepare(c,repo,key):
+def prepare(c,repo,key,prior=None):
     cache=STATE/'cache'/(key+'.json')
     saved=json.loads(cache.read_text()) if cache.exists() else {'warnings':[]}
+    prior=prior or {}
+    previous=prior.get('project') or {}
+    if 'cover' not in saved and prior.get('cover_status')=='generated' and previous.get('poster'):
+        saved['cover']=previous['poster'];saved['cover_status']='generated'
     base='/repos/'+c['github_owner']+'/'+quote(repo['name'],safe='')
     if 'details' not in saved:
         try:readme=github(c,base+'/readme',True)
@@ -244,7 +248,7 @@ def scan(c):
         if prior.get('revision')==key and (not c.get('auto_publish') or prior.get('status') in ('published','rejected')):continue
         if created+len(errors)>=int(c.get('max_per_scan',3)):deferred+=1;continue
         try:
-            result=portfolio(c,prepare(c,repo,key));created+=1
+            result=portfolio(c,prepare(c,repo,key,prior));created+=1
             if result.get('status')=='published':published+=1
         except Exception as error:
             # Exception text may contain URLs, credentials or provider response bodies.
