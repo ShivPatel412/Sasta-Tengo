@@ -455,3 +455,20 @@ test('Backend authentication preserves original body', async () => {
 
   assert.deepEqual(await incoming.json(), {});
 });
+
+test('Malformed replay nonces are rejected before database access', async () => {
+  for (const nonce of ['-'.repeat(36), '0'.repeat(36), '12345678-1234-1234-1234-123456789abc']) {
+    await assert.rejects(claimProxyNonce(nonce, secret, async () => assert.fail('Database touched')), /Invalid proxy identity/);
+  }
+});
+test('Concurrent duplicate nonce claims allow only one request', async () => {
+  const seen = new Set();
+  const execute = async (sql, [bucket]) => {
+    if (seen.has(bucket)) throw Object.assign(new Error('Duplicate'), {code:'ER_DUP_ENTRY'});
+    seen.add(bucket);
+  };
+  const nonce = crypto.randomUUID();
+  const results = await Promise.allSettled([claimProxyNonce(nonce,secret,execute),claimProxyNonce(nonce,secret,execute)]);
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(results.find(r=>r.status==='rejected').reason.status,409);
+});
