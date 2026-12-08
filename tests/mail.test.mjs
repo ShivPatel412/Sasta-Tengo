@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import nodemailer from 'nodemailer';
 import {deliver} from '../lib/mail.mjs';
 function setup(t,{kind='rsvp',fail=false,port='587'}={}){
- const env={SMTP_HOST:'smtp.example.invalid',SMTP_FROM:'host@example.invalid',SMTP_USER:'fixture',SMTP_PASSWORD:'fixture',SMTP_PORT:port,SMTP_SECURE:'false',LEAD_RECIPIENT:'host@example.invalid',APP_ORIGIN:'https://example.invalid'};
+ const env={MAIL_DELIVERY_ENABLED:'1',SMTP_HOST:'smtp.example.invalid',SMTP_FROM:'host@example.invalid',SMTP_USER:'fixture',SMTP_PASSWORD:'fixture',SMTP_PORT:port,SMTP_SECURE:'false',LEAD_RECIPIENT:'host@example.invalid',APP_ORIGIN:'https://example.invalid'};
  const before=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));Object.assign(process.env,env);
  t.after(()=>{for(const[k,v]of Object.entries(before))v===undefined?delete process.env[k]:process.env[k]=v;});
  const sent=[],queries=[];let config;
@@ -27,9 +27,10 @@ test('implicit TLS works on port 465 without weakening certificate checks',async
  const f=setup(t,{port:'465'});await deliver({run:f.run});assert.equal(f.config().secure,true);assert.equal(f.config().requireTLS,false);
  assert.notEqual(f.config().tls?.rejectUnauthorized,false);
 });
-test('failed RSVP notification stays pending for retry',async t=>{
+test('failed RSVP notification is held for manual review',async t=>{
  const f=setup(t,{fail:true});assert.equal(await deliver({run:f.run}),0);
  assert(!f.queries.some(q=>q.includes('SET sent_at=')));
+ assert(f.queries.some(q=>q.includes("status='review_required'")));
 });
 test('existing contact notifications still send admin and guest acknowledgements',async t=>{
  const f=setup(t,{kind:'contact'});assert.equal(await deliver({run:f.run}),1);
@@ -37,7 +38,7 @@ test('existing contact notifications still send admin and guest acknowledgements
 });
 
 test('an empty SMTP password leaves queued enquiries untouched',async t=>{
- t.mock.property(process,'env',{...process.env,SMTP_HOST:'smtp.hostinger.com',SMTP_FROM:'Shiv Patel <info@shivpatel.in>',SMTP_USER:'info@shivpatel.in',SMTP_PASSWORD:'',LEAD_RECIPIENT:'info@shivpatel.in'});
+ t.mock.property(process,'env',{...process.env,MAIL_DELIVERY_ENABLED:'1',SMTP_HOST:'smtp.hostinger.com',SMTP_FROM:'Shiv Patel <info@shivpatel.in>',SMTP_USER:'info@shivpatel.in',SMTP_PASSWORD:'',LEAD_RECIPIENT:'info@shivpatel.in'});
  await assert.rejects(deliver(),/SMTP not configured/);
 });
 
