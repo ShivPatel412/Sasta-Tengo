@@ -19,15 +19,11 @@
     "MIGRATION_READ_ONLY": "0",
     "NEXT_PUBLIC_LEADS_ENABLED": "0",
     "APP_ORIGIN": "https://shivpatel.in",
-    "MAIL_DELIVERY_ENABLED": "0"
+    "MAIL_DELIVERY_ENABLED": "0",
+    "PUBLIC_API_MODE": "local",
+    "TRUSTED_PROXY_REQUIRED": "1"
   },
   "account_id": "012c848330085e001b397b95ceb1b920",
-  "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "27fdf2a0ce9c4b6fa3270751baf7f79d"
-    }
-  ],
   "routes": [
     {
       "pattern": "shivpatel.in/*",
