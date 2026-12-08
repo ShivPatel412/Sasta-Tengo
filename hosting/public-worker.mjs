@@ -25,11 +25,16 @@ export async function forwardPublicApi(request, fetchOrigin=fetch){
  const type=route(request);
  if(type!=='read'&&type!=='write')return new Response('Not found',{status:404});
  const incoming=new URL(request.url);
+ if(type==='write'){
+  const origin=request.headers.get('origin');
+  if((origin&&origin!==incoming.origin)||request.headers.get('sec-fetch-site')==='cross-site')
+   return Response.json({message:'Request origin is not allowed.'},{status:403,headers:{'Cache-Control':'no-store'}});
+ }
  const target=new URL('https://studio.shivpatel.in');
  target.pathname=incoming.pathname;
  target.search=incoming.search;
  const headers=new Headers();
- for(const key of ['accept','content-type']){
+ for(const key of ['accept','content-type','origin']){
   const value=request.headers.get(key);
   if(value)headers.set(key,value);
  }
@@ -96,7 +101,7 @@ export default {
   const type=route(request);
   if(type==='dashboard'){
     const url=new URL(request.url);
-    url.protocol='https:';url.host='studio.shivpatel.in';
+    url.protocol='https:';url.hostname='studio.shivpatel.in';url.port='';
     return Response.redirect(url.toString(),302);
   }
   if(type==='asset')return env.ASSETS.fetch(request);
