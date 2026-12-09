@@ -9,4 +9,5 @@ private
 backups
 *.log
 *.sql
+!scripts/*.sql
 !.env.example

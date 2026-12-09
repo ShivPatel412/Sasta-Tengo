@@ -171,13 +171,12 @@ await req('admin/automation-center/metadata', 200, {
 await req('admin/automation-center/alerts-sync', 200, { method: 'POST', data: {} });
 
 // 5. Database Upgrade Compatibility Verification (create legacy schema 000..021 + seed legacy data -> apply 022..040 sequentially!)
-await pool.execute('DROP DATABASE IF EXISTS p9_upgrade_test');
 await pool.execute('CREATE DATABASE p9_upgrade_test');
 const upgConn = await mysql.createConnection({ host: dbHost, port: 3306, user: 'root', password: dbPassword, database: 'p9_upgrade_test', dateStrings: true });
 const legacyFiles = [
   '000-fresh-portfolio.sql', '001-next-support.sql', '002-dashboard-appearance.sql',
   '003-project-automation.sql', '004-control-snapshot.sql', '006-workspace-management.sql', '007-lead-conversations.sql',
-  '010-v7-intake.sql', '011-v7-framing.sql', '016-phase4-automation.sql', '017-phase4-notifications.sql', '019-phase4-monitoring.sql'
+  '010-v7-intake.sql', '011-v7-framing.sql', '012-shiv-whatsapp-leads.sql', '014-rsvps.sql', '016-phase4-automation.sql', '017-phase4-notifications.sql', '019-phase4-monitoring.sql', '020-master-notification-reads.sql', '021-master-project-order-index.sql'
 ];
 for (const f of legacyFiles) {
   const sql = await readFile(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
@@ -203,9 +202,10 @@ const [legContact] = await upgConn.execute('SELECT name FROM contacts');
 const [upgTables] = await upgConn.execute('SHOW TABLES');
 assert.equal(legProj[0].title, 'Legacy Project');
 assert.equal(legContact[0].name, 'Legacy Contact');
-assert.ok(upgTables.length >= 80);
+const [freshTables] = await pool.query('SHOW TABLES');
+const tableNames = rows => rows.map(row => Object.values(row)[0]).sort();
+assert.deepEqual(tableNames(upgTables),tableNames(freshTables));
 await upgConn.end();
-await pool.execute('DROP DATABASE IF EXISTS p9_upgrade_test');
 await pool.end();
 checks += 3;
 
