@@ -13,6 +13,7 @@ import './workspace.css';
 import './glass.css';
 import './master.css';
 import './master-design.css';
+import MasterNavigation from './master-navigation';
 import './project-approvals.css';
 import './job-hunter.css';
 
@@ -57,11 +58,11 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   useEffect(()=>{
     if(!master||!menuOpen)return;
     const previous=document.body.style.overflow;document.body.style.overflow='hidden';
-    sidebarRef.current?.querySelector('button,a')?.focus();
+    [...sidebarRef.current.querySelectorAll('button,a')].find(el=>el.getClientRects().length>0&&!el.disabled)?.focus();
     function trap(event){
       if(event.key==='Escape'){setMenuOpen(false);return;}
       if(event.key!=='Tab')return;
-      const items=[...sidebarRef.current.querySelectorAll('a,button')].filter(el=>!el.disabled);
+      const items=[...sidebarRef.current.querySelectorAll('a,button')].filter(el=>!el.disabled&&el.getClientRects().length>0);
       const first=items[0],last=items[items.length-1];
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
@@ -69,6 +70,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
     document.addEventListener('keydown',trap);
     return()=>{document.body.style.overflow=previous;document.removeEventListener('keydown',trap);menuRef.current?.focus();};
   },[master,menuOpen]);
+  useEffect(()=>{const media=window.matchMedia('(min-width: 901px)');const close=()=>{if(media.matches)setMenuOpen(false);};media.addEventListener('change',close);return()=>media.removeEventListener('change',close);},[]);
   const {appearance,setAppearance,commitAppearance,session,ready,error:preferencesError,refreshSession,clear}=useDashboardPreferences();
   const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(1);
   const [draft,setDraft]=useState(null),[detail,setDetail]=useState(null),[editorSection,setEditorSection]=useState(null),[dirty,setDirty]=useState(false),[categories,setCategories]=useState([]);
@@ -168,7 +170,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const title=sections[section].label;
   const addTarget=section==='overview'?'projects':section;
   const addLabel={projects:'Add project',experiences:'Add experience',types:'Add type'}[addTarget];
-  return <div className={`workspace glass-workspace${master?' master-workspace'+(menuOpen?' menu-open':''):''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>{master&&<a className="master-skip" href="#workspace-content">Skip to content</a>}<aside id="master-sidebar" ref={sidebarRef} className="workspace-sidebar" role={menuOpen?'dialog':undefined} aria-modal={menuOpen?true:undefined} aria-label="Workspace navigation">{master&&<button className="master-menu-close" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}><X size={24}/></button>}<Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link><nav aria-label="Dashboard" onClick={event=>{if(event.target.closest('a'))setMenuOpen(false);}}>{dashboardGroups.map(([group,keys])=><div className="master-nav-group" key={group}>{group&&<span className="sidebar-label caption-3">{group}</span>}{keys.map(key=>{const Icon=icons[key];const active=section===key||(key==='projects'&&projectSection)||(key==='forms'&&['crm','contacts','appointments'].includes(section));return <Link href={key==='overview'?'/dashboard':'/dashboard/'+key} key={key} aria-current={active?'page':undefined}><Icon size={master?20:18} aria-hidden="true"/><span>{sections[key].label}</span></Link>;})}</div>)}<div className="master-nav-group"><Link href="/dashboard/settings" aria-current={section==='settings'?'page':undefined}><Settings size={20} aria-hidden="true"/><span>Settings</span></Link></div></nav><div className="sidebar-bottom">{master&&<a className="sidebar-website" href="https://shivpatel.in" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={15} aria-hidden="true"/></a>}<div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}catch(e){setError(e.message);}}}><LogOut size={17}/></button></div></div></aside>
+  return <div className={`workspace glass-workspace${master?' master-workspace'+(menuOpen?' menu-open':''):''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>{master&&<a className="master-skip" href="#workspace-content">Skip to content</a>}<aside id="master-sidebar" ref={sidebarRef} className="workspace-sidebar" role={menuOpen?'dialog':undefined} aria-modal={menuOpen?true:undefined} aria-label="Workspace navigation">{master&&<button className="master-menu-close" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}><X size={24}/></button>}<Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link>{master?<MasterNavigation section={section} onNavigate={()=>setMenuOpen(false)}/>:(<nav aria-label="Dashboard" onClick={event=>{if(event.target.closest('a'))setMenuOpen(false);}}>{dashboardGroups.map(([group,keys])=><div className="master-nav-group" key={group}>{group&&<span className="sidebar-label caption-3">{group}</span>}{keys.map(key=>{const Icon=icons[key];const active=section===key||(key==='projects'&&projectSection)||(key==='forms'&&['crm','contacts','appointments'].includes(section));return <Link href={key==='overview'?'/dashboard':'/dashboard/'+key} key={key} aria-current={active?'page':undefined}><Icon size={master?20:18} aria-hidden="true"/><span>{sections[key].label}</span></Link>;})}</div>)}<div className="master-nav-group"><Link href="/dashboard/settings" aria-current={section==='settings'?'page':undefined}><Settings size={20} aria-hidden="true"/><span>Settings</span></Link></div></nav>)}<div className="sidebar-bottom">{master&&<a className="sidebar-website" href="https://shivpatel.in" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={15} aria-hidden="true"/></a>}<div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}catch(e){setError(e.message);}}}><LogOut size={17}/></button></div></div></aside>
     <div className="workspace-body" inert={master&&menuOpen?true:undefined}>
     <div className="workspace-topbar">
       <div>
