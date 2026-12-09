@@ -19,6 +19,7 @@ import MasterKpiCards from './master-kpi-cards';
 import MasterHealth from './master-health';
 import MasterActivity from './master-activity';
 import MasterAutomation from './master-automation';
+import MasterProjectOverview,{IdeaOverview} from './master-project-overview';
 import './project-approvals.css';
 import './job-hunter.css';
 
@@ -202,6 +203,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
       {master&&ready&&session.user&&section==='overview'&&<MasterKpiCards refresh={refresh}/>}
       {master&&ready&&session.user&&section==='overview'&&<MasterHealth refresh={refresh}/>}
+      {master&&ready&&session.user&&section==='overview'&&<MasterProjectOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly}/>}
+      {master&&ready&&session.user&&section==='overview'&&<IdeaOverview/>}
       {master&&ready&&session.user&&section==='overview'&&<MasterActivity refresh={refresh}/>}
       {master&&ready&&session.user&&section==='overview'&&<MasterAutomation refresh={refresh}/>}
       {loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats} hideMetrics={master}/>}
