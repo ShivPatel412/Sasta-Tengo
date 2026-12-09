@@ -303,3 +303,183 @@
     padding:12px;
   }
 }
+
+.sales-kanban-wrap {
+  display:grid;
+  gap:12px;
+  margin-top:12px;
+  min-width:0;
+  max-width:100%;
+}
+.sales-kanban-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size:.88rem;
+  color:var(--su-muted);
+}
+.sales-kanban-alert {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:12px 14px;
+  border:1px solid var(--su-danger);
+  border-radius:10px;
+  color:var(--su-danger);
+  background:var(--su-canvas);
+}
+.sales-kanban-scroll {
+  overflow-x:auto;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding-bottom:8px;
+}
+.sales-kanban-board {
+  display:grid;
+  grid-template-columns:repeat(8,minmax(250px,1fr));
+  gap:12px;
+  min-width:2080px;
+}
+.sales-kanban-col {
+  display:grid;
+  grid-template-rows:auto 1fr;
+  gap:10px;
+  padding:12px;
+  border:1px solid var(--su-line);
+  border-radius:12px;
+  background:var(--su-canvas);
+  min-height:260px;
+  align-content:start;
+  transition:border-color var(--su-ease,180ms ease),box-shadow var(--su-ease,180ms ease);
+}
+.sales-kanban-col.is-drop-target {
+  border-color:var(--su-accent);
+  box-shadow:0 0 0 2px var(--su-accent-soft);
+}
+.sales-kanban-col-head {
+  display:grid;
+  gap:6px;
+  border-bottom:1px solid var(--su-line);
+  padding-bottom:8px;
+}
+.sales-kanban-col-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.sales-kanban-col-title h3 {
+  margin:0;
+  font-size:.98rem;
+}
+.sales-kanban-col-values {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.sales-kanban-col-values small {
+  color:var(--su-muted);
+  font-weight:600;
+}
+.sales-kanban-cards {
+  display:grid;
+  gap:10px;
+  align-content:start;
+}
+.sales-kanban-empty {
+  margin:0;
+  padding:16px 8px;
+  text-align:center;
+  color:var(--su-muted);
+  font-size:.85rem;
+}
+.sales-kanban-card {
+  display:grid;
+  gap:8px;
+  padding:12px;
+  border:1px solid var(--su-line);
+  border-radius:10px;
+  background:var(--su-surface);
+  box-shadow:var(--su-shadow);
+  transition:transform var(--su-ease,180ms ease),border-color var(--su-ease,180ms ease);
+}
+.sales-kanban-card:hover {
+  border-color:var(--su-accent);
+}
+.sales-kanban-card.is-busy {
+  opacity:.65;
+}
+.sales-kanban-card-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.sales-kanban-card-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  font-size:.85rem;
+  font-weight:600;
+}
+.sales-kanban-contact small {
+  color:var(--su-muted);
+}
+.sales-kanban-card-controls {
+  display:grid;
+  gap:6px;
+  border-top:1px solid var(--su-line);
+  padding-top:8px;
+}
+.sales-kanban-select-wrap {
+  position:relative;
+  display:block;
+}
+.sales-kanban-select-wrap select {
+  width:100%;
+  min-height:36px;
+  padding:4px 8px;
+  border:1px solid var(--su-line);
+  border-radius:6px;
+  background:var(--su-canvas);
+  color:var(--su-ink);
+  font:inherit;
+}
+.sales-kanban-kbd-moves {
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+}
+.sales-mini-btn {
+  flex:1;
+  min-height:32px;
+  border:1px solid var(--su-line);
+  border-radius:6px;
+  background:var(--su-canvas);
+  color:var(--su-ink);
+  font:600 .82rem/1 var(--su-font,inherit);
+  cursor:pointer;
+}
+.sales-mini-btn:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+.sales-mini-btn:focus-visible,
+.sales-kanban-select-wrap select:focus-visible {
+  outline:2px solid var(--su-accent);
+  outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .sales-kanban-col,
+  .sales-kanban-card {
+    transition:none;
+  }
+}

@@ -13,6 +13,7 @@ import {
 
 import {
   listSalesLeads,
+  listKanbanLeads,
   getSalesLead,
   createSalesLead,
   updateSalesLead,
@@ -54,6 +55,15 @@ export async function GET(request,context) {
         await listSalesLeads(
           new URL(request.url)
         )
+      );
+    }
+
+    if (
+      path.length === 1 &&
+      path[0] === 'board'
+    ) {
+      return json(
+        await listKanbanLeads(new URL(request.url))
       );
     }
 

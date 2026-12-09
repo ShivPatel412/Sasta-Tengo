@@ -8,4 +8,4 @@
 .crm-filters label{display:grid;gap:4px}
 .crm-filters :is(input,select){min-height:44px;background:var(--su-surface);color:var(--su-ink);border:1px solid var(--su-line);border-radius:8px;padding:6px}
 .workspace .collection-panel,.workspace .forms-inbox{min-width:0;max-width:100%}
-.workspace .collection-panel .records-table,.workspace .forms-inbox .records-table{position:relative;max-width:100%;overflow:auto}
+.workspace .collection-panel .records-table,.workspace .forms-inbox .records-table,.workspace .workspace-panel .records-table{position:relative;max-width:100%;overflow:auto}

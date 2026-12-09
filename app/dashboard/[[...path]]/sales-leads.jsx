@@ -25,6 +25,7 @@ import {
   Status
 } from '../ui/primitives';
 
+import SalesKanbanBoard from './sales-kanban';
 import './sales-leads.css';
 
 export const salesStageLabels = {
@@ -811,6 +812,8 @@ export default function SalesLeads({
   const [statsError,setStatsError] = useState('');
   const [loading,setLoading] = useState(true);
   const [revision,setRevision] = useState(0);
+  const [statsRevision,setStatsRevision] = useState(0);
+  const [view,setView] = useState('table');
   const [editor,setEditor] = useState(null);
   const [detailId,setDetailId] = useState(null);
 
@@ -869,7 +872,7 @@ export default function SalesLeads({
     });
 
     return ()=>controller.abort();
-  },[refresh,revision]);
+  },[refresh,revision,statsRevision]);
 
   function saved() {
     setEditor(null);
@@ -884,6 +887,20 @@ export default function SalesLeads({
         description="Manage project opportunities, contact associations, and conversion progress."
       >
         <div className="sales-actions">
+          <Button
+            variant={view==='table'?'primary':'secondary'}
+            onClick={()=>setView('table')}
+          >
+            List view
+          </Button>
+
+          <Button
+            variant={view==='kanban'?'primary':'secondary'}
+            onClick={()=>setView('kanban')}
+          >
+            Kanban board
+          </Button>
+
           <Button
             onClick={()=>setRevision(v=>v+1)}
           >
@@ -993,7 +1010,18 @@ export default function SalesLeads({
           </label>
         </div>
 
-        {loading?
+        {view === 'kanban' ? (
+          <SalesKanbanBoard
+            search={search}
+            priority={priority}
+            refresh={refresh}
+            revision={revision}
+            readOnly={readOnly}
+            onSelectLead={id => setDetailId(id)}
+            onEditLead={leadRow => setEditor({ lead: leadRow })}
+            onBoardChanged={() => setStatsRevision(v => v + 1)}
+          />
+        ) : loading?
           <State kind="loading">
             Loading sales leads...
           </State>
@@ -1089,32 +1117,34 @@ export default function SalesLeads({
           </div>
         }
 
-        <div className="sales-pagination">
-          <Button
-            disabled={loading||page<=1}
-            onClick={()=>setPage(p=>p-1)}
-          >
-            Previous
-          </Button>
+        {view === 'table' && (
+          <div className="sales-pagination">
+            <Button
+              disabled={loading||page<=1}
+              onClick={()=>setPage(p=>p-1)}
+            >
+              Previous
+            </Button>
 
-          <span>
-            Page {page}
-            {data&&!loading&&!error
-              ?` · ${data.count} leads`
-              :''
-            }
-          </span>
+            <span>
+              Page {page}
+              {data&&!loading&&!error
+                ?` · ${data.count} leads`
+                :''
+              }
+            </span>
 
-          <Button
-            disabled={
-              loading||!!error||
-              !data||page*data.limit>=data.count
-            }
-            onClick={()=>setPage(p=>p+1)}
-          >
-            Next
-          </Button>
-        </div>
+            <Button
+              disabled={
+                loading||!!error||
+                !data||page*data.limit>=data.count
+              }
+              onClick={()=>setPage(p=>p+1)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
 
         {detailId&&
           <LeadDetail
