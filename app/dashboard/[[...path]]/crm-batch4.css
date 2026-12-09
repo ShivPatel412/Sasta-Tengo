@@ -1,0 +1,129 @@
+.crm-b4-filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:flex-end;
+  margin:14px 0;
+}
+.crm-b4-stack {
+  display:grid;
+  gap:16px;
+}
+.crm-b4-kpis {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+  gap:10px;
+}
+.crm-b4-kpi {
+  display:grid;
+  gap:4px;
+  padding:12px;
+  border:1px solid var(--su-line);
+  border-radius:10px;
+  min-width:0;
+}
+.crm-b4-kpi span {
+  font-size:.8rem;
+  color:var(--su-muted);
+}
+.crm-b4-kpi strong {
+  font-size:1.25rem;
+  overflow-wrap:anywhere;
+}
+.crm-b4-notice {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid var(--su-line);
+  border-radius:10px;
+  background:var(--su-canvas);
+  font-size:.9rem;
+}
+.crm-b4-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.crm-b4-panel {
+  display:grid;
+  gap:10px;
+  padding:14px;
+  border:1px solid var(--su-line);
+  border-radius:12px;
+  background:var(--su-canvas);
+  min-width:0;
+  align-content:start;
+}
+.crm-b4-panel h3 {
+  margin:0;
+  font-size:1rem;
+}
+.crm-b4-lists {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.crm-b4-lists ul {
+  list-style:none;
+  margin:6px 0 0;
+  padding:0;
+  display:grid;
+  gap:6px;
+}
+.crm-b4-lists li {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:.88rem;
+  text-transform:capitalize;
+}
+.crm-b4-export {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:12px 0;
+}
+.crm-b4-export a {
+  text-decoration:none;
+}
+.crm-b4-import-box,
+.crm-b4-preview,
+.crm-b4-mapping {
+  display:grid;
+  gap:12px;
+}
+.crm-b4-map-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  gap:10px;
+}
+.crm-b4-warnings {
+  padding:10px 12px;
+  border:1px solid var(--su-warning);
+  border-radius:10px;
+  background:var(--su-canvas);
+}
+.crm-b4-warnings ul {
+  margin:6px 0 0 18px;
+  padding:0;
+}
+.crm-b4-confirm-controls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+}
+.crm-b4-check {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.9rem;
+}
+@media(max-width:768px) {
+  .crm-b4-grid,
+  .crm-b4-lists {
+    grid-template-columns:minmax(0,1fr);
+  }
+}

@@ -41,6 +41,8 @@ const CrmRemindersPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmRemi
 const CrmAdvancedSearchPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmAdvancedSearchPanel));
 const CrmNotificationsPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmNotificationsPanel));
 const CrmWhatsappPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmWhatsappPanel));
+const CrmAnalyticsPanel=dynamic(()=>import('./crm-batch4').then(m=>m.CrmAnalyticsPanel));
+const CrmCsvPanel=dynamic(()=>import('./crm-batch4').then(m=>m.CrmCsvPanel));
 
 const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
@@ -222,6 +224,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&session.user&&!recordId&&section==='crm'&&<>
         <CrmRemindersPanel refresh={refresh} readOnly={readOnly}/>
         <CrmAdvancedSearchPanel refresh={refresh}/>
+        <CrmAnalyticsPanel refresh={refresh}/>
+        <CrmCsvPanel readOnly={readOnly} onImported={()=>setRefresh(n=>n+1)}/>
         <CrmNotificationsPanel refresh={refresh}/>
         <CrmWhatsappPanel refresh={refresh} readOnly={readOnly}/>
       </>}
