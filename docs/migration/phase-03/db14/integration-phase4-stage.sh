@@ -49,4 +49,5 @@ docker exec "$app" node --input-type=module -e "import sharp from 'sharp';import
 docker exec -i "$app" node --input-type=module - < "$dir/integration-stage.mjs"
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-callback-http.acceptance.mjs"
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-retry-http.acceptance.mjs"
+docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-notification-db.acceptance.mjs"
 echo 'PASS all isolated backend integration and callback groups'
