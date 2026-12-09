@@ -1,0 +1,4 @@
+PASS: stopped and removed only three exact task-labelled MD-01 containers and their internal network.
+MySQL/media used tmpfs; no persistent or anonymous volumes were removed.
+No prune, production restart, backup deletion or unrelated container operation.
+Accepted development image, test tooling cache and evidence retained.

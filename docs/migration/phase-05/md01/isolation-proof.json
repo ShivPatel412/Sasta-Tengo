@@ -1,7 +1,7 @@
 [
   {
     "container": "/md01-1796798555-app",
-    "image": "sha256:3fc51e86b96a3bef3b436fe5f87f1b56262cce2a2381e4e5268bcc1db19850d5",
+    "image": "sha256:39961271915c9636fabf74485f7c71483b8ace9dd29ce49d2c80558dc56f6569",
     "task_label": true,
     "internal_network": true,
     "published_ports": false,
@@ -13,7 +13,7 @@
   },
   {
     "container": "/md01-1796798555-write",
-    "image": "sha256:3fc51e86b96a3bef3b436fe5f87f1b56262cce2a2381e4e5268bcc1db19850d5",
+    "image": "sha256:39961271915c9636fabf74485f7c71483b8ace9dd29ce49d2c80558dc56f6569",
     "task_label": true,
     "internal_network": true,
     "published_ports": false,
