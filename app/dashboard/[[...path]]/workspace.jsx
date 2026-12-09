@@ -45,6 +45,7 @@ const CrmAnalyticsPanel=dynamic(()=>import('./crm-batch4').then(m=>m.CrmAnalytic
 const CrmCsvPanel=dynamic(()=>import('./crm-batch4').then(m=>m.CrmCsvPanel));
 const TasksWorkspace=dynamic(()=>import('./tasks-workspace'));
 const ProjectsWorkspace=dynamic(()=>import('./projects-workspace'));
+const ExperienceWorkspace=dynamic(()=>import('./experience-workspace'));
 
 const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
@@ -236,6 +237,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&session.user&&tasksWorkspace&&<TasksWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&section==='projects'&&!recordId&&<ProjectsWorkspace refresh={refresh} readOnly={readOnly}/>}
+      {loaded&&ready&&session.user&&section==='experiences'&&!recordId&&<ExperienceWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
       {loaded&&ready&&approvals&&<ProjectApprovals readOnly={readOnly} local={local}/>}
