@@ -15,12 +15,13 @@ import './master.css';
 import './master-design.css';
 import MasterNavigation from './master-navigation';
 import CommandPalette from './command-palette';
-import MasterKpiCards from './master-kpi-cards';
-import MasterHealth from './master-health';
-import MasterActivity from './master-activity';
-import MasterAutomation from './master-automation';
+
+
+
+
 import MasterNotifications from './master-notifications';
-import MasterProjectOverview,{IdeaOverview} from './master-project-overview';
+import MasterOverview,{MasterWidgetSettings} from './master-overview';
+
 import './project-approvals.css';
 import './job-hunter.css';
 
@@ -202,13 +203,9 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {activeError&&!draft&&<p className="feedback error" role="alert">{activeError}</p>}{notice&&!draft&&<p className="feedback notice" role="status">{notice}</p>}
       {(!loaded||!ready)&&<div className="workspace-loading" role="status" aria-busy="true"><div className="master-loading-bars" aria-hidden="true"><i/><i/><i/></div><span>Loading…</span></div>}
       {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
-      {master&&ready&&session.user&&section==='overview'&&<MasterKpiCards refresh={refresh}/>}
-      {master&&ready&&session.user&&section==='overview'&&<MasterHealth refresh={refresh}/>}
-      {master&&ready&&session.user&&section==='overview'&&<MasterProjectOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly}/>}
-      {master&&ready&&session.user&&section==='overview'&&<IdeaOverview/>}
-      {master&&ready&&session.user&&section==='overview'&&<MasterActivity refresh={refresh}/>}
-      {master&&ready&&session.user&&section==='overview'&&<MasterAutomation refresh={refresh}/>}
-      {loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats} hideMetrics={master}/>}
+      {master&&ready&&session.user&&section==='overview'&&<MasterOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly} stats={stats}/>}
+      {!master&&loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
+      {master&&loaded&&ready&&section==='settings'&&<MasterWidgetSettings/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
