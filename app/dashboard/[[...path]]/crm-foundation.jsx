@@ -22,6 +22,7 @@ function useCrmData(path,refresh){
 export function CrmOverview({refresh,readOnly}){
   const [adding,setAdding]=useState(false),[revision,setRevision]=useState(0);
   const {data,error}=useCrmData('crm/overview',refresh+revision);
+  const {data:reminders}=useCrmData('crm-reminders/summary',refresh+revision);
   return <DesignSurface><Card title="CRM overview">
     <div className="crm-actions">
       <Link href="/dashboard/forms">View all submissions</Link><Link href="/dashboard/appointments?kind=bookings">View appointments</Link>
@@ -29,7 +30,7 @@ export function CrmOverview({refresh,readOnly}){
       <Button disabled={readOnly} onClick={()=>setAdding(true)}>Add contact</Button>
     </div>
     {error?<State kind="error">CRM overview could not load.</State>:!data?<State kind="loading">Loading CRM overview…</State>:<>
-      <Grid>{[['Total contacts',data.counts?.contacts],['New inquiries',data.counts?.newInquiries],['Form submissions',data.counts?.submissions],['Requested call follow-ups',data.followups],['Upcoming appointments',data.counts?.upcoming]].map(([label,value])=><div className="crm-metric" key={label}>{label}<strong>{value??'Unavailable'}</strong></div>)}</Grid>
+      <Grid>{[['Total contacts',data.counts?.contacts],['New inquiries',data.counts?.newInquiries],['Form submissions',data.counts?.submissions],['Requested call follow-ups',data.followups],['Upcoming appointments',data.counts?.upcoming],['Pending reminders',reminders?.pending],['Overdue reminders',reminders?.overdue]].map(([label,value])=><div className="crm-metric" key={label}>{label}<strong>{value??'Unavailable'}</strong></div>)}</Grid>
       <Grid>
         <div><h3>Recent submissions</h3>{data.recent===null?<p>Unavailable</p>:data.recent.length?<ul>{data.recent.map(row=><li key={row.resource+row.id}><Link href={`/dashboard/${row.resource}/${row.id}`}>{submissionLabels[row.submission_kind]}</Link> · {dateLabel(row.created_at,true)}</li>)}</ul>:<p>No submissions.</p>}</div>
         <div><h3>Recent CRM activity</h3>{data.activity===null?<p>Unavailable</p>:data.activity.length?<ul>{data.activity.map(row=><li key={row.resource+row.id}><Link href={`/dashboard/${row.resource}/${row.id}`}>{row.resource==='contacts'?'Contact':'Inquiry'} updated</Link> · {row.lead_status} · {dateLabel(row.updated_at,true)}</li>)}</ul>:<p>No recorded updates.</p>}</div>

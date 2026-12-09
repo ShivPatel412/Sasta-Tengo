@@ -37,6 +37,10 @@ const FunnyReelsStudio=dynamic(()=>import('./funny-reels-studio'));
 const WorkspaceSettings=dynamic(()=>import('./workspace-settings'));
 const JobHunterDashboard=dynamic(()=>import('./job-hunter-dashboard'));
 const AppointmentsWorkspace=dynamic(()=>import('./appointments-crm'));
+const CrmRemindersPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmRemindersPanel));
+const CrmAdvancedSearchPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmAdvancedSearchPanel));
+const CrmNotificationsPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmNotificationsPanel));
+const CrmWhatsappPanel=dynamic(()=>import('./crm-automation').then(m=>m.CrmWhatsappPanel));
 
 const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
@@ -215,6 +219,12 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {!master&&loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {master&&loaded&&ready&&section==='settings'&&<><MasterWidgetSettings/><MasterNotificationPreferences readOnly={readOnly}/></>}
       {loaded&&ready&&session.user&&!recordId&&['forms','crm'].includes(section)&&<SalesLeads refresh={refresh} readOnly={readOnly}/>}
+      {loaded&&ready&&session.user&&!recordId&&section==='crm'&&<>
+        <CrmRemindersPanel refresh={refresh} readOnly={readOnly}/>
+        <CrmAdvancedSearchPanel refresh={refresh}/>
+        <CrmNotificationsPanel refresh={refresh}/>
+        <CrmWhatsappPanel refresh={refresh} readOnly={readOnly}/>
+      </>}
       {loaded&&ready&&session.user&&!recordId&&section==='appointments'&&<AppointmentsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
