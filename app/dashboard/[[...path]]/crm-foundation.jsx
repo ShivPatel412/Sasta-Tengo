@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {dateLabel} from '../../../lib/dashboard.mjs';
 import {DesignSurface,Card,Grid,State,Button} from '../ui/primitives';
+import CrmNotesTimeline from './crm-notes-timeline';
 import './crm-foundation.css';
 
 export const submissionLabels={contact:'Contact form',landing:'Landing page',project:'Project inquiry',booking:'Appointment request',service:'Service inquiry'};
@@ -64,7 +65,7 @@ export function ContactProfile({record,readOnly,onSaved}){
     </fieldset>
   </form>;
 }
-export function ContactActivity({id}){
+export function ContactActivity({id,readOnly=false}){
   const {data,error}=useCrmData('crm/contacts/'+id,0);
   return <DesignSurface><Card title="Contact activity">
     {error?<State kind="error">Contact activity unavailable.</State>:!data?<State kind="loading">Loading contact activity…</State>:<>
@@ -75,6 +76,7 @@ export function ContactActivity({id}){
       <h3>Inquiries and appointments with matching email or phone</h3>
       {data.appointments.length?<ul>{data.appointments.map(row=><li key={row.id}><Link href={'/dashboard/appointments/'+row.id}>{row.project_request?'Project inquiry':row.appointment_date?'Appointment':'Service inquiry'} · {row.status}</Link></li>)}</ul>:<p>No matching inquiries or appointments.</p>}
       <p className="su-muted">Matching details are clues for review. No contact relationships are inferred.</p>
+      <CrmNotesTimeline entityType="contact" entityId={id} readOnly={readOnly}/>
     </>}
   </Card></DesignSurface>;
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { adminApi, jsonRequest } from '../../../lib/dashboard-client.mjs';
 import { safeLink, timestamp } from '../../../lib/dashboard.mjs';
 import { DesignSurface, Card, Button, Field, State, Status } from '../ui/primitives';
+import CrmNotesTimeline from './crm-notes-timeline';
 import './appointments-crm.css';
 
 const timeZones = [
@@ -559,21 +560,12 @@ function AppointmentDetailModal({ appointmentId, timeZone, readOnly, onClose, on
             )}
 
             <section className="sales-detail-section">
-              <h3>Appointment history</h3>
-              {appt.history?.length ? (
-                <ul className="sales-activity-list">
-                  {appt.history.map(item => (
-                    <li key={item.id} className="sales-activity-item">
-                      <div className="sales-activity-head">
-                        <strong>{item.event_type.replaceAll('_', ' ')}</strong>
-                        <small className="su-muted">{formatInZone(item.created_at, timeZone)}</small>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="su-muted">No recorded appointment events yet.</p>
-              )}
+              <CrmNotesTimeline
+                entityType="appointment"
+                entityId={appt.id}
+                readOnly={readOnly}
+                externalRevision={revision}
+              />
             </section>
           </>
         )}

@@ -9,3 +9,11 @@
 .crm-filters :is(input,select){min-height:44px;background:var(--su-surface);color:var(--su-ink);border:1px solid var(--su-line);border-radius:8px;padding:6px}
 .workspace .collection-panel,.workspace .forms-inbox{min-width:0;max-width:100%}
 .workspace .collection-panel .records-table,.workspace .forms-inbox .records-table,.workspace .workspace-panel .records-table{position:relative;max-width:100%;overflow:auto}
+
+.crm-timeline-box{display:grid;gap:12px}
+.crm-timeline-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.crm-timeline-head h3{margin:0 0 2px}
+.crm-timeline-badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.crm-note-form,.crm-note-edit{display:grid;gap:8px}
+.crm-note-body{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+.crm-note-body p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:1 1 220px}

@@ -26,6 +26,7 @@ import {
 } from '../ui/primitives';
 
 import SalesKanbanBoard from './sales-kanban';
+import CrmNotesTimeline from './crm-notes-timeline';
 import './sales-leads.css';
 
 export const salesStageLabels = {
@@ -769,27 +770,12 @@ export function LeadDetail({
             </section>
 
             <section className="sales-detail-section">
-              <h3>Activity history</h3>
-              {activity.length ? (
-                <ul className="sales-activity-list">
-                  {activity.map(item => (
-                    <li key={item.id} className="sales-activity-item">
-                      <div className="sales-activity-head">
-                        <strong>{item.event_type.replaceAll('_', ' ')}</strong>
-                        <small className="su-muted">{dateLabel(item.created_at, true)}</small>
-                      </div>
-                      {(item.previous_value || item.new_value) && (
-                        <small className="su-muted">
-                          {item.previous_value ? `From ${formatActivityValue(item.previous_value)} ` : ''}
-                          {item.new_value ? `→ ${formatActivityValue(item.new_value)}` : ''}
-                        </small>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="su-muted">No activity recorded yet.</p>
-              )}
+              <CrmNotesTimeline
+                entityType="lead"
+                entityId={lead.id}
+                readOnly={readOnly}
+                externalRevision={revision}
+              />
             </section>
           </>
         ) : null}
