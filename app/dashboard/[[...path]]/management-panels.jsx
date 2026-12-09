@@ -86,7 +86,7 @@ function TaskEditor({initial,readOnly,onClose,onSaved}){
 }
 
 function FormsNavigation({source='',crm=false}){
-  return <nav className="forms-source-tabs" aria-label="Form sections">{[['','All forms'],...Object.entries(formSources)].map(([key,label])=><Link key={key} href={'/dashboard/forms'+(key?'/'+key:'')} aria-current={!crm&&source===key?'page':undefined}>{label}</Link>)}<Link href="/dashboard/crm" aria-current={crm?'page':undefined}>Lead CRM</Link></nav>;
+  return <nav className="forms-source-tabs" aria-label="Form sections">{[['','All forms'],...Object.entries(formSources)].map(([key,label])=><Link key={key} href={'/dashboard/forms'+(key?'/'+key:'')} aria-current={!crm&&source===key?'page':undefined}>{label}</Link>)}<Link href="/dashboard/crm" aria-current={crm?'page':undefined}>Lead CRM</Link><Link href="/dashboard/appointments">Appointments</Link><Link href="/dashboard/contacts">Contacts</Link></nav>;
 }
 
 function WhatsAppInboundLeads({readOnly,refresh}){

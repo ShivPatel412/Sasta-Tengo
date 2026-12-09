@@ -36,6 +36,7 @@ const ProjectApprovals=dynamic(()=>import('./project-approvals'));
 const FunnyReelsStudio=dynamic(()=>import('./funny-reels-studio'));
 const WorkspaceSettings=dynamic(()=>import('./workspace-settings'));
 const JobHunterDashboard=dynamic(()=>import('./job-hunter-dashboard'));
+const AppointmentsWorkspace=dynamic(()=>import('./appointments-crm'));
 
 const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
@@ -214,6 +215,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {!master&&loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {master&&loaded&&ready&&section==='settings'&&<><MasterWidgetSettings/><MasterNotificationPreferences readOnly={readOnly}/></>}
       {loaded&&ready&&session.user&&!recordId&&['forms','crm'].includes(section)&&<SalesLeads refresh={refresh} readOnly={readOnly}/>}
+      {loaded&&ready&&session.user&&!recordId&&section==='appointments'&&<AppointmentsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
@@ -221,7 +223,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&section==='settings'&&session.user&&<WorkspaceSettings user={session.user} readOnly={readOnly}/>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}
 
-      {loaded&&ready&&section!=='overview'&&section!=='settings'&&!approvals&&!funnyReels&&!jobs&&!management&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
+      {loaded&&ready&&section!=='overview'&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
+      {loaded&&ready&&section==='appointments'&&recordId&&!error&&rows.length>0&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
     </main></div>
     {addingContact&&<AddContactDialog onClose={()=>setAddingContact(false)} onSaved={({id})=>{setAddingContact(false);router.push('/dashboard/contacts/'+id);}}/>}
     {draft&&editorSection&&<RecordEditor key={editorSection+(draft.id||'new')} section={editorSection} draft={draft} detail={detail} onField={onField} onSave={save} onClose={closeEditor} onUpload={upload} onNewType={newType} onImport={importProject} categories={categories} readOnly={readOnly} onProfileSaved={()=>{setDraft(null);setRefresh(n=>n+1);}} uploadsEnabled={session.uploadsEnabled} busy={busy} error={error} notice={notice} dirty={dirty}/>}
