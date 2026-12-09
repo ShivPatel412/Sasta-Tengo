@@ -14,6 +14,8 @@ import socket
 import threading
 import time
 import urllib.request
+import uuid
+from automation_callback import Callback
 from urllib.parse import urlsplit, quote
 
 CONFIG=Path(os.environ.get('PROJECT_CONFIG','/config/config.json'))
@@ -263,7 +265,23 @@ def run():
     def work():
         try:
             atomic(STATE/'status.json',{'message':'Scanning GitHub','started_at':now()})
-            atomic(STATE/'status.json',scan(config()))
+            c=config()
+            callback=None; tracking=None
+            if c.get('automation_tracking_enabled') is True:
+                callback=Callback(c['portfolio_origin'],os.environ.get('AUTOMATION_CALLBACK_KEY',''))
+                tracking=callback.begin('github-project-worker','GitHub project scan','github','workflow',str(uuid.uuid4()))
+                tracking=callback.event(tracking,'running')
+            try:
+                result=scan(c)
+                atomic(STATE/'status.json',result)
+            except Exception:
+                if callback and tracking:
+                    try:callback.event(tracking,'uncertain','UNKNOWN')
+                    except Exception:pass
+                raise
+            if callback and tracking:
+                try:callback.event(tracking,'failed' if result['errors'] else 'succeeded','UNKNOWN' if result['errors'] else None)
+                except Exception:atomic(STATE/'callback-status.json',{'status':'unconfirmed','finished_at':now()})
         except Exception as error:atomic(STATE/'status.json',{'message':'Scan failed. Check private configuration, portfolio migration and credentials.','category':type(error).__name__,'finished_at':now()})
         finally:LOCK.release()
     threading.Thread(target=work,daemon=True).start();return True
