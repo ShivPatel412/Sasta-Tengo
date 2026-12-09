@@ -50,8 +50,10 @@ const JobsWorkspace=dynamic(()=>import('./jobs-workspace'));
 const MasterSettingsPanel=dynamic(()=>import('./master-settings-panel'));
 const IdeaVaultWorkspace=dynamic(()=>import('./ideas-workspace'));
 const KnowledgeBaseWorkspace=dynamic(()=>import('./knowledge-workspace'));
+const ModelsWorkspace=dynamic(()=>import('./models-workspace'));
+const PromptsWorkspace=dynamic(()=>import('./prompts-workspace'));
 
-const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase,ideas:Layers3,knowledge:FileText};
+const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase,ideas:Layers3,knowledge:FileText,models:Layers3,prompts:FileText};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
   return <main className={`workspace-login glass-login${master?' master-login':''}`} style={appearanceVariables(appearance)}>
     <section className="login-form-side">
@@ -80,6 +82,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const tasksWorkspace=section==='tasks';
   const ideasWorkspace=section==='ideas';
   const knowledgeWorkspace=section==='knowledge';
+  const modelsWorkspace=section==='models';
+  const promptsWorkspace=section==='prompts';
   const sections=websiteSections;
   const approvals=section==='approvals';
   const router=useRouter();
@@ -113,7 +117,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const activeError=error||preferencesError;
   useEffect(()=>{
     if(section==='login'||!sections[section])return;
-    if(section==='settings'||approvals||funnyReels||jobs||management||tasksWorkspace||ideasWorkspace||knowledgeWorkspace){setLoaded(true);return;}
+    if(section==='settings'||approvals||funnyReels||jobs||management||tasksWorkspace||ideasWorkspace||knowledgeWorkspace||modelsWorkspace||promptsWorkspace){setLoaded(true);return;}
     let active=true;setLoaded(false);setError('');
     (async()=>{
       try{
@@ -130,7 +134,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       finally{if(active)setLoaded(true);}
     })();
     return()=>{active=false;};
-  },[section,recordId,page,refresh,search,filter,kind,approvals,funnyReels,jobs,management,tasksWorkspace,ideasWorkspace,knowledgeWorkspace]);
+  },[section,recordId,page,refresh,search,filter,kind,approvals,funnyReels,jobs,management,tasksWorkspace,ideasWorkspace,knowledgeWorkspace,modelsWorkspace,promptsWorkspace]);
   async function login(event){event.preventDefault();setBusy(true);setError('');try{await api('login',jsonRequest('POST',credentials));window.location.assign('/dashboard');}catch(e){setError(e.message);}finally{setBusy(false);}}
   async function startNew(target=section){
     setError('');setNotice('');setBusy(true);
@@ -216,7 +220,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
     <main className="workspace-main" id="workspace-content" tabIndex={-1}>
       {!jobs&&<header className="workspace-heading">
         <h1>{title}</h1>
-        {!funnyReels&&!management&&!approvals&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&<div className="heading-actions">
+        {!funnyReels&&!management&&!approvals&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&<div className="heading-actions">
           <button className="button secondary" aria-label="Refresh workspace" disabled={!loaded||!ready||busy} onClick={()=>{refreshSession();setRefresh(n=>n+1);}}><RefreshCw size={15} className={!loaded?'spinning':''} aria-hidden="true"/><span>Refresh</span></button>
           {section==='contacts'&&!recordId&&<button className="button primary" disabled={readOnly} onClick={()=>setAddingContact(true)}>Add contact</button>}
           {addLabel&&<button className="button primary" disabled={!loaded||!ready||busy} onClick={()=>startNew(addTarget)}><Plus size={17} aria-hidden="true"/>{addLabel}</button>}
@@ -244,6 +248,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&session.user&&tasksWorkspace&&<TasksWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&ideasWorkspace&&<IdeaVaultWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&knowledgeWorkspace&&<KnowledgeBaseWorkspace refresh={refresh} readOnly={readOnly}/>}
+      {loaded&&ready&&session.user&&modelsWorkspace&&<ModelsWorkspace refresh={refresh} readOnly={readOnly}/>}
+      {loaded&&ready&&session.user&&promptsWorkspace&&<PromptsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&section==='projects'&&!recordId&&<ProjectsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&section==='experiences'&&!recordId&&<ExperienceWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
@@ -253,7 +259,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&section==='settings'&&session.user&&<><MasterSettingsPanel refresh={refresh} readOnly={readOnly}/><WorkspaceSettings user={session.user} readOnly={readOnly}/></>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}
 
-      {loaded&&ready&&section!=='overview'&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
+      {loaded&&ready&&section!=='overview'&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
       {loaded&&ready&&section==='appointments'&&recordId&&!error&&rows.length>0&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
     </main></div>
     {addingContact&&<AddContactDialog onClose={()=>setAddingContact(false)} onSaved={({id})=>{setAddingContact(false);router.push('/dashboard/contacts/'+id);}}/>}
