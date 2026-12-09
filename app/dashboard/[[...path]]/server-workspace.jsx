@@ -1,0 +1,239 @@
+'use client';
+import { useEffect, useState, useCallback } from 'react';
+import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
+import './ideas-workspace.css';
+
+export default function ServerWorkspace({ refresh, readOnly }) {
+  const [overview, setOverview] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [tab, setTab] = useState('services'); // services | host | containers | logs | backups | ops
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [backupForm, setBackupForm] = useState({ backup_name: '', target_scope: 'mysql-master', storage_location: '', byte_size: '0', checksum_sha256: '' });
+  const [opForm, setOpForm] = useState({ service_name: 'MySQL', operation_type: 'inspect_status', confirmed: false, reason: '' });
+
+  const loadAll = useCallback(async () => {
+    setError('');
+    try {
+      const [ov, lg] = await Promise.all([api('server/overview'), api('server/logs')]);
+      setOverview(ov);
+      setLogs(lg.data || []);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+
+  useEffect(() => { loadAll(); }, [loadAll, refresh]);
+
+  async function captureNow() {
+    if (readOnly) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const res = await api('server/capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      setNotice(`Captured read-only health snapshot (${res.status}, ${res.alerts.length} alert(s)).`);
+      await loadAll();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveBackup(event) {
+    event.preventDefault();
+    if (readOnly) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await api('server/backups', jsonRequest('POST', { ...backupForm, byte_size: Number(backupForm.byte_size || 0) }));
+      setBackupForm({ backup_name: '', target_scope: 'mysql-master', storage_location: '', byte_size: '0', checksum_sha256: '' });
+      setNotice('Backup metadata recorded (fresh restoration remains unverified).');
+      await loadAll();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitOp(event) {
+    event.preventDefault();
+    if (readOnly) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const res = await api('server/operations', jsonRequest('POST', opForm));
+      setOpForm(p => ({ ...p, confirmed: false, reason: '' }));
+      setNotice(`Controlled operation ${res.status}: ${res.service_name} (${res.operation_type}).`);
+      await loadAll();
+    } catch (e) {
+      setError(e.message);
+      await loadAll();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!overview) {
+    return (
+      <section className="md10-wrap" aria-label="Server Control workspace">
+        {error ? <p className="feedback error" role="alert">{error}</p> : <p className="su-muted">Loading read-only server diagnostics…</p>}
+      </section>
+    );
+  }
+
+  return (
+    <section className="md10-wrap" aria-label="Server Control workspace">
+      {error && <p className="feedback error" role="alert">{error}</p>}
+      {notice && <p className="feedback notice" role="status">{notice}</p>}
+
+      <div className="md10-toolbar">
+        <div className="md10-badges">
+          <span className="md10-badge accent">Read-Only Collector Mode</span>
+          <span className="md10-badge">Collector: {overview.collector.fresh ? 'Fresh' : 'Stale / Offline'}</span>
+          <span className="md10-badge">Shell/Docker Socket: Disabled</span>
+        </div>
+        <button type="button" className="button secondary" disabled={readOnly || busy} onClick={captureNow}>Capture Health Snapshot</button>
+      </div>
+
+      <div className="md10-metrics" aria-label="Server telemetry overview">
+        <div className="md10-metric"><span>MySQL Latency</span><strong>{overview.databases.mysql.latency_ms !== null ? `${overview.databases.mysql.latency_ms} ms` : 'Unavailable'}</strong></div>
+        <div className="md10-metric"><span>PostgreSQL</span><strong>{overview.databases.postgres.status}</strong></div>
+        <div className="md10-metric"><span>Cloudflare Tunnel</span><strong>{overview.tunnel.status}</strong></div>
+        <div className="md10-metric"><span>GPU VRAM</span><strong>{overview.gpu.available ? `${overview.gpu.used_mib ?? 0}/${overview.gpu.total_mib} MiB` : 'Stale/Unavailable'}</strong></div>
+        <div className="md10-metric"><span>App Process RAM</span><strong>{Math.round((overview.ram.process_rss_bytes || 0) / (1024 ** 2))} MiB</strong></div>
+        <div className="md10-metric"><span>Active Alerts</span><strong>{overview.alerts.length}</strong></div>
+      </div>
+
+      <div className="md10-tabs" role="tablist" aria-label="Server diagnostics sections">
+        {[
+          ['services', `Services (${overview.services.length})`],
+          ['host', 'CPU, RAM, GPU & Drives'],
+          ['containers', `Containers (${overview.docker_containers.length})`],
+          ['logs', `Redacted Logs (${logs.length})`],
+          ['backups', `Backups (${overview.backups.length})`],
+          ['ops', 'Controlled Ops Audit']
+        ].map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'button primary' : 'button secondary'} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+
+      {tab === 'services' && (
+        <div className="md10-metrics">
+          {overview.services.map(svc => (
+            <div key={svc.name} className="md10-metric">
+              <span>{svc.name}</span>
+              <strong>{svc.status}</strong>
+              <small>{svc.source}</small>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === 'host' && (
+        <div className="md10-list">
+          <div className="md10-panel">
+            <h4>CPU & Memory Separation (Process vs WSL vs Windows Host)</h4>
+            <div className="md10-badges">
+              <span className="md10-badge">Process CPU: {overview.cpu.process_percent ?? 'Sampling'}% ({overview.cpu.container_logical_cores} cores)</span>
+              <span className="md10-badge">WSL CPU: {overview.cpu.wsl_percent ?? 'Unavailable'}</span>
+              <span className="md10-badge">Windows CPU: {overview.cpu.windows_host_percent ?? 'Unavailable'}</span>
+              <span className="md10-badge">WSL RAM: {overview.ram.wsl_used_mib !== null ? `${overview.ram.wsl_used_mib}/${overview.ram.wsl_total_mib} MiB` : 'Unavailable'}</span>
+              <span className="md10-badge">Windows RAM: {overview.ram.windows_used_mib !== null ? `${overview.ram.windows_used_mib}/${overview.ram.windows_total_mib} MiB` : 'Unavailable'}</span>
+            </div>
+            <small>{overview.cpu.scope_note}</small>
+          </div>
+          <div className="md10-panel">
+            <h4>Filesystems (C:, D:, E:, WSL reported independently)</h4>
+            {overview.storage_volumes.length === 0 ? <p className="su-muted">No filesystem volumes reported by collector.</p> : overview.storage_volumes.map(v => (
+              <div key={v.mount} className="md10-subitem">
+                <strong>{v.mount}</strong>
+                <small>Free: {v.free_gb ?? 'N/A'} GB / Total: {v.total_gb ?? 'N/A'} GB ({v.scope})</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'containers' && (
+        <div className="md10-list">
+          {overview.docker_containers.length === 0 ? <p className="su-muted">No collector container telemetry present.</p> : overview.docker_containers.map(c => (
+            <div key={c.name} className="md10-subitem">
+              <div className="md10-toolbar">
+                <strong>{c.name}</strong>
+                <span className="md10-badge">{c.health} · {c.status}</span>
+              </div>
+              <small>{c.image} {c.uptime ? `· ${c.uptime}` : ''}</small>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === 'logs' && (
+        <div className="md10-list">
+          {logs.map((l, idx) => (
+            <div key={idx} className="md10-subitem">
+              <div className="md10-toolbar"><strong>{l.source}</strong><span className="md10-badge">{l.level}</span></div>
+              <pre className="md10-pre">{l.message}</pre>
+            </div>
+          ))}
+          {logs.length === 0 && <p className="su-muted">No health logs recorded yet.</p>}
+        </div>
+      )}
+
+      {tab === 'backups' && (
+        <div className="md10-list">
+          <div className="md10-badge">Notice: Fresh backup restoration remains unverified.</div>
+          <form className="md10-panel" onSubmit={saveBackup}>
+            <h4>Record Backup Metadata Ledger (No Overwrite / Delete / Restore)</h4>
+            <div className="md10-grid-2">
+              <div className="md10-field"><label htmlFor="bk-name">Backup Name</label><input id="bk-name" required value={backupForm.backup_name} onChange={e => setBackupForm({ ...backupForm, backup_name: e.target.value })} /></div>
+              <div className="md10-field"><label htmlFor="bk-scope">Target Scope</label><input id="bk-scope" required value={backupForm.target_scope} onChange={e => setBackupForm({ ...backupForm, target_scope: e.target.value })} /></div>
+              <div className="md10-field"><label htmlFor="bk-loc">Storage Location</label><input id="bk-loc" value={backupForm.storage_location} onChange={e => setBackupForm({ ...backupForm, storage_location: e.target.value })} /></div>
+              <div className="md10-field"><label htmlFor="bk-size">Size (bytes)</label><input id="bk-size" type="number" min="0" value={backupForm.byte_size} onChange={e => setBackupForm({ ...backupForm, byte_size: e.target.value })} /></div>
+            </div>
+            <button type="submit" className="button primary" disabled={readOnly || busy}>Record Metadata</button>
+          </form>
+          {overview.backups.map(b => (
+            <div key={b.id} className="md10-subitem">
+              <strong>{b.backup_name} ({b.target_scope})</strong>
+              <small>{b.byte_size} bytes · Verified restore: {String(b.restoration_verified)} — {b.verification_note}</small>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === 'ops' && (
+        <div className="md10-list">
+          <form className="md10-panel" onSubmit={submitOp}>
+            <h4>Controlled Service Operation (Restart / Stop / Deploy Disabled)</h4>
+            <div className="md10-grid-2">
+              <div className="md10-field">
+                <label htmlFor="op-svc">Allowlisted Service</label>
+                <select id="op-svc" value={opForm.service_name} onChange={e => setOpForm({ ...opForm, service_name: e.target.value })}>
+                  {['MySQL', 'PostgreSQL', 'n8n', 'SHIV OS Studio', 'shivpatel.in', 'Gaming V7', 'ServerOS', 'Traefik'].map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="md10-field">
+                <label htmlFor="op-type">Action</label>
+                <select id="op-type" value={opForm.operation_type} onChange={e => setOpForm({ ...opForm, operation_type: e.target.value })}>
+                  <option value="inspect_status">inspect_status (Allowed)</option>
+                  <option value="restart">restart (Disabled in Acceptance)</option>
+                  <option value="stop">stop (Disabled in Acceptance)</option>
+                </select>
+              </div>
+            </div>
+            <div className="md10-field"><label htmlFor="op-rsn">Reason</label><input id="op-rsn" required value={opForm.reason} onChange={e => setOpForm({ ...opForm, reason: e.target.value })} /></div>
+            <label><input type="checkbox" checked={opForm.confirmed} onChange={e => setOpForm({ ...opForm, confirmed: e.target.checked })} /> Confirm audited operation</label>
+            <button type="submit" className="button primary" disabled={readOnly || busy}>Submit Controlled Action</button>
+          </form>
+          {overview.service_operations.map(o => (
+            <div key={o.id} className="md10-subitem">
+              <small>{o.service_name} · {o.operation_type} · {o.status} — {o.reason}</small>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
