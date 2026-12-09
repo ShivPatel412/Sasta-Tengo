@@ -1,0 +1,35 @@
+PASS synthetic browser login and rendered Overview
+PASS eight planned modules and nine active navigation entries
+PASS unsafe project title is inert text
+PASS notifications dialog, categories and read-only controls
+PASS command palette Ctrl K, search results and focus return
+PASS Command K shortcut
+PASS widget hide, reorder, compact density and refresh persistence
+PASS light layout 360
+PASS light layout 390
+PASS light layout 768
+PASS light layout 1024
+PASS light layout 1440
+PASS light layout 1920
+PASS light layout 2560
+PASS dark layout 360
+PASS dark layout 390
+PASS dark layout 768
+PASS dark layout 1024
+PASS dark layout 1440
+PASS dark layout 1920
+PASS dark layout 2560
+PASS system theme follows preference changes
+PASS mobile drawer focus trap and escape restore
+PASS sidebar collapse persists after refresh
+PASS activity source filter
+PASS automation pagination and completion-based success rate
+PASS hidden tab suspends health polling
+PASS Overview has no unexpected HTTP errors
+PASS all existing routes and legacy aliases retain dashboard shell
+PASS theme choice persisted across module navigation
+PASS writable isolated notification acknowledgement updates bell and persists
+PASS Create project uses existing editor and immediately updates local public API
+PASS stale health response expires rather than showing old CPU
+PASS notification loading, empty and error states use safe client UI
+PASS notification preference shortcut reaches actual stored settings

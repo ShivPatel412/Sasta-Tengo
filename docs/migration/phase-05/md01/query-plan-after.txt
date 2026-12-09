@@ -1,0 +1,4 @@
+Table	Op	Msg_type	Msg_text
+md01_isolated.projects	analyze	status	OK
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	projects	NULL	index	NULL	md01_projects_updated	1357	NULL	5	100.00	Backward index scan; Using index

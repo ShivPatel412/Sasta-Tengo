@@ -9,7 +9,7 @@ export default function CommandPalette({enabled=true}){
  const [open,setOpen]=useState(false),[q,setQ]=useState(''),[records,setRecords]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[index,setIndex]=useState(0);
  const results=[...searchModules(q),...records];
  function close(){dialog.current?.close();setOpen(false);trigger.current?.focus();}
- useEffect(()=>{function key(e){if(enabled&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(true);}}window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[enabled]);
+ useEffect(()=>{function key(e){if(enabled&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(document.querySelector('dialog[open]')&&!dialog.current?.open)return;setOpen(true);}}window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[enabled]);
  useEffect(()=>{if(open&&enabled){dialog.current?.showModal();input.current?.focus();}else if(dialog.current?.open)dialog.current.close();},[open,enabled]);
  useEffect(()=>{
   setRecords([]);setIndex(0);setError('');setBusy(false);

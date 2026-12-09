@@ -4,6 +4,7 @@ test('notification read persistence is owner scoped, bounded and parameterized',
  const calls=[];await markNotificationsRead(7,{keys:['crm:1','crm:1']},async(s,v)=>{calls.push([s,v]);});
  assert.equal(calls.length,1);assert.deepEqual(calls[0][1],[7,'crm:1']);
  assert.equal(readInput.safeParse({keys:['<script>']}).success,false);
+ assert.equal(readInput.safeParse({keys:['a'.repeat(161)+':1']}).success,false);
 });
 test('missing read store reports unknown unread count and email state stays explicit',async()=>{
  const result=await masterNotifications(1,async sql=>{

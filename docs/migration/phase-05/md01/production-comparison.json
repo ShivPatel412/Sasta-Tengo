@@ -1,0 +1,4 @@
+{
+  "same_container_images_start_times_and_status": true,
+  "scope": "Read-only Docker metadata only. No production SQL, live HTTP acceptance or workflow/worker inspection."
+}

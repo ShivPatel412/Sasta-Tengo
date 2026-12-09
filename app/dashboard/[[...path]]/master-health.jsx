@@ -16,15 +16,15 @@ export default function MasterHealth({refresh}){
   let active=true,controller=null;
   async function load(){
    if(document.hidden||controller)return;
-   controller=new AbortController();const current=controller;setBusy(true);
+   controller=new AbortController();const current=controller;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;current.abort();},12000);setBusy(true);
    try{
     const response=await fetch('/api/admin/backend-health',{cache:'no-store',signal:current.signal});
     if(response.status===401){window.location.assign('/dashboard/login');return;}
     if(![200,503].includes(response.status))throw Error('Unavailable');
     const result=await response.json();if(!result.checked_at||!result.resources)throw Error('Invalid response');
     if(active){setData(result);setError(false);setNow(Date.now());}
-   }catch{if(active&&!current.signal.aborted)setError(true);}
-   finally{controller=null;if(active)setBusy(false);}
+   }catch{if(active&&(timedOut||!current.signal.aborted))setError(true);}
+   finally{clearTimeout(timeout);controller=null;if(active)setBusy(false);}
   }
   load();const timer=setInterval(()=>{setNow(Date.now());load();},30000);
   function visible(){if(!document.hidden)load();}

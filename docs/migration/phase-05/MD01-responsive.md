@@ -6,5 +6,5 @@ Tested in isolated Chromium with actual HTTPS login and synthetic MySQL data.
 - Restored desktop topbar visibility (pre-existing CSS hid it). Mobile drawer Escape/focus trapping and focus return, command dialog Ctrl/Meta+K, local widget controls, notification modal, sidebar collapse persistence tested.
 - Reduced-motion CSS disables dashboard transitions/animation; browser runs use reduced motion.
 - Screenshots: [light desktop](md01/screenshots/light-1440.png), [dark desktop](md01/screenshots/dark-1440.png), [light mobile](md01/screenshots/light-360.png), [dark mobile](md01/screenshots/dark-360.png).
-- Full browser run: 28 PASS, 0 FAIL, no recorded console exceptions/errors or unexpected request failures. Additional runtime/security tests are documented separately.
+- Full browser run: 35 PASS, 0 FAIL, no recorded console exceptions/errors or unexpected request failures. Five further notification-preference browser assertions pass; additional runtime/security tests are documented separately. One deliberate 503 fixture tests the error UI; no unexpected HTTP errors.
 Provider values remain explicitly unavailable where no fresh collector exists. Synthetic screenshots do not establish production parity or host monitoring.

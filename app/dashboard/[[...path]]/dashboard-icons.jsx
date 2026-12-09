@@ -44,3 +44,5 @@ export {LinkedinLogo} from '@phosphor-icons/react/dist/csr/LinkedinLogo';
 export {WhatsappLogo} from '@phosphor-icons/react/dist/csr/WhatsappLogo';
 export {Heartbeat} from '@phosphor-icons/react/dist/csr/Heartbeat';
 export {Play} from '@phosphor-icons/react/dist/csr/Play';
+
+export {Bell} from '@phosphor-icons/react/dist/csr/Bell';

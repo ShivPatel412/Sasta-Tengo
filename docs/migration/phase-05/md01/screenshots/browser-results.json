@@ -1,5 +1,5 @@
 {
-  "passed": 28,
+  "passed": 35,
   "failed": 0,
   "results": [
     "PASS synthetic browser login and rendered Overview",
@@ -23,22 +23,31 @@
     "PASS dark layout 1440",
     "PASS dark layout 1920",
     "PASS dark layout 2560",
+    "PASS system theme follows preference changes",
     "PASS mobile drawer focus trap and escape restore",
     "PASS sidebar collapse persists after refresh",
     "PASS activity source filter",
     "PASS automation pagination and completion-based success rate",
     "PASS hidden tab suspends health polling",
+    "PASS Overview has no unexpected HTTP errors",
     "PASS all existing routes and legacy aliases retain dashboard shell",
     "PASS theme choice persisted across module navigation",
+    "PASS writable isolated notification acknowledgement updates bell and persists",
+    "PASS Create project uses existing editor and immediately updates local public API",
+    "PASS stale health response expires rather than showing old CPU",
+    "PASS notification loading, empty and error states use safe client UI",
+    "PASS notification preference shortcut reaches actual stored settings",
     "Console diagnostics: []",
     "Failed requests: []"
   ],
   "consoleErrors": [],
   "failedRequests": [],
+  "httpErrors": [],
+  "expectedFixtureErrors": 1,
   "browserNavigation": {
     "scope": "isolated Overview reload to project panel, no production claim",
     "samples": 14,
-    "p50_ms": 130,
-    "p95_ms": 166
+    "p50_ms": 124,
+    "p95_ms": 274
   }
 }
