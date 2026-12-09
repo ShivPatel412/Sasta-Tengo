@@ -124,4 +124,38 @@ if [[ -n "${QA10_PREVIOUS_IMAGE:-}" ]]; then
  test "$(media_fingerprint)" = "$media_before"
  echo "PASS restored updated candidate: $current; project response and media hashes unchanged; database row counts unchanged"
 fi
+# Actual n8n runtime execution on the same private synthetic network.
+if [[ "${QA12_N8N_FIXTURE:-0}" = 1 ]]; then
+ n8n_image=sha256:9a8d8dcea75667496695d7810d7e1fe018a65efb36cc499d347f3931b3957b5d
+ docker image inspect "$n8n_image" >/dev/null
+ fixture="$tmp/n8n-fixture"
+ mkdir -m 700 "$fixture"
+ # Generate the tracking identity through the real backend API, not a mock.
+ tracking=$(docker exec "$app" node --input-type=module -e 'const key=process.env.AUTOMATION_CALLBACK_KEY,url="http://127.0.0.1:3000/api/jobs/automation-events";const post=async body=>{const r=await fetch(url,{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw Error("callback "+r.status);return r.json()};const t=await post({action:"begin",workflow_id:"qa05-n8n-runtime",workflow_name:"Synthetic n8n runtime",integration:"n8n",operation:"workflow",idempotency_key:"qa05-runtime"});const r=await post({id:String(t.id),version:Number(t.version),status:"running"});console.log(JSON.stringify({source:"shiv-dashboard",tracking_id:String(t.id),tracking_version:r.version,requestId:t.correlation_id,correlation_id:t.correlation_id}))')
+ # Use a manual trigger and inject synthetic input in the isolated copy only.
+ # The repository export remains inactive and retains production credential requirements.
+ TRACKING="$tracking" CALLBACK_KEY="$cron" FIXTURE="$fixture" python3 - <<'PYFIX'
+import json,os,pathlib
+p=pathlib.Path(os.environ['FIXTURE'])
+w=json.loads(pathlib.Path('control-room/automation-callback/workflow.fixture.json').read_text())
+w['id']='qa05runtimefixture'
+w['nodes'][0]['type']='n8n-nodes-base.manualTrigger'
+w['nodes'][0]['typeVersion']=1
+w['nodes'][0]['parameters']={}
+n=w['nodes'][1]
+n['parameters']['jsCode']=n['parameters']['jsCode'].replace('$input.first().json.body',json.dumps(json.loads(os.environ['TRACKING'])))
+h=w['nodes'][2]['parameters']
+h['url']='http://studio:3000/api/jobs/automation-events'
+h['authentication']='none'
+h.pop('genericAuthType',None)
+h['sendHeaders']=True
+h['headerParameters']={'parameters':[{'name':'Authorization','value':'Bearer '+os.environ['CALLBACK_KEY']}]}
+(p/'workflow.json').write_text(json.dumps(w))
+os.chmod(p/'workflow.json',0o644)
+# Directory traversal is needed only for the isolated non-root container.
+os.chmod(p,0o755)
+PYFIX
+ docker run --rm --pull=never --name "$prefix-n8n" --network "$net" --memory 768m --cpus 1 --pids-limit 192 -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false -e N8N_TEMPLATES_ENABLED=false -e N8N_LOG_LEVEL=error -v "$fixture:/fixture:ro" --entrypoint sh "$n8n_image" -c 'n8n import:workflow --input=/fixture/workflow.json >/tmp/import.log 2>&1 && n8n execute --id=qa05runtimefixture >/tmp/execute.log 2>&1'
+ docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-n8n-fixture.acceptance.mjs"
+fi
 echo 'PASS all isolated backend integration and callback groups'
