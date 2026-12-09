@@ -50,4 +50,8 @@ docker exec -i "$app" node --input-type=module - < "$dir/integration-stage.mjs"
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-callback-http.acceptance.mjs"
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-retry-http.acceptance.mjs"
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-notification-db.acceptance.mjs"
+docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-performance.acceptance.mjs"
+docker logs "$app" 2>&1 | grep -E '"event":"api_failure"' | tail -8 || :
+docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-monitoring-db.acceptance.mjs"
+docker stats --no-stream --format "{{.Name}} CPU={{.CPUPerc}} MEM={{.MemUsage}}" "$app" "$db"
 echo 'PASS all isolated backend integration and callback groups'
