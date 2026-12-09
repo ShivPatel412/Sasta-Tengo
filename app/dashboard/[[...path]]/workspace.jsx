@@ -46,6 +46,8 @@ const CrmCsvPanel=dynamic(()=>import('./crm-batch4').then(m=>m.CrmCsvPanel));
 const TasksWorkspace=dynamic(()=>import('./tasks-workspace'));
 const ProjectsWorkspace=dynamic(()=>import('./projects-workspace'));
 const ExperienceWorkspace=dynamic(()=>import('./experience-workspace'));
+const JobsWorkspace=dynamic(()=>import('./jobs-workspace'));
+const MasterSettingsPanel=dynamic(()=>import('./master-settings-panel'));
 
 const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
@@ -239,9 +241,10 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&session.user&&section==='projects'&&!recordId&&<ProjectsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&section==='experiences'&&!recordId&&<ExperienceWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
+      {loaded&&ready&&jobs&&!recordId&&session.user&&<JobsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
       {loaded&&ready&&approvals&&<ProjectApprovals readOnly={readOnly} local={local}/>}
-      {loaded&&ready&&section==='settings'&&session.user&&<WorkspaceSettings user={session.user} readOnly={readOnly}/>}
+      {loaded&&ready&&section==='settings'&&session.user&&<><MasterSettingsPanel refresh={refresh} readOnly={readOnly}/><WorkspaceSettings user={session.user} readOnly={readOnly}/></>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}
 
       {loaded&&ready&&section!=='overview'&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&!tasksWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}

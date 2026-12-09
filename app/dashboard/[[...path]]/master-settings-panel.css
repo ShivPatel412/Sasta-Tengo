@@ -1,0 +1,74 @@
+.md09-wrap {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.md09-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.md09-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.md09-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.md09-field {
+  display: grid;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.md09-field input,
+.md09-field select,
+.md09-field textarea {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.3));
+  border-radius: 8px;
+  background: var(--su-surface, #fff);
+  color: var(--su-ink, inherit);
+  font: inherit;
+  padding: 6px 10px;
+}
+
+.md09-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.md09-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.md09-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.25));
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md09-wrap * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
