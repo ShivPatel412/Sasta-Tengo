@@ -1,0 +1,14 @@
+#11 [runner 3/3] COPY --from=builder --chown=node:node /app /app
+#11 DONE 6.4s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 17.8s done
+#12 exporting manifest sha256:7a17a839bbd23d5b5236a14e0ea60f9a14ce89b54b41920f0ee85e561c420498 0.0s done
+#12 exporting config sha256:276ebe2afbfbcbb0d1693e619fcbba76dea9c379d857f4414d30d7ced6dc3227 0.0s done
+#12 exporting attestation manifest sha256:06b30a485733505d6545aa2a447b68a7544bb09045da178717ec5b68e8b16ea5 0.0s done
+#12 exporting manifest list sha256:18996ae3b2ea6f85598795e773397e14c556a8af621b2d1541e0b88cef64a843 0.0s done
+#12 naming to docker.io/library/sasta-tengo:phase5-audit-final 0.0s done
+#12 unpacking to docker.io/library/sasta-tengo:phase5-audit-final
+#12 unpacking to docker.io/library/sasta-tengo:phase5-audit-final 8.5s done
+#12 DONE 26.5s

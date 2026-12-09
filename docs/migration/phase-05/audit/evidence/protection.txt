@@ -1,0 +1,2 @@
+Production image and start-time metadata matched before and after.
+Only audit-labelled staging containers were stopped. Stopped containers, image and internal network were retained.

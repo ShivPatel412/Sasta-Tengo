@@ -1,0 +1,3 @@
+Fresh portfolio tables created. Create the initial admin with pnpm db:admin. Writes remain controlled by MIGRATION_READ_ONLY.
+Readiness probe after 0 seconds
+{"status":"PASS","checks":70,"ideaId":"1","convertedWorkspaceId":"1","kbDocId":"1","totalKbDocs":21,"publicProjectsUntouched":true}

@@ -1,0 +1,3 @@
+Fresh portfolio tables created. Create the initial admin with pnpm db:admin. Writes remain controlled by MIGRATION_READ_ONLY.
+Readiness probe after 1 seconds
+80 Batch 5 HTTP security & runtime checks passed (20 concurrent stats reads in 85.8 ms).
