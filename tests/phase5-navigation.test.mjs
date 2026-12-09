@@ -9,10 +9,10 @@ test('active route retains project and CRM aliases',()=>{
  for(const route of ['crm','contacts','appointments'])assert.equal(activeMasterRoute(route),'forms');
  assert.equal(activeMasterRoute('gaming-v7'),'gaming-v7');
 });
-test('all groups preserve nine active destinations and eight planned placeholders',()=>{
+test('all groups preserve eleven active destinations and six planned placeholders',()=>{
  const modules=moduleNavigation().flatMap(g=>g.modules);
- assert.equal(modules.filter(m=>m.href).length,9);
- assert.equal(modules.filter(m=>!m.href).length,8);
+ assert.equal(modules.filter(m=>m.href).length,11);
+ assert.equal(modules.filter(m=>!m.href).length,6);
  assert.match(nav,/module\.href\?<Link/);
  assert.match(nav,/aria-disabled="true"/);
  assert.match(nav,/aria-expanded=\{open\}/);
