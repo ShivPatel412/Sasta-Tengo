@@ -67,7 +67,7 @@ assert.equal(deadProbe.runtime.health_status, 'unavailable');
 
 const mockRt = (await req('admin/models/runtimes', 201, {
   method: 'POST',
-  data: { name: 'Mock Local Ollama', provider_type: 'ollama', endpoint_url: 'http://p7-mock-llm:11434', is_enabled: true, allowlisted: true }
+  data: { name: 'Mock Local Ollama', provider_type: 'ollama', endpoint_url: process.env.P7_MOCK_ORIGIN || 'http://127.0.0.1:11434', is_enabled: true, allowlisted: true }
 })).body.runtime;
 const liveProbe = (await req(`admin/models/runtimes/${mockRt.id}/probe`, 200, { method: 'POST', data: {} })).body;
 assert.equal(liveProbe.runtime.health_status, 'installed');

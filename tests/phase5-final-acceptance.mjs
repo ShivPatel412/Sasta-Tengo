@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 
@@ -171,8 +172,9 @@ await req('admin/automation-center/metadata', 200, {
 await req('admin/automation-center/alerts-sync', 200, { method: 'POST', data: {} });
 
 // 5. Database Upgrade Compatibility Verification (create legacy schema 000..021 + seed legacy data -> apply 022..040 sequentially!)
-await pool.execute('CREATE DATABASE p9_upgrade_test');
-const upgConn = await mysql.createConnection({ host: dbHost, port: 3306, user: 'root', password: dbPassword, database: 'p9_upgrade_test', dateStrings: true });
+const upgradeSchema='p9_upgrade_'+randomUUID().replaceAll('-','');
+await pool.query('CREATE DATABASE ??',[upgradeSchema]);
+const upgConn = await mysql.createConnection({ host: dbHost, port: 3306, user: 'root', password: dbPassword, database: upgradeSchema, dateStrings: true });
 const legacyFiles = [
   '000-fresh-portfolio.sql', '001-next-support.sql', '002-dashboard-appearance.sql',
   '003-project-automation.sql', '004-control-snapshot.sql', '006-workspace-management.sql', '007-lead-conversations.sql',
