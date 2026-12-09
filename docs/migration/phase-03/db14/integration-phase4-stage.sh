@@ -5,18 +5,19 @@ dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 image=${1:-sasta-tengo-phase03-candidate}
 
 prefix="db14-integration-$$"
-net="$prefix-net"; db="$prefix-db"; app="$prefix-app"; vol="$prefix-data"
+net="$prefix-net"; db="$prefix-db"; app="$prefix-app"; vol="$prefix-data"; media="$prefix-media"
 tmp=$(mktemp -d)
 password=$(openssl rand -hex 24); key=$(openssl rand -hex 32); cron=$(openssl rand -hex 32)
 cleanup() {
  docker rm -f "$prefix-browser" "$prefix-n8n" "$app" "$db" >/dev/null 2>&1 || :
- docker volume rm "$vol" >/dev/null 2>&1 || :
+ docker volume rm "$vol" "$media" >/dev/null 2>&1 || :
  docker network rm "$net" >/dev/null 2>&1 || :
  rm -rf -- "$tmp"
 }
 trap cleanup EXIT
 docker network create --internal "$net" >/dev/null
 docker volume create "$vol" >/dev/null
+docker volume create "$media" >/dev/null
 limits=(--memory 768m --cpus 1 --pids-limit 192)
 docker run -d --pull=never --name "$db" --network "$net" --network-alias database "${limits[@]}" \
  -v "$vol:/var/lib/mysql" -e MYSQL_ROOT_PASSWORD="$password" -e MYSQL_DATABASE=phase04 mysql:8.4 >/dev/null
@@ -34,8 +35,11 @@ sql <<SQL
 CREATE USER 'stage'@'%' IDENTIFIED BY '$password';
 GRANT SELECT,INSERT,UPDATE,DELETE ON phase04.* TO 'stage'@'%';
 SQL
+docker run --rm --pull=never --network none --user 0 --entrypoint sh -v "$media:/fixture" "$image" -c "chown 1000:1000 /fixture"
 docker run -d --pull=never --name "$app" --network "$net" --network-alias studio "${limits[@]}" \
- --tmpfs /app/media:rw,noexec,nosuid,uid=1000,gid=1000 \
+ --read-only --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges:true --init \
+ --tmpfs /tmp:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --tmpfs /app/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 \
+ -v "$media:/app/media" \
  -e DB_HOST=database -e DB_NAME=phase04 -e DB_USER=stage -e DB_PASSWORD="$password" -e DB_SSL=false \
  -e APP_ORIGIN=http://127.0.0.1:3000 -e ADMIN_EMAIL=owner@example.invalid -e PROJECT_GITHUB_OWNER=fixture \
  -e AUTOMATION_CALLBACK_KEY="$cron" -e PROJECT_AUTOMATION_KEY="$key" -e CRON_SECRET="$cron" -e MEDIA_STORAGE_ROOT=/app/media -e LOCAL_PREVIEW=0 \
@@ -54,4 +58,30 @@ docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase
 docker logs "$app" 2>&1 | grep -E '"event":"api_failure"' | tail -8 || :
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-monitoring-db.acceptance.mjs"
 docker stats --no-stream --format "{{.Name}} CPU={{.CPUPerc}} MEM={{.MemUsage}}" "$app" "$db"
+docker inspect "$app" --format '{{.HostConfig.ReadonlyRootfs}} {{.Config.User}} {{json .HostConfig.CapDrop}} {{json .HostConfig.SecurityOpt}} {{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}} {{json .HostConfig.PortBindings}}'
+test "$(docker inspect "$app" --format '{{.HostConfig.ReadonlyRootfs}} {{.Config.User}}')" = "true 1000:1000"
+test "$(docker exec "$app" id -u)" = 1000
+docker exec "$app" sh -c 'test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000; grep -q "^NoNewPrivs:[[:space:]]*1" /proc/self/status; if touch /app/qa10-forbidden 2>/dev/null; then exit 1; fi'
+test "$(docker network inspect "$net" --format '{{.Internal}}')" = true
+test "$(docker inspect "$db" --format '{{json .HostConfig.PortBindings}}')" = '{}'
+docker exec "$app" node scripts/phase4/container-health.mjs
+snapshot() {
+ docker exec "$app" node --input-type=module -e 'import {createHash} from "node:crypto";const p=await(await fetch("http://127.0.0.1:3000/api/v1/projects")).json();if(p.length!==1)throw Error("fixture count");const r=await fetch("http://127.0.0.1:3000"+p[0].poster);if(!r.ok)throw Error("media");console.log(createHash("sha256").update(JSON.stringify(p)).update(Buffer.from(await r.arrayBuffer())).digest("hex"))'
+}
+before=$(snapshot)
+docker restart "$app" >/dev/null
+for _ in $(seq 1 30); do
+ if docker exec "$app" node scripts/phase4/container-health.mjs >/dev/null 2>&1; then break; fi
+ sleep 1
+done
+docker exec "$app" node scripts/phase4/container-health.mjs
+test "$(snapshot)" = "$before"
+docker restart "$db" >/dev/null
+for _ in $(seq 1 45); do
+ if docker exec "$app" node scripts/phase4/container-health.mjs >/dev/null 2>&1; then break; fi
+ sleep 1
+done
+docker exec "$app" node scripts/phase4/container-health.mjs
+test "$(snapshot)" = "$before"
+echo 'PASS non-root, read-only root, zero capabilities, private network, health and restart persistence'
 echo 'PASS all isolated backend integration and callback groups'
