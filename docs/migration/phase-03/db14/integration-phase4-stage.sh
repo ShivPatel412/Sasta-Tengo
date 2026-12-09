@@ -48,4 +48,5 @@ done
 docker exec "$app" node --input-type=module -e "import sharp from 'sharp';import fs from 'node:fs';const data=[];for(const background of ['red','blue'])data.push((await sharp({create:{width:400,height:225,channels:3,background}}).png().toBuffer()).toString('base64'));fs.writeFileSync('/tmp/phase04-gallery.json',JSON.stringify(data))"
 docker exec -i "$app" node --input-type=module - < "$dir/integration-stage.mjs"
 docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-callback-http.acceptance.mjs"
+docker exec -i "$app" node --input-type=module - < "$dir/../../../../tests/phase4-retry-http.acceptance.mjs"
 echo 'PASS all isolated backend integration and callback groups'
