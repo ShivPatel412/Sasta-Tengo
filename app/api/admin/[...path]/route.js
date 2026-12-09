@@ -49,6 +49,7 @@ async function route(request, context) {
       const columns = { contacts: ['name','email','phone','subject'], appointments: ['client_name','client_email','client_phone'], projects: ['title'], experiences: ['title','company'], types: ['name'] }[resource];
       if (search) { clauses.push('(' + columns.map(column => `\`${column}\` LIKE ?`).join(' OR ') + ')'); values.push(...columns.map(() => `%${search}%`)); }
       const filter = url.searchParams.get('filter');
+      if(resource==='contacts'&&['new','contacted','qualified','closed'].includes(filter)){clauses.push('lead_status=?');values.push(filter);}
       if (resource === 'contacts' && filter === 'unread') clauses.push('is_read=0');
       if (resource === 'contacts' && filter === 'read') clauses.push('is_read=1');
       if (resource === 'appointments' && ['pending','confirmed','completed','cancelled'].includes(filter)) { clauses.push('status=?'); values.push(filter); }

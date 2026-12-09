@@ -15,6 +15,7 @@ import './master.css';
 import './master-design.css';
 import MasterThemeControl from '../master-theme';
 import './master-themes.css';
+import {AddContactDialog} from './crm-foundation';
 import MasterNavigation from './master-navigation';
 import CommandPalette from './command-palette';
 
@@ -64,7 +65,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const sections=websiteSections;
   const approvals=section==='approvals';
   const router=useRouter();
-  const [menuOpen,setMenuOpen]=useState(false);
+  const [menuOpen,setMenuOpen]=useState(false),[addingContact,setAddingContact]=useState(false);
   const sidebarRef=useRef(null),menuRef=useRef(null);
   useEffect(()=>{
     if(!master||!menuOpen)return;
@@ -88,6 +89,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
   const [stats,setStats]=useState(null),[refresh,setRefresh]=useState(0);
   const [search,setSearch]=useState(''),[searchInput,setSearchInput]=useState(''),[filter,setFilter]=useState(''),[kind,setKind]=useState('');
+  useEffect(()=>{if(section==='appointments'&&new URLSearchParams(location.search).get('kind')==='bookings')setKind('bookings');},[section]);
   const [credentials,setCredentials]=useState({email:'',password:''});
   const readOnly=!ready||session.readOnly;
   const activeError=error||preferencesError;
@@ -198,6 +200,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
         <h1>{title}</h1>
         {!funnyReels&&!management&&!approvals&&<div className="heading-actions">
           <button className="button secondary" aria-label="Refresh workspace" disabled={!loaded||!ready||busy} onClick={()=>{refreshSession();setRefresh(n=>n+1);}}><RefreshCw size={15} className={!loaded?'spinning':''} aria-hidden="true"/><span>Refresh</span></button>
+          {section==='contacts'&&!recordId&&<button className="button primary" disabled={readOnly} onClick={()=>setAddingContact(true)}>Add contact</button>}
           {addLabel&&<button className="button primary" disabled={!loaded||!ready||busy} onClick={()=>startNew(addTarget)}><Plus size={17} aria-hidden="true"/>{addLabel}</button>}
         </div>}
       </header>}
@@ -218,6 +221,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
 
       {loaded&&ready&&section!=='overview'&&section!=='settings'&&!approvals&&!funnyReels&&!jobs&&!management&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
     </main></div>
-    {draft&&editorSection&&<RecordEditor key={editorSection+(draft.id||'new')} section={editorSection} draft={draft} detail={detail} onField={onField} onSave={save} onClose={closeEditor} onUpload={upload} onNewType={newType} onImport={importProject} categories={categories} readOnly={readOnly} uploadsEnabled={session.uploadsEnabled} busy={busy} error={error} notice={notice} dirty={dirty}/>}
+    {addingContact&&<AddContactDialog onClose={()=>setAddingContact(false)} onSaved={({id})=>{setAddingContact(false);router.push('/dashboard/contacts/'+id);}}/>}
+    {draft&&editorSection&&<RecordEditor key={editorSection+(draft.id||'new')} section={editorSection} draft={draft} detail={detail} onField={onField} onSave={save} onClose={closeEditor} onUpload={upload} onNewType={newType} onImport={importProject} categories={categories} readOnly={readOnly} onProfileSaved={()=>{setDraft(null);setRefresh(n=>n+1);}} uploadsEnabled={session.uploadsEnabled} busy={busy} error={error} notice={notice} dirty={dirty}/>}
   </div></MasterNotificationProvider>;
 }

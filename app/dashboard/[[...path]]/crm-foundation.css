@@ -1,0 +1,11 @@
+.crm-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.crm-actions a,.shiv-ui .crm-metric strong{color:var(--su-accent)}
+.crm-metric strong{display:block;font-size:1.5em}
+.crm-profile fieldset{display:flex;gap:12px;align-items:end;flex-wrap:wrap;border:0;padding:0;margin:12px 0}
+.crm-profile label{display:grid;flex:1 1 140px;gap:4px;min-width:0}
+.crm-profile input{min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.crm-filters{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.crm-filters label{display:grid;gap:4px}
+.crm-filters :is(input,select){min-height:44px;background:var(--su-surface);color:var(--su-ink);border:1px solid var(--su-line);border-radius:8px;padding:6px}
+.workspace .collection-panel,.workspace .forms-inbox{min-width:0;max-width:100%}
+.workspace .collection-panel .records-table,.workspace .forms-inbox .records-table{position:relative;max-width:100%;overflow:auto}
