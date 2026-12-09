@@ -18,6 +18,7 @@ import CommandPalette from './command-palette';
 import MasterKpiCards from './master-kpi-cards';
 import MasterHealth from './master-health';
 import MasterActivity from './master-activity';
+import MasterAutomation from './master-automation';
 import './project-approvals.css';
 import './job-hunter.css';
 
@@ -202,6 +203,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {master&&ready&&session.user&&section==='overview'&&<MasterKpiCards refresh={refresh}/>}
       {master&&ready&&session.user&&section==='overview'&&<MasterHealth refresh={refresh}/>}
       {master&&ready&&session.user&&section==='overview'&&<MasterActivity refresh={refresh}/>}
+      {master&&ready&&session.user&&section==='overview'&&<MasterAutomation refresh={refresh}/>}
       {loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats} hideMetrics={master}/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
