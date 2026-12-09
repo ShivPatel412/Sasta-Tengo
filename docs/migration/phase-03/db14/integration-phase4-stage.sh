@@ -36,6 +36,7 @@ CREATE USER 'stage'@'%' IDENTIFIED BY '$password';
 GRANT SELECT,INSERT,UPDATE,DELETE ON phase04.* TO 'stage'@'%';
 SQL
 docker run --rm --pull=never --network none --user 0 --entrypoint sh -v "$media:/fixture" "$image" -c "chown 1000:1000 /fixture"
+start_app() {
 docker run -d --pull=never --name "$app" --network "$net" --network-alias studio "${limits[@]}" \
  --read-only --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges:true --init \
  --tmpfs /tmp:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --tmpfs /app/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 \
@@ -44,7 +45,9 @@ docker run -d --pull=never --name "$app" --network "$net" --network-alias studio
  -e APP_ORIGIN=http://127.0.0.1:3000 -e ADMIN_EMAIL=owner@example.invalid -e PROJECT_GITHUB_OWNER=fixture \
  -e AUTOMATION_CALLBACK_KEY="$cron" -e PROJECT_AUTOMATION_KEY="$key" -e CRON_SECRET="$cron" -e MEDIA_STORAGE_ROOT=/app/media -e LOCAL_PREVIEW=0 \
  -e MIGRATION_READ_ONLY=0 -e MAIL_DELIVERY_ENABLED=0 -e PROJECT_AUTOMATION_AUTO_PUBLISH=0 \
- -e RATE_LIMIT_SECRET="$password" "$image" >/dev/null
+ -e RATE_LIMIT_SECRET="$password" "$1" >/dev/null
+}
+start_app "$image"
 for _ in $(seq 1 30); do
  if docker exec "$app" node -e 'fetch("http://127.0.0.1:3000/api/v1/projects").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))' >/dev/null 2>&1; then break; fi
  sleep 1
@@ -84,4 +87,41 @@ done
 docker exec "$app" node scripts/phase4/container-health.mjs
 test "$(snapshot)" = "$before"
 echo 'PASS non-root, read-only root, zero capabilities, private network, health and restart persistence'
+# Roll back only this harness's isolated application, retaining its synthetic volumes.
+if [[ -n "${QA10_PREVIOUS_IMAGE:-}" ]]; then
+ previous=$(docker image inspect "$QA10_PREVIOUS_IMAGE" --format '{{.Id}}')
+ current=$(docker image inspect "$image" --format '{{.Id}}')
+ test "$previous" != "$current"
+ test "$(docker network inspect "$net" --format '{{.Internal}}')" = true
+ db_fingerprint() {
+  sql -e "SELECT 'projects',COUNT(*) FROM projects UNION ALL SELECT 'contacts',COUNT(*) FROM contacts UNION ALL SELECT 'appointments',COUNT(*) FROM appointments UNION ALL SELECT 'executions',COUNT(*) FROM next_automation_executions UNION ALL SELECT 'outbox',COUNT(*) FROM next_mail_outbox UNION ALL SELECT 'health',COUNT(*) FROM next_backend_health_history" phase04 | sha256sum | cut -d' ' -f1
+ }
+ media_fingerprint() {
+  docker exec "$app" sh -c 'cd /app/media && find . -type f -print0 | sort -z | xargs -0 -r sha256sum' | sha256sum | cut -d' ' -f1
+ }
+ ready() {
+  for _ in $(seq 1 45); do
+   if docker exec "$app" node scripts/phase4/container-health.mjs >/dev/null 2>&1; then return 0; fi
+   sleep 1
+  done
+  return 1
+ }
+ db_before=$(db_fingerprint); media_before=$(media_fingerprint)
+ docker rm -f "$app" >/dev/null
+ start_app "$previous"
+ ready
+ test "$(docker inspect "$app" --format '{{.Image}}')" = "$previous"
+ test "$(snapshot)" = "$before"
+ test "$(db_fingerprint)" = "$db_before"
+ test "$(media_fingerprint)" = "$media_before"
+ echo "PASS previous image rollback: $previous; project response and media hashes unchanged; database row counts unchanged"
+ docker rm -f "$app" >/dev/null
+ start_app "$current"
+ ready
+ test "$(docker inspect "$app" --format '{{.Image}}')" = "$current"
+ test "$(snapshot)" = "$before"
+ test "$(db_fingerprint)" = "$db_before"
+ test "$(media_fingerprint)" = "$media_before"
+ echo "PASS restored updated candidate: $current; project response and media hashes unchanged; database row counts unchanged"
+fi
 echo 'PASS all isolated backend integration and callback groups'
