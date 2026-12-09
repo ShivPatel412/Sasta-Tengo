@@ -14,6 +14,7 @@ import './glass.css';
 import './master.css';
 import './master-design.css';
 import MasterNavigation from './master-navigation';
+import CommandPalette from './command-palette';
 import './project-approvals.css';
 import './job-hunter.css';
 
@@ -177,7 +178,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
         {master?<button className="master-menu-toggle" ref={menuRef} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="master-sidebar" onClick={()=>setMenuOpen(true)}><List size={24}/></button>:<><span>Workspace</span><ChevronRight size={13}/></>}
         {!master&&<strong>{title}</strong>}
       </div>
-      <div className="workspace-topbar-actions">
+      <div className="workspace-topbar-actions">{master&&<CommandPalette enabled={ready&&Boolean(session.user)&&!menuOpen&&!draft}/>}
         {!master&&<nav className="dashboard-switcher" aria-label="Dashboard switcher"><a href="https://dashboard.shivpatel.in">Control room</a><Link href="/dashboard" aria-current="page">Dashboard</Link></nav>}
         <a className="website-preview-link" href={master?'https://shivpatel.in':'/'} target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={14} aria-hidden="true"/></a>
       </div>
