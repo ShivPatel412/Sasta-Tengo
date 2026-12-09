@@ -17,6 +17,7 @@ import MasterNavigation from './master-navigation';
 import CommandPalette from './command-palette';
 import MasterKpiCards from './master-kpi-cards';
 import MasterHealth from './master-health';
+import MasterActivity from './master-activity';
 import './project-approvals.css';
 import './job-hunter.css';
 
@@ -200,6 +201,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
       {master&&ready&&session.user&&section==='overview'&&<MasterKpiCards refresh={refresh}/>}
       {master&&ready&&session.user&&section==='overview'&&<MasterHealth refresh={refresh}/>}
+      {master&&ready&&session.user&&section==='overview'&&<MasterActivity refresh={refresh}/>}
       {loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats} hideMetrics={master}/>}
       {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
