@@ -66,3 +66,12 @@ test('MD-12 playground enforces GPU busy guard and provider adapters format payl
   );
   assert.ok(blockedQueries.some(s => s.includes("'blocked'")));
 });
+
+test('private runtime endpoints require an exact configured literal-IP origin',()=>{
+ const env={AI_RUNTIME_ALLOWLIST:'http://192.168.1.10:11434,http://runtime.example.invalid:11434,http://169.254.169.254'};
+ assert.equal(isAllowedRuntimeUrl('http://192.168.1.10:11434',env),true);
+ assert.equal(isAllowedRuntimeUrl('http://192.168.1.10:11435',env),false);
+ assert.equal(isAllowedRuntimeUrl('http://runtime.example.invalid:11434',env),false);
+ assert.equal(isAllowedRuntimeUrl('http://169.254.169.254',env),false);
+ assert.equal(isAllowedRuntimeUrl('http://owner:password@127.0.0.1:11434',env),false);
+});
