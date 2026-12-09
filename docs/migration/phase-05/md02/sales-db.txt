@@ -1,0 +1,23 @@
+PASS: Disposable database identity
+PASS: Synthetic submission and contact fixtures inserted
+PASS: Real lead creation with contact association
+PASS: Lead database readback with contact summary
+PASS: Duplicate manual lead warning and explicit confirmation
+PASS: Lead editing and partial update field preservation
+PASS: Pipeline stage movement
+PASS: Stale version rejection
+PASS: Concurrent optimistic update race check
+PASS: Unchanged stage handling
+PASS: Searchable contact and submission lookups
+PASS: Successful submission conversion and original reference preservation
+PASS: Duplicate submission conversion rejection
+PASS: Concurrent submission conversion race protection
+PASS: Transactional rollback leaves database unchanged
+PASS: Lead search and filtering
+PASS: Real pipeline statistics
+PASS: Persistent activity history
+PASS: Missing contact rejection
+PASS: Missing submission rejection
+PASS: Rejected operations created no extra leads
+
+21/21 database checks passed.
