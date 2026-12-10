@@ -1,5 +1,5 @@
 import {admin,sameOrigin,rateLimit} from '../../../../lib/auth.mjs';
-import {handle,HttpError,body} from '../../../../lib/db.mjs';
+import {assertWritable,handle,HttpError,body} from '../../../../lib/db.mjs';
 import {z} from 'zod';
 import {requireLocalMaster} from '../../../../lib/control-room.mjs';
 export const runtime='nodejs';
@@ -10,4 +10,4 @@ async function worker(method,action='scan'){
   return Response.json(data,{status:r.status,headers:{'Cache-Control':'no-store'}});
 }
 export async function GET(){return handle(async()=>{requireLocalMaster();await admin();return worker('GET');});}
-export async function POST(request){return handle(async()=>{requireLocalMaster();sameOrigin(request);const owner=await admin();const input=z.object({action:z.enum(['scan','retry-covers']).default('scan')}).strict().parse(await body(request,1000));await rateLimit(request,'project-scan',String(owner.id));return worker('POST',input.action);});}
+export async function POST(request){return handle(async()=>{requireLocalMaster();sameOrigin(request);const owner=await admin();assertWritable();const input=z.object({action:z.enum(['scan','retry-covers']).default('scan')}).strict().parse(await body(request,1000));await rateLimit(request,'project-scan',String(owner.id));return worker('POST',input.action);});}
