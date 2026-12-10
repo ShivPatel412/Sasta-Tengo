@@ -38,7 +38,7 @@ create table job_hunter_drafts (
   id uuid primary key default gen_random_uuid(),
   job_id uuid not null references job_hunter_jobs(id) on delete cascade,
   kind text not null check (kind in ('resume','application','interview')),
-  content jsonb not null check (jsonb_typeof(content) = 'object' and content->>'review_required' = 'true'),
+  content jsonb not null check (jsonb_typeof(content) = 'object' and content @> '{"review_required":true}'::jsonb),
   content_hash text not null check (content_hash ~ '^[a-f0-9]{64}$'),
   review_required boolean not null default true check (review_required),
   created_at timestamptz not null default now(),
