@@ -1,0 +1,34 @@
+[
+  {
+    "container": "/md01-1796798555-app",
+    "image": "sha256:39961271915c9636fabf74485f7c71483b8ace9dd29ce49d2c80558dc56f6569",
+    "task_label": true,
+    "internal_network": true,
+    "published_ports": false,
+    "production_media_mount": false,
+    "task_owned_database": true,
+    "email_disabled": true,
+    "auto_publication_disabled": true,
+    "business_writes_disabled": true
+  },
+  {
+    "container": "/md01-1796798555-write",
+    "image": "sha256:39961271915c9636fabf74485f7c71483b8ace9dd29ce49d2c80558dc56f6569",
+    "task_label": true,
+    "internal_network": true,
+    "published_ports": false,
+    "production_media_mount": false,
+    "task_owned_database": true,
+    "email_disabled": true,
+    "auto_publication_disabled": true,
+    "business_writes_disabled": false
+  },
+  {
+    "container": "/md01-1796798555-db",
+    "image": "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+    "task_label": true,
+    "internal_network": true,
+    "published_ports": false,
+    "production_media_mount": false
+  }
+]

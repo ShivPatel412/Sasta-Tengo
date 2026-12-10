@@ -1,0 +1,6 @@
+.master-automation{display:grid;gap:16px;margin-bottom:24px}
+.master-automation>h2,.master-automation>p{margin:0}
+.master-automation .su-card>strong{font-size:1.8em;font-variant-numeric:tabular-nums}
+.master-automation-line{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--su-line)}
+.master-automation-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.master-automation-filters label{display:grid;gap:4px}

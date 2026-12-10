@@ -32,7 +32,7 @@ wait_for() {
 }
 sql() { docker exec -i -e MYSQL_PWD="$root_password" "$db" mysql -uroot -NB st05g "$@"; }
 wait_for 60 docker exec -e MYSQL_PWD="$root_password" "$db" mysql -uroot -h127.0.0.1 -e 'SELECT 1'
-cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/002-dashboard-appearance.sql" "$src/scripts/003-project-automation.sql" | sql
+cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/017-phase4-notifications.sql" "$src/scripts/002-dashboard-appearance.sql" "$src/scripts/003-project-automation.sql" | sql
 sql <<SQL
 CREATE USER 'st05g_app'@'%' IDENTIFIED BY '$app_password';
 GRANT SELECT, INSERT, UPDATE, DELETE ON st05g.* TO 'st05g_app'@'%';

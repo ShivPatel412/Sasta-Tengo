@@ -1,0 +1,9 @@
+AES-256-GCM authenticated roundtrip passed
+Destination /mnt/e/ServerBackups/Databases/Sasta-Tengo/DB14/20261208T101412Z
+/mnt/e/ServerBackups/Databases/Sasta-Tengo/DB14/20261208T101412Z/db14.tar.gz.gcm 8764365
+80b9380888aa5e0b803da4929b9cb52132427d50c3afc2ed19f42069139bae16  db14.tar.gz.gcm
+PASS source/config/manifest authenticated encryption roundtrip
+/mnt/e/ServerBackups/Databases/Sasta-Tengo/DB14/20261208T101412Z/db14.tar.gz.gcm 8764365
+/mnt/e/ServerBackups/Databases/Sasta-Tengo/DB14/20261208T101412Z/source-config-manifest.tar.gz.gcm 8949488
+80b9380888aa5e0b803da4929b9cb52132427d50c3afc2ed19f42069139bae16  db14.tar.gz.gcm
+cf538f38ac20b85411db179e95263f3352eb818542987457cc2051943e4a9f3f  source-config-manifest.tar.gz.gcm

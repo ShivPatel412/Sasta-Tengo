@@ -1,0 +1,135 @@
+.md08-wrap,
+.md08-wrap * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.md08-wrap {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.md08-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+}
+
+.md08-metric {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.25));
+  border-radius: 12px;
+  background: var(--su-surface, transparent);
+  min-width: 0;
+}
+
+.md08-metric span {
+  font-size: 0.78rem;
+  color: var(--su-muted);
+}
+
+.md08-metric strong {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+.md08-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.md08-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.md08-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.md08-field {
+  display: grid;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.md08-field input,
+.md08-field select,
+.md08-field textarea {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.3));
+  border-radius: 8px;
+  background: var(--su-surface, #fff);
+  color: var(--su-ink, inherit);
+  font: inherit;
+  padding: 6px 10px;
+}
+
+.md08-kanban {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(210px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.md08-kanban-col {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.25));
+  border-radius: 12px;
+  min-height: 220px;
+}
+
+.md08-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.25));
+  border-radius: 10px;
+  background: var(--su-surface, transparent);
+}
+
+.md08-dialog {
+  width: min(920px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.35));
+  border-radius: 16px;
+  background: var(--su-surface, #fff);
+  color: var(--su-ink, #111);
+  padding: 20px;
+}
+
+.md08-dialog::backdrop {
+  background: rgba(0,0,0,0.55);
+}
+
+.md08-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md08-wrap * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

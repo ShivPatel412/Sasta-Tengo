@@ -5,6 +5,8 @@ import {adminApi as api,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {dateLabel,timestamp} from '../../../lib/dashboard.mjs';
 import {formSources} from '../../../lib/form-sources.mjs';
 import './management.css';
+import {CrmOverview,submissionLabels} from './crm-foundation';
+import {DesignSurface,Card,State} from '../ui/primitives';
 
 const taskColumns=[['todo','To do'],['in_progress','In progress'],['review','Review'],['done','Done']];
 const leadColumns=[['new','New'],['contacted','Contacted'],['qualified','Qualified'],['closed','Closed']];
@@ -14,16 +16,18 @@ const recordKey=row=>row.resource?`${row.resource}/${row.id}`:String(row.id);
 function useBoard(path,refresh,source=''){
   const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(1);
   const [search,setSearch]=useState(''),[input,setInput]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[revision,setRevision]=useState(0);
+  const [filters,setFilters]=useState({});
   useEffect(()=>{
     const controller=new AbortController();setLoading(true);setError('');
-    api(`${path}?page=${page}&search=${encodeURIComponent(search)}&source=${encodeURIComponent(source)}`,{signal:controller.signal}).then(data=>{
+    api(`${path}?page=${page}&search=${encodeURIComponent(search)}&source=${encodeURIComponent(source)}&${new URLSearchParams(filters)}`,{signal:controller.signal}).then(data=>{
       if(controller.signal.aborted)return;
       setRows(current=>page===1?data.data:[...current,...data.data.filter(row=>!current.some(old=>recordKey(old)===recordKey(row)))]);
       setTotal(Number(data.count));
     }).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[path,page,search,refresh,revision,source]);
-  return {rows,total,page,loading,error,setError,input,setInput,
+  },[path,page,search,refresh,revision,source,filters]);
+  return {rows,total,page,loading,error,setError,input,setInput,filters,
+    filter(key,value){setPage(1);setRows([]);setFilters(old=>({...old,[key]:value}));},
     reload(){setPage(1);setRows([]);setRevision(value=>value+1);},
     more(){setPage(value=>value+1);},
     search(event){event.preventDefault();setPage(1);setRows([]);setSearch(input.trim());setRevision(value=>value+1);}};
@@ -82,7 +86,7 @@ function TaskEditor({initial,readOnly,onClose,onSaved}){
 }
 
 function FormsNavigation({source='',crm=false}){
-  return <nav className="forms-source-tabs" aria-label="Form sections">{[['','All forms'],...Object.entries(formSources)].map(([key,label])=><Link key={key} href={'/dashboard/forms'+(key?'/'+key:'')} aria-current={!crm&&source===key?'page':undefined}>{label}</Link>)}<Link href="/dashboard/crm" aria-current={crm?'page':undefined}>Lead CRM</Link></nav>;
+  return <nav className="forms-source-tabs" aria-label="Form sections">{[['','All forms'],...Object.entries(formSources)].map(([key,label])=><Link key={key} href={'/dashboard/forms'+(key?'/'+key:'')} aria-current={!crm&&source===key?'page':undefined}>{label}</Link>)}<Link href="/dashboard/crm" aria-current={crm?'page':undefined}>Lead CRM</Link><Link href="/dashboard/appointments">Appointments</Link><Link href="/dashboard/contacts">Contacts</Link></nav>;
 }
 
 function WhatsAppInboundLeads({readOnly,refresh}){
@@ -161,7 +165,7 @@ function CRMBoard({readOnly,refresh}){
     try{await api(`crm/${row.resource}/${row.id}`,jsonRequest('PATCH',{lead_status}));board.reload();}
     catch(e){board.setError(e.message);}finally{setBusy(false);}
   }
-  return <section className="management-panel"><FormsNavigation crm/><BoardTools board={board}/>{board.error&&<p className="feedback error" role="alert">{board.error}</p>}
+  return <section className="management-panel"><FormsNavigation crm/><CrmOverview refresh={refresh} readOnly={readOnly}/><BoardTools board={board}/>{board.error&&<p className="feedback error" role="alert">{board.error}</p>}
     <Kanban rows={board.rows} columns={leadColumns} statusKey="lead_status" busy={busy||board.loading} readOnly={readOnly} onMove={move} renderCard={row=><><span className="task-priority">{formSources[row.form_source]||'Website enquiry'}</span><Link className="kanban-title" href={`/dashboard/${row.resource}/${row.id}`}>{row.name}</Link><p>{row.email}</p>{row.phone&&<p>{row.phone}</p>}{row.summary&&<p className="task-summary">{row.summary}</p>}<small>{dateLabel(row.created_at,true)}</small></>}/><BoardFooter board={board}/>
     {process.env.NEXT_PUBLIC_LEADS_ENABLED==='1'&&<LeadConversations readOnly={readOnly} refresh={refresh}/>}
     <WhatsAppInboundLeads readOnly={readOnly} refresh={refresh}/>
@@ -170,11 +174,19 @@ function CRMBoard({readOnly,refresh}){
 
 function FormsInbox({refresh,source=''}){
   const board=useBoard('forms',refresh,source);
-  return <section className="management-panel forms-inbox">
+  return <section className="management-panel forms-inbox" id="form-management">
     <FormsNavigation source={source}/>
-    <BoardTools board={board}/>
+    <DesignSurface><Card title="Submission inbox"><BoardTools board={board}/>
+      <div className="crm-filters">
+        <label>Submission source<select value={board.filters.kind||''} onChange={e=>board.filter('kind',e.target.value)}><option value="">All sources</option>{Object.entries(submissionLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+        <label>Status<select value={board.filters.stage||''} onChange={e=>board.filter('stage',e.target.value)}><option value="">All statuses</option>{leadColumns.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+        <label>From date (UTC)<input type="date" value={board.filters.from||''} onChange={e=>board.filter('from',e.target.value)}/></label>
+        <label>Through date (UTC)<input type="date" value={board.filters.to||''} onChange={e=>board.filter('to',e.target.value)}/></label>
+      </div>
+      {board.loading&&<State kind="loading">Loading submissions…</State>}
+    </Card></DesignSurface>
     {board.error&&<p className="feedback error" role="alert">{board.error}</p>}
-    <div className="records-table" aria-busy={board.loading}><table><thead><tr><th>Form</th><th>Sender</th><th>Subject / project</th><th>Stage</th><th>Received</th><th>Details</th></tr></thead><tbody>{board.rows.map(row=><tr key={recordKey(row)}><td>{formSources[row.form_source]||'Website enquiry'}</td><td><Link className="record-name" href={`/dashboard/${row.resource}/${row.id}`}>{row.name}</Link><small>{row.email}</small>{row.phone&&<small>{row.phone}</small>}</td><td>{row.summary||'Service enquiry'}</td><td>{row.lead_status||'new'}</td><td>{dateLabel(row.created_at,true)}</td><td><Link className="button secondary small" href={`/dashboard/${row.resource}/${row.id}`}>View submission</Link></td></tr>)}</tbody></table></div>
+    <div className="records-table" role="region" aria-label="Submission results" tabIndex={0} aria-busy={board.loading}><table><thead><tr><th>Form</th><th>Sender</th><th>Subject / project</th><th>Stage</th><th>Received</th><th>Details</th></tr></thead><tbody>{board.rows.map(row=><tr key={recordKey(row)}><td>{submissionLabels[row.submission_kind]||formSources[row.form_source]||'Website enquiry'}</td><td><Link className="record-name" href={`/dashboard/${row.resource}/${row.id}`}>{row.name}</Link><small>{row.email}</small>{row.phone&&<small>{row.phone}</small>}</td><td>{row.summary||'Service enquiry'}</td><td>{row.lead_status||'new'}</td><td>{dateLabel(row.created_at,true)}</td><td><Link className="button secondary small" href={`/dashboard/${row.resource}/${row.id}`}>View submission</Link></td></tr>)}</tbody></table></div>
     {!board.rows.length&&!board.loading&&!board.error&&<div className="empty-state"><h3>No submissions yet</h3></div>}
     <BoardFooter board={board}/>
   </section>;

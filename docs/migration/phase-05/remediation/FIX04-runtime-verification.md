@@ -1,0 +1,5 @@
+# FIX-04 Approved local runtimes
+
+**BLOCKED for real inference.** On 10 December 2026 the inspected WSL host had no named llama.cpp/Ollama process or listener on the checked common runtime ports 8080, 11434 and 1234. The production app had no configured private runtime allowlist variable, and its connected database returned `ER_NO_SUCH_TABLE` for the runtime catalog. No approved alternate origin/model pair was established. The direct WSL GPU check identified an RTX 3080 with 6,099 of 10,240 MiB in use at sampling time. That sample provides neither collector freshness nor an inference benchmark.
+
+Keep exact literal private origin checks and no redirects. An operator-approved runtime, if present on another allowed host, needs an exact `scheme://private-IP:port` mapping and a verified model identity before bounded inference. No mapping was inferred, no DNS check was weakened, and no GPU generation was started. Discovery, identity, actual inference, streaming, cancellation, timeout recovery, slot release and resource protection on a real provider remain open. FIX-03 documents the separate mock evidence.

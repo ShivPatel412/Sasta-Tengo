@@ -1,0 +1,5 @@
+{
+  "javascript_files": 28,
+  "known_fixture_secret_or_private_key_marker_matches": 0,
+  "scope": "Known synthetic secret values/private-key headers only; not an exhaustive detector"
+}

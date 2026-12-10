@@ -1,0 +1,45 @@
+/* Scoped primitives: intentionally opt-in, no global reset or legacy overrides. */
+.shiv-ui{
+ --su-canvas:#f6f7f8;--su-surface:#fff;--su-ink:#191c20;--su-muted:#5d6570;--su-line:#dce0e5;
+ --su-accent:#246b49;--su-on-accent:#fff;--su-accent-soft:#e4f1e9;
+ --su-danger:#a52c38;--su-warning:#86530d;--su-info:#315d93;
+ --su-glass:rgba(255,255,255,.88);--su-shadow:0 2px 8px rgba(15,23,42,.06);--su-hover:0 8px 24px rgba(15,23,42,.12);
+ --su-r-sm:8px;--su-r-md:12px;--su-r-lg:16px;
+ --su-space-1:4px;--su-space-2:8px;--su-space-3:12px;--su-space-4:16px;--su-space-6:24px;--su-space-8:32px;
+ --su-font:var(--dashboard-font,system-ui,sans-serif);--su-size:var(--dashboard-text-size,14px);--su-ease:180ms cubic-bezier(.2,.8,.2,1);
+ color:var(--su-ink);background:var(--su-canvas);font:400 var(--su-size)/1.5 var(--su-font);color-scheme:light;
+ min-width:0;max-width:100%;
+}
+.shiv-ui[data-theme=dark],[data-master-theme=dark] .shiv-ui:not([data-theme=light]){--su-canvas:#111315;--su-surface:#1b1e22;--su-ink:#f1f3f5;--su-muted:#b2bac4;--su-line:#3b424b;--su-accent:#80c9a1;--su-on-accent:#10291c;--su-accent-soft:#233b2d;--su-danger:#ff9ba5;--su-warning:#f1c078;--su-info:#a2c9ff;--su-glass:rgba(27,30,34,.88);--su-shadow:0 2px 8px #0003;--su-hover:0 8px 24px #0006;color-scheme:dark}
+.shiv-ui :is(.su-card,.su-button,.su-input,.su-status,.su-table-wrap,.su-state){box-sizing:border-box}
+.shiv-ui .su-card{min-width:0;background:var(--su-surface);border:1px solid var(--su-line);border-radius:var(--su-r-lg);padding:var(--su-space-6);box-shadow:var(--su-shadow)}
+.shiv-ui .su-card[data-glass=true]{background:var(--su-glass);backdrop-filter:blur(12px)}
+.shiv-ui .su-card[data-interactive=true]{transition:border-color var(--su-ease),box-shadow var(--su-ease)}
+.shiv-ui .su-card[data-interactive=true]:hover{border-color:var(--su-accent);box-shadow:var(--su-hover)}
+.shiv-ui .su-card h2{font:600 1.3em/1.3 var(--su-font);margin:0 0 var(--su-space-2);color:var(--su-ink)}
+.shiv-ui .su-muted{color:var(--su-muted)}
+.shiv-ui .su-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--su-line);border-radius:var(--su-r-sm);background:var(--su-surface);color:var(--su-ink);font:600 1em/1.4 var(--su-font);cursor:pointer;transition:background var(--su-ease),box-shadow var(--su-ease),border-color var(--su-ease)}
+.shiv-ui .su-button[data-variant=primary]{background:var(--su-accent);color:var(--su-on-accent);border-color:var(--su-accent)}
+.shiv-ui .su-button[data-variant=danger]{color:var(--su-danger)}
+.shiv-ui .su-button:not(:disabled):hover{box-shadow:var(--su-hover);border-color:var(--su-accent)}
+.shiv-ui .su-button:disabled{opacity:.55;cursor:not-allowed}
+.shiv-ui :is(.su-button,.su-input):focus-visible{outline:2px solid var(--su-accent);outline-offset:3px}
+.shiv-ui .su-field{display:grid;gap:6px;min-width:0}
+.shiv-ui .su-field label{font-weight:600}
+.shiv-ui .su-input{width:100%;min-width:0;min-height:44px;padding:10px 12px;background:var(--su-surface);color:var(--su-ink);border:1px solid var(--su-line);border-radius:var(--su-r-sm);font:inherit}
+.shiv-ui .su-input[aria-invalid=true]{border-color:var(--su-danger)}
+.shiv-ui .su-error{color:var(--su-danger)}
+.shiv-ui .su-status{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--su-line);border-radius:var(--su-r-sm);font-size:.9em;color:var(--su-muted)}
+.shiv-ui .su-status[data-tone=success]{color:var(--su-accent);background:var(--su-accent-soft)}
+.shiv-ui .su-status[data-tone=warning]{color:var(--su-warning)}
+.shiv-ui .su-status[data-tone=danger]{color:var(--su-danger)}
+.shiv-ui .su-status[data-tone=info]{color:var(--su-info)}
+.shiv-ui .su-table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--su-line);border-radius:var(--su-r-md)}
+.shiv-ui .su-table{width:100%;border-collapse:collapse;text-align:start}
+.shiv-ui .su-table :is(th,td){padding:12px 16px;text-align:start;border-bottom:1px solid var(--su-line)}
+.shiv-ui .su-table th{color:var(--su-muted);font-weight:600;background:var(--su-canvas)}
+.shiv-ui .su-table tbody tr:last-child td{border-bottom:0}
+.shiv-ui .su-state{padding:24px;text-align:center;color:var(--su-muted);overflow-wrap:anywhere}
+.shiv-ui .su-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+@media(max-width:600px){.shiv-ui .su-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){.shiv-ui :is(.su-card,.su-button){transition:none}}

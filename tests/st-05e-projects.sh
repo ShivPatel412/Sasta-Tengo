@@ -33,7 +33,7 @@ wait_for() {
   echo 'Isolated dependency did not start' >&2; return 1
 }
 wait_for 60 docker exec -e MYSQL_PWD="$password" "$db" mysql -uroot -h127.0.0.1 -e 'SELECT 1'
-cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/002-dashboard-appearance.sql" |
+cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/017-phase4-notifications.sql" "$src/scripts/002-dashboard-appearance.sql" |
   docker exec -i -e MYSQL_PWD="$password" "$db" mysql -uroot st05e
 start_app() {
   docker run -d --pull=never --name "$1" --network "$net" \

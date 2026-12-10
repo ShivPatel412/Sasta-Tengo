@@ -1,0 +1,10 @@
+✔ notification read persistence is owner scoped, bounded and parameterized (2.70611ms)
+✔ missing read store reports unknown unread count and email state stays explicit (0.987448ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.623843

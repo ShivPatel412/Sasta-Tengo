@@ -40,8 +40,8 @@ test('screenshot retries reuse covers and checkpoint before automatic publicatio
  for(const n of w.nodes.filter(n=>n.type==='n8n-nodes-base.code'))new (Object.getPrototypeOf(async function(){}).constructor)(n.parameters.jsCode);
 });
 
-test('automatic publishing follows repository inspection and removes the checkpoint approval flag',()=>{
- const config=new Function(node('Configuration').parameters.jsCode)()[0].json;assert.equal(config.autoPublish,true);
+test('manual approval is the default; explicit automatic publishing follows repository inspection',()=>{
+ const config=new Function(node('Configuration').parameters.jsCode)()[0].json;assert.equal(config.autoPublish,false);
  assert.equal(w.connections['One project at a time'].main[1][0].node,'Needs repository inspection');
  assert.equal(w.connections['Needs repository inspection'].main[0][0].node,'Inspect GitHub project');
  assert.equal(w.connections['Inspect GitHub project'].main[0][0].node,'Use inspected project details');

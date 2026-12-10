@@ -1,0 +1,219 @@
+TABLE	appointments	InnoDB	utf8mb4_unicode_ci	1
+TABLE	contacts	InnoDB	utf8mb4_unicode_ci	1
+TABLE	education	InnoDB	utf8mb4_unicode_ci	1
+TABLE	experience	InnoDB	utf8mb4_unicode_ci	5
+TABLE	next_booking_mutex	InnoDB	utf8mb4_unicode_ci	0
+TABLE	next_control_snapshot	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_dashboard_preferences	InnoDB	utf8mb4_unicode_ci	0
+TABLE	next_lead_conversations	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_mail_outbox	InnoDB	utf8mb4_unicode_ci	1
+TABLE	next_rate_limits	InnoDB	utf8mb4_unicode_ci	0
+TABLE	next_rsvps	InnoDB	utf8mb4_0900_ai_ci	1
+TABLE	next_sessions	InnoDB	utf8mb4_unicode_ci	0
+TABLE	next_v7_framing_assets	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_v7_framing_candidates	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_v7_framing_dossiers	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_v7_framing_events	InnoDB	utf8mb4_0900_ai_ci	1
+TABLE	next_v7_framing_heads	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_v7_source_requests	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_workflow_runs	InnoDB	utf8mb4_0900_ai_ci	0
+TABLE	next_workspace_tasks	InnoDB	utf8mb4_0900_ai_ci	1
+TABLE	project_automation_drafts	InnoDB	utf8mb4_unicode_ci	25
+TABLE	project_types	InnoDB	utf8mb4_unicode_ci	6
+TABLE	projects	InnoDB	utf8mb4_unicode_ci	8
+TABLE	services	InnoDB	utf8mb4_unicode_ci	1
+TABLE	shiv_whatsapp_leads	InnoDB	utf8mb4_unicode_ci	0
+TABLE	shiv_whatsapp_message_claims	InnoDB	utf8mb4_unicode_ci	0
+TABLE	users	InnoDB	utf8mb4_unicode_ci	2
+INDEX	appointments	appointments_created	1	created_at
+INDEX	appointments	appointments_lead	1	lead_status
+INDEX	appointments	appointments_service_fk	1	service_id
+INDEX	appointments	appointments_slot	1	appointment_date,status
+INDEX	appointments	PRIMARY	0	id
+INDEX	contacts	contacts_created	1	created_at
+INDEX	contacts	contacts_email	1	email
+INDEX	contacts	contacts_lead	1	lead_status
+INDEX	contacts	PRIMARY	0	id
+INDEX	education	PRIMARY	0	id
+INDEX	experience	PRIMARY	0	id
+INDEX	next_booking_mutex	PRIMARY	0	id
+INDEX	next_control_snapshot	PRIMARY	0	id
+INDEX	next_dashboard_preferences	PRIMARY	0	user_id
+INDEX	next_lead_conversations	dispatch_queue	1	state,created_at
+INDEX	next_lead_conversations	lead_source	0	resource,record_id
+INDEX	next_lead_conversations	PRIMARY	0	id
+INDEX	next_mail_outbox	PRIMARY	0	id
+INDEX	next_mail_outbox	sent_at	1	sent_at,attempts
+INDEX	next_rate_limits	expires_at	1	expires_at
+INDEX	next_rate_limits	PRIMARY	0	bucket
+INDEX	next_rsvps	PRIMARY	0	id
+INDEX	next_rsvps	rsvps_request_unique	0	request_id
+INDEX	next_sessions	expires_at	1	expires_at
+INDEX	next_sessions	PRIMARY	0	token_hash
+INDEX	next_sessions	user_id	1	user_id
+INDEX	next_v7_framing_assets	PRIMARY	0	asset_id
+INDEX	next_v7_framing_candidates	PRIMARY	0	source_sha256,revision_id,candidate_id
+INDEX	next_v7_framing_dossiers	PRIMARY	0	dossier_digest
+INDEX	next_v7_framing_dossiers	v7_dossier_source	1	source_sha256,revision_id,candidate_id
+INDEX	next_v7_framing_events	event_id	0	event_id
+INDEX	next_v7_framing_events	idempotency_key	0	idempotency_key
+INDEX	next_v7_framing_events	PRIMARY	0	sequence
+INDEX	next_v7_framing_events	v7_review_events	1	source_sha256,sequence
+INDEX	next_v7_framing_heads	PRIMARY	0	source_sha256
+INDEX	next_v7_source_requests	PRIMARY	0	request_id
+INDEX	next_v7_source_requests	v7_owner_source	0	owner_id,video_id
+INDEX	next_workflow_runs	owner_id	1	owner_id,created_at
+INDEX	next_workflow_runs	PRIMARY	0	request_id
+INDEX	next_workspace_tasks	owner_id	1	owner_id,status,id
+INDEX	next_workspace_tasks	PRIMARY	0	id
+INDEX	project_automation_drafts	automation_repository	0	repository
+INDEX	project_automation_drafts	PRIMARY	0	id
+INDEX	project_types	PRIMARY	0	id
+INDEX	project_types	project_types_category_unique	0	category
+INDEX	projects	PRIMARY	0	id
+INDEX	projects	projects_category	1	category
+INDEX	projects	projects_featured	1	is_featured
+INDEX	services	PRIMARY	0	id
+INDEX	shiv_whatsapp_leads	idx_leads_followup	1	follow_up_at,status
+INDEX	shiv_whatsapp_leads	idx_leads_status	1	status
+INDEX	shiv_whatsapp_leads	idx_leads_updated	1	updated_at
+INDEX	shiv_whatsapp_leads	PRIMARY	0	sender
+INDEX	shiv_whatsapp_message_claims	idx_claim_sender_time	1	sender,claimed_at
+INDEX	shiv_whatsapp_message_claims	PRIMARY	0	message_id
+INDEX	users	PRIMARY	0	id
+INDEX	users	users_email_unique	0	email
+FK	appointments	service_id	services	id
+COUNT	projects	7
+COUNT	experience	3
+COUNT	categories	5
+COUNT	contacts	0
+COUNT	appointments	0
+COUNT	outbox	0
+COUNT	users	1
+MUTEX	1
+INVALID_JSON	projects	0
+INVALID_JSON	experience	0
+INVALID_JSON	dossiers	0
+INVALID_JSON	events	0
+ORPHAN	draft projects	0
+V7	assets	28
+V7	dossiers	2
+V7	candidates	2
+V7	heads	1
+V7	requests	3
+BAD_HASH	0
+DRAFT	pending	3
+WORKSPACE	0
+PREFERENCES	1
+CHECK appointments
+restore_reconcile.appointments	check	status	OK
+ROWS	appointments	0
+CHECK contacts
+restore_reconcile.contacts	check	status	OK
+ROWS	contacts	0
+CHECK education
+restore_reconcile.education	check	status	OK
+ROWS	education	0
+CHECK experience
+restore_reconcile.experience	check	status	OK
+ROWS	experience	3
+CHECK next_booking_mutex
+restore_reconcile.next_booking_mutex	check	status	OK
+ROWS	next_booking_mutex	1
+CHECK next_control_snapshot
+restore_reconcile.next_control_snapshot	check	status	OK
+ROWS	next_control_snapshot	0
+CHECK next_dashboard_preferences
+restore_reconcile.next_dashboard_preferences	check	status	OK
+ROWS	next_dashboard_preferences	1
+CHECK next_lead_conversations
+restore_reconcile.next_lead_conversations	check	status	OK
+ROWS	next_lead_conversations	0
+CHECK next_mail_outbox
+restore_reconcile.next_mail_outbox	check	status	OK
+ROWS	next_mail_outbox	0
+CHECK next_rate_limits
+restore_reconcile.next_rate_limits	check	status	OK
+ROWS	next_rate_limits	0
+CHECK next_rsvps
+restore_reconcile.next_rsvps	check	status	OK
+ROWS	next_rsvps	0
+CHECK next_sessions
+restore_reconcile.next_sessions	check	status	OK
+ROWS	next_sessions	0
+CHECK next_v7_framing_assets
+restore_reconcile.next_v7_framing_assets	check	status	OK
+ROWS	next_v7_framing_assets	28
+CHECK next_v7_framing_candidates
+restore_reconcile.next_v7_framing_candidates	check	status	OK
+ROWS	next_v7_framing_candidates	2
+CHECK next_v7_framing_dossiers
+restore_reconcile.next_v7_framing_dossiers	check	status	OK
+ROWS	next_v7_framing_dossiers	2
+CHECK next_v7_framing_events
+restore_reconcile.next_v7_framing_events	check	status	OK
+ROWS	next_v7_framing_events	0
+CHECK next_v7_framing_heads
+restore_reconcile.next_v7_framing_heads	check	status	OK
+ROWS	next_v7_framing_heads	1
+CHECK next_v7_source_requests
+restore_reconcile.next_v7_source_requests	check	status	OK
+ROWS	next_v7_source_requests	3
+CHECK next_workflow_runs
+restore_reconcile.next_workflow_runs	check	status	OK
+ROWS	next_workflow_runs	0
+CHECK next_workspace_tasks
+restore_reconcile.next_workspace_tasks	check	status	OK
+ROWS	next_workspace_tasks	0
+CHECK project_automation_drafts
+restore_reconcile.project_automation_drafts	check	status	OK
+ROWS	project_automation_drafts	3
+CHECK project_types
+restore_reconcile.project_types	check	status	OK
+ROWS	project_types	5
+CHECK projects
+restore_reconcile.projects	check	status	OK
+ROWS	projects	7
+CHECK services
+restore_reconcile.services	check	status	OK
+ROWS	services	0
+CHECK shiv_whatsapp_leads
+restore_reconcile.shiv_whatsapp_leads	check	status	OK
+ROWS	shiv_whatsapp_leads	0
+CHECK shiv_whatsapp_message_claims
+restore_reconcile.shiv_whatsapp_message_claims	check	status	OK
+ROWS	shiv_whatsapp_message_claims	0
+CHECK users
+restore_reconcile.users	check	status	OK
+ROWS	users	1
+ORPHAN	V7 candidate dossier	0
+ORPHAN	V7 heads	0
+ORPHAN	V7 source owners	0
+ORPHAN	preferences owners	0
+ACCOUNT	bcrypt format	1
+appointments	id
+contacts	id
+education	id
+experience	id
+next_mail_outbox	id
+next_rsvps	id
+next_v7_framing_events	sequence
+next_workspace_tasks	id
+project_automation_drafts	id
+project_types	id
+projects	id
+services	id
+users	id
+AUTO_INCREMENT	appointments	NULL	1
+AUTO_INCREMENT	contacts	NULL	1
+AUTO_INCREMENT	education	NULL	1
+AUTO_INCREMENT	experience	4	5
+AUTO_INCREMENT	next_mail_outbox	NULL	1
+AUTO_INCREMENT	next_rsvps	NULL	1
+AUTO_INCREMENT	next_v7_framing_events	NULL	1
+AUTO_INCREMENT	next_workspace_tasks	NULL	1
+AUTO_INCREMENT	project_automation_drafts	24	25
+AUTO_INCREMENT	project_types	5	6
+AUTO_INCREMENT	projects	7	8
+AUTO_INCREMENT	services	NULL	1
+AUTO_INCREMENT	users	1	2

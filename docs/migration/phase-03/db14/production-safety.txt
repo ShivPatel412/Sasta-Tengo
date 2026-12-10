@@ -1,0 +1,17 @@
+UTC 2026-12-08T10:26:24Z
+Shiv
+production container=1756fb1d32fc43bc1bc62fa5a837be6b94ab5228a3717a7e5cd2e4da9b6df846 image=sha256:0903c770cb883f06ace2b850092379be834a71201731acb3a794220b03e05036 started=2026-12-08T06:44:37.608279788Z health=healthy
+production revision=unknown
+{"MIGRATION_READ_ONLY":"0","MAIL_DELIVERY_ENABLED":"0"}
+database bindings={"3306/tcp":[{"HostIp":"127.0.0.1","HostPort":"3307"}]} started=2026-12-05T10:55:22.775805507Z
+serveros-sasta-tengo-app-1 Up 4 hours (healthy)
+traefik Up 3 days
+n8n Up 3 days
+shiv-master-mysql Up 3 days
+http://127.0.0.1:13003 HTTP 200 projects 3
+https://shivpatel.in HTTPError
+https://studio.shivpatel.in HTTPError
+https://shivpatel.in HTTP 200
+https://studio.shivpatel.in HTTP 200
+https://shivpatel.in public project count=6
+https://studio.shivpatel.in public project count=3

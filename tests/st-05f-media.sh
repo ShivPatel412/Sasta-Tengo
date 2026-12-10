@@ -37,7 +37,7 @@ docker run -d --pull=never --name "$db" --network "$net" -v "$vol:/var/lib/mysql
   -e MYSQL_ROOT_PASSWORD="$password" -e MYSQL_DATABASE=st05f mysql:8.4 >/dev/null
 sql() { docker exec -i -e MYSQL_PWD="$password" "$db" mysql -uroot -NB st05f; }
 wait_for 60 docker exec -e MYSQL_PWD="$password" "$db" mysql -uroot -h127.0.0.1 -e 'SELECT 1'
-cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/003-project-automation.sql" | sql
+cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/017-phase4-notifications.sql" "$src/scripts/003-project-automation.sql" | sql
 sql <<'SQL'
 INSERT INTO users(id,name,email,password,created_at,updated_at)
 VALUES(1,'Synthetic owner','st05f-admin@example.invalid','unused',UTC_TIMESTAMP(),UTC_TIMESTAMP());

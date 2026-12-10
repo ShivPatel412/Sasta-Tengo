@@ -1,0 +1,2 @@
+EXPLAIN_LEADS: [{"id":1,"select_type":"SIMPLE","table":"next_crm_leads","partitions":null,"type":"ref","possible_keys":"crm_lead_stage","key":"crm_lead_stage","key_len":"1","ref":"const","rows":4,"filtered":100,"Extra":"Using where; Backward index scan"}]
+EXPLAIN_NOTES: [{"id":1,"select_type":"SIMPLE","table":"next_crm_notes","partitions":null,"type":"ref","possible_keys":"crm_notes_entity","key":"crm_notes_entity","key_len":"67","ref":"const,const","rows":1,"filtered":100,"Extra":"Backward index scan"}]

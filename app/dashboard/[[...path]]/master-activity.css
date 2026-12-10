@@ -1,0 +1,8 @@
+.master-activity{margin-bottom:24px}
+.master-activity select{display:block;margin:8px 0 16px;max-width:100%}
+.master-activity-list{list-style:none;padding:0;margin:0}
+.master-activity-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--su-line)}
+.master-activity-list li>div{min-width:0;overflow-wrap:anywhere}
+.master-activity-list li:last-child{border:0}
+.master-activity-list p{margin:4px 0}
+.master-activity-list small{color:var(--su-muted)}

@@ -7,19 +7,20 @@ function setup(t){
  const old={APP_ORIGIN:process.env.APP_ORIGIN,MIGRATION_READ_ONLY:process.env.MIGRATION_READ_ONLY};
  process.env.APP_ORIGIN='https://audit.invalid';process.env.MIGRATION_READ_ONLY='0';
  t.after(()=>{for(const[k,v]of Object.entries(old))v===undefined?delete process.env[k]:process.env[k]=v;});
- const state={rows:new Map(),outbox:[],transactions:0,limits:0,failQueue:false};
+ const state={rows:new Map(),outbox:[],transactions:0,limits:0,failQueue:false,mailClaims:new Set()};
  const connection={execute:async(sql,args)=>{
   if(sql.startsWith('INSERT IGNORE INTO next_rsvps')){
    if(state.rows.has(args[0]))return[{affectedRows:0}];
    state.rows.set(args[0],{id:'1',payload:JSON.parse(args[1])});return[{affectedRows:1}];
   }
   if(sql.startsWith('SELECT id,payload FROM next_rsvps'))return[[state.rows.get(args[0])].filter(Boolean)];
+  if(sql.startsWith('INSERT IGNORE INTO next_mail_dedup')){const key=args.join(':');if(state.mailClaims.has(key))return[{affectedRows:0}];state.mailClaims.add(key);return[{affectedRows:1}];}
   if(sql.startsWith('INSERT INTO next_mail_outbox')){if(state.failQueue)throw Error('Synthetic storage failure');state.outbox.push(args);return[{affectedRows:1}];}
   throw Error('Unexpected query '+sql);
  }};
  const deps={limit:async()=>{state.limits++;},atomic:async work=>{
-  state.transactions++;const before=new Map(state.rows),queued=state.outbox.length;
-  try{return await work(connection);}catch(e){state.rows=before;state.outbox.length=queued;throw e;}
+  state.transactions++;const before=new Map(state.rows),queued=state.outbox.length,claims=new Set(state.mailClaims);
+  try{return await work(connection);}catch(e){state.rows=before;state.outbox.length=queued;state.mailClaims=claims;throw e;}
  }};
  const request=(value=fixture,headers={})=>new Request('https://audit.invalid/api/submit-rsvp',{method:'POST',headers:{origin:'https://audit.invalid','content-type':'application/json',...headers},body:typeof value==='string'?value:JSON.stringify(value)});
  return{state,deps,request};

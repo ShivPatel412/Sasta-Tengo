@@ -1,0 +1,26 @@
+-- Prepared only. Additive tables in the EXISTING master MySQL schema.
+CREATE TABLE IF NOT EXISTS next_automation_executions (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ workflow_id VARCHAR(128) NOT NULL,
+ workflow_name VARCHAR(255) NOT NULL,
+ integration VARCHAR(32) NOT NULL,
+ execution_id VARCHAR(128) NULL,
+ correlation_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ idempotency_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ operation VARCHAR(32) NOT NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'queued',
+ retry_count INT UNSIGNED NOT NULL DEFAULT 0,
+ max_retries INT UNSIGNED NOT NULL DEFAULT 3,
+ version INT UNSIGNED NOT NULL DEFAULT 1,
+ started_at DATETIME(3) NOT NULL,
+ completed_at DATETIME(3) NULL,
+ heartbeat_at DATETIME(3) NOT NULL,
+ available_at DATETIME(3) NULL,
+ duration_ms BIGINT UNSIGNED NULL,
+ error_code VARCHAR(40) NULL,
+ UNIQUE KEY automation_request (integration,idempotency_key),
+ INDEX automation_history (started_at,id),
+ INDEX automation_workflow (workflow_id,started_at,id),
+ INDEX automation_status (status,started_at,id),
+ INDEX automation_stale (status,heartbeat_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

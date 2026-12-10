@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+image=${1:-sasta-tengo-phase03-candidate}
+
+prefix="db14-integration-$$"
+net="$prefix-net"; db="$prefix-db"; app="$prefix-app"; vol="$prefix-data"
+tmp=$(mktemp -d)
+password=$(openssl rand -hex 24); key=$(openssl rand -hex 32); cron=$(openssl rand -hex 32)
+cleanup() {
+ docker rm -f "$prefix-browser" "$prefix-n8n" "$app" "$db" >/dev/null 2>&1 || :
+ docker volume rm "$vol" >/dev/null 2>&1 || :
+ docker network rm "$net" >/dev/null 2>&1 || :
+ rm -rf -- "$tmp"
+}
+trap cleanup EXIT
+docker network create --internal "$net" >/dev/null
+docker volume create "$vol" >/dev/null
+limits=(--memory 768m --cpus 1 --pids-limit 192)
+docker run -d --pull=never --name "$db" --network "$net" --network-alias database "${limits[@]}" \
+ -v "$vol:/var/lib/mysql" -e MYSQL_ROOT_PASSWORD="$password" -e MYSQL_DATABASE=phase04 mysql:8.4 >/dev/null
+sql() { docker exec -i -e MYSQL_PWD="$password" "$db" mysql -uroot -NB "$@"; }
+for _ in $(seq 1 45); do
+ if sql -h127.0.0.1 -e 'SELECT 1' >/dev/null 2>&1; then break; fi
+ sleep 1
+done
+sql -h127.0.0.1 -e 'SELECT 1' >/dev/null
+docker exec sasta-db03c-restore mysqldump -uroot --no-data --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF restore_reconcile | sql phase04
+sql <<SQL
+CREATE USER 'stage'@'%' IDENTIFIED BY '$password';
+GRANT SELECT,INSERT,UPDATE,DELETE ON phase04.* TO 'stage'@'%';
+SQL
+docker run -d --pull=never --name "$app" --network "$net" --network-alias studio "${limits[@]}" \
+ --tmpfs /app/media:rw,noexec,nosuid,uid=1000,gid=1000 \
+ -e DB_HOST=database -e DB_NAME=phase04 -e DB_USER=stage -e DB_PASSWORD="$password" -e DB_SSL=false \
+ -e APP_ORIGIN=http://127.0.0.1:3000 -e ADMIN_EMAIL=owner@example.invalid -e PROJECT_GITHUB_OWNER=fixture \
+ -e PROJECT_AUTOMATION_KEY="$key" -e CRON_SECRET="$cron" -e MEDIA_STORAGE_ROOT=/app/media -e LOCAL_PREVIEW=0 \
+ -e MIGRATION_READ_ONLY=0 -e MAIL_DELIVERY_ENABLED=0 -e PROJECT_AUTOMATION_AUTO_PUBLISH=0 \
+ -e RATE_LIMIT_SECRET="$password" "$image" >/dev/null
+for _ in $(seq 1 30); do
+ if docker exec "$app" node -e 'fetch("http://127.0.0.1:3000/api/v1/projects").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))' >/dev/null 2>&1; then break; fi
+ sleep 1
+done
+docker exec "$app" node --input-type=module -e "import sharp from 'sharp';import fs from 'node:fs';const data=[];for(const background of ['red','blue'])data.push((await sharp({create:{width:400,height:225,channels:3,background}}).png().toBuffer()).toString('base64'));fs.writeFileSync('/tmp/phase04-gallery.json',JSON.stringify(data))"
+docker exec -i "$app" node --input-type=module - < "$dir/integration-stage.mjs"
+echo 'PASS all isolated backend integration groups'

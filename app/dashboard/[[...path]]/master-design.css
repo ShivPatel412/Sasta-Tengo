@@ -206,7 +206,7 @@
 .master-workspace .empty-state>h3:last-child{margin-bottom:0}
 .master-workspace .workspace-main:has(.gaming-studio) .workspace-heading{margin-bottom:16px}
 @media(min-width:901px){
-  .workspace.master-workspace .workspace-topbar{display:none}
+  .workspace.master-workspace .workspace-topbar{display:flex}
 }
 @media(max-width:900px){
   .workspace.master-workspace .workspace-topbar{height:60px;min-height:60px}

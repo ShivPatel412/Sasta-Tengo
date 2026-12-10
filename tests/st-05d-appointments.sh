@@ -34,7 +34,7 @@ wait_db() {
   echo 'Isolated MySQL did not start' >&2; return 1
 }
 wait_db
-cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" | sql
+cat "$src/scripts/000-fresh-portfolio.sql" "$src/scripts/001-next-support.sql" "$src/scripts/017-phase4-notifications.sql" | sql
 sql <<'SQL'
 INSERT INTO services (id,title,description,is_active,created_at,updated_at)
 VALUES (1,'ST05D One','Synthetic',1,UTC_TIMESTAMP(),UTC_TIMESTAMP()),

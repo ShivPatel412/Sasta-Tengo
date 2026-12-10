@@ -1,0 +1,1 @@
+{"records":1000,"samples":60,"concurrency":6,"p50_ms":19.29,"p95_ms":34.07,"p99_ms":43}

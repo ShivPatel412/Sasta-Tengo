@@ -1,0 +1,13 @@
+.master-workspace{--canvas:#f6f7f8;--line:#dce0e5;--muted:#5d6570}.master-workspace .workspace-topbar{position:relative;z-index:3}.master-theme-control{display:flex;gap:8px;align-items:center;font-size:12px}.master-theme-control select{min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--surface);padding:8px}
+[data-master-theme=dark] :is(.master-workspace,.master-login){--surface:#1b1e22;--ink:#f1f3f5;--canvas:#111315;--line:#3b424b;--muted:#b2bac4;--tint:#233b2d;--accent-ink:#80c9a1;--dark:#111315;--dark-raised:#252a30;--on-dark-muted:#b2bac4;color-scheme:dark}
+[data-master-theme=dark] .master-workspace .workspace-sidebar{color:#f1f3f5}
+[data-master-theme=dark] .master-workspace :is(.owner-card strong,.owner-card button,.workspace-brand){color:#f1f3f5}
+[data-master-theme=dark] .master-workspace .button.primary{background:#80c9a1;color:#10291c;border-color:#80c9a1}
+[data-master-theme=dark] .master-workspace .workspace-sidebar nav a[aria-current]{color:#f1f3f5}
+.master-workspace .su-card{transition:box-shadow 180ms ease}.master-workspace .su-card:hover{box-shadow:var(--su-hover)}
+.master-workspace .shiv-ui :is(h2,h3,p){color:inherit}.master-workspace .shiv-ui .su-muted{color:var(--su-muted)}
+.master-workspace .workspace-topbar-actions{min-width:0;gap:12px;flex-wrap:wrap}.master-workspace .workspace-topbar{height:auto;min-height:80px;gap:12px}.master-workspace .workspace-main{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:900px){.master-workspace .workspace-topbar{padding:12px 16px}.master-workspace .workspace-main{padding:20px 12px}.master-workspace .workspace-topbar-actions{justify-content:flex-end}.master-theme-control{font-size:0}.master-theme-control select{font-size:12px}.master-workspace .website-preview-link{display:none}.master-workspace .workspace-topbar-actions .command-trigger{font-size:12px}.master-workspace .workspace-heading{flex-wrap:wrap}}
+@media(max-width:420px){.master-workspace .workspace-topbar-actions{gap:6px}.master-workspace .command-trigger kbd{display:none}.master-workspace .workspace-topbar{padding:8px;gap:4px}.master-workspace .heading-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.master-workspace *,.master-login *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+:root[data-master-theme] .workspace.master-workspace .workspace-sidebar .master-module-nav a[aria-current]{background:var(--dark-raised);color:#f1f3f5;box-shadow:inset 3px 0 var(--accent-ink)}

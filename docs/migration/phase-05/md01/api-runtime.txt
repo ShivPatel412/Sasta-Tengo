@@ -1,0 +1,11 @@
+{
+  "passed": 76,
+  "failed": 0,
+  "performance": {
+    "scope": "isolated synthetic MySQL, 3 projects, 60 reads, concurrency 6",
+    "samples": 60,
+    "p50_ms": 13.15,
+    "p95_ms": 15.64,
+    "p99_ms": 19.25
+  }
+}

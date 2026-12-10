@@ -10,6 +10,8 @@ import {captionModes} from '../../../lib/gaming-caption-mode.mjs';
 import {date,observeActivity,StudioSubnav,QueueStats,CurrentJob,QueuePanel,LiveExecution,RunHistory,SystemLogs} from './gaming-execution';
 import {queueView} from './gaming-queue.mjs';
 import {PublishingCalendar,ReelLibrary} from './gaming-publishing';
+import GamingStudioV2 from './gaming-studio-v2';
+import GamingV7Dashboard from './gaming-v7-dashboard';
 import './gaming-studio.css';
 
 const studioTabs=['Overview','Reels'];
@@ -101,6 +103,7 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
       aria-pressed={tab===item} onClick={()=>{setMessage('');setTab(item);}}>{item}</button>)}</nav>
     {error&&<p className="gaming-alert" role="alert">{error}</p>}
     {message&&<p role="status">{message}</p>}
+    {tab==='Execution'&&<GamingV7Dashboard/>}
     {tab==='Execution'&&<StudioSubnav label="Execution views" items={executionTabs} value={executionTab} onChange={item=>{setMessage('');setExecutionTab(item);}}/>}
     {tab==='Execution'&&executionTab==='Job Queue'&&<>
       <QueueStats kpis={kpis} online={online}/>
@@ -139,6 +142,7 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
         <div><dt>Instagram delivery</dt><dd>Disabled</dd></div><div><dt>YouTube delivery</dt><dd>Disabled</dd></div>
       </dl></section>
       <PublishingCalendar clips={publishing?.clips??[]} available={publishing?.available}/>
+      <GamingStudioV2 readOnly={readOnly}/>
     </>}
     {tab==='Reels'&&<details><summary>One-time AI calibration review</summary><CalibrationReview readOnly={readOnly}/></details>}
     {tab==='Reels'&&<ReelLibrary clips={[...jobs.flatMap(job=>job.private_reels??[]),...(publishing?.clips??[])]} available={publishing?.available} category={reelCategory} onChange={setReelCategory}/>}

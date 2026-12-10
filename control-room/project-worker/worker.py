@@ -14,6 +14,8 @@ import socket
 import threading
 import time
 import urllib.request
+import uuid
+from automation_callback import Callback
 from urllib.parse import urlsplit, quote
 
 CONFIG=Path(os.environ.get('PROJECT_CONFIG','/config/config.json'))
@@ -47,7 +49,8 @@ def config():
     if not value.get('category') or len(value.get('token',''))<32 or len(value.get('portfolio_key',''))<32:raise ValueError('credentials')
     if not (value.get('gemini_key') or (value.get('gemini_webhook') and len(value.get('gemini_token',''))>=32)) or not all(re.fullmatch(r'[A-Za-z0-9.-]{1,100}',value.get(k,'')) for k in ('text_model','image_model')):raise ValueError('AI configuration')
     if value.get('gemini_webhook') and value['gemini_webhook']!='http://127.0.0.1:5678/webhook/shiv-project-gemini':raise ValueError('Gemini bridge origin')
-    if value.get('portfolio_origin') not in ('https://studio.shivpatel.in','https://www.shivpatel.in','https://shivpatel.in','http://127.0.0.1:3001'):raise ValueError('portfolio origin')
+    if value.get('portfolio_origin') not in ('https://studio.shivpatel.in','http://127.0.0.1:3001'):raise ValueError('portfolio origin')
+    if value.get('public_origin','https://shivpatel.in')!='https://shivpatel.in':raise ValueError('public origin')
     return value
 
 
@@ -178,9 +181,13 @@ def details(value):
     return value
 
 
-def prepare(c,repo,key):
+def prepare(c,repo,key,prior=None):
     cache=STATE/'cache'/(key+'.json')
     saved=json.loads(cache.read_text()) if cache.exists() else {'warnings':[]}
+    prior=prior or {}
+    previous=prior.get('project') or {}
+    if 'cover' not in saved and prior.get('cover_status')=='generated' and previous.get('poster'):
+        saved['cover']=previous['poster'];saved['cover_status']='generated'
     base='/repos/'+c['github_owner']+'/'+quote(repo['name'],safe='')
     if 'details' not in saved:
         try:readme=github(c,base+'/readme',True)
@@ -243,7 +250,7 @@ def scan(c):
         if prior.get('revision')==key and (not c.get('auto_publish') or prior.get('status') in ('published','rejected')):continue
         if created+len(errors)>=int(c.get('max_per_scan',3)):deferred+=1;continue
         try:
-            result=portfolio(c,prepare(c,repo,key));created+=1
+            result=portfolio(c,prepare(c,repo,key,prior));created+=1
             if result.get('status')=='published':published+=1
         except Exception as error:
             # Exception text may contain URLs, credentials or provider response bodies.
@@ -258,7 +265,23 @@ def run():
     def work():
         try:
             atomic(STATE/'status.json',{'message':'Scanning GitHub','started_at':now()})
-            atomic(STATE/'status.json',scan(config()))
+            c=config()
+            callback=None; tracking=None
+            if c.get('automation_tracking_enabled') is True:
+                callback=Callback(c['portfolio_origin'],os.environ.get('AUTOMATION_CALLBACK_KEY',''))
+                tracking=callback.begin('github-project-worker','GitHub project scan','github','workflow',str(uuid.uuid4()))
+                tracking=callback.event(tracking,'running')
+            try:
+                result=scan(c)
+                atomic(STATE/'status.json',result)
+            except Exception:
+                if callback and tracking:
+                    try:callback.event(tracking,'uncertain','UNKNOWN')
+                    except Exception:pass
+                raise
+            if callback and tracking:
+                try:callback.event(tracking,'failed' if result['errors'] else 'succeeded','UNKNOWN' if result['errors'] else None)
+                except Exception:atomic(STATE/'callback-status.json',{'status':'unconfirmed','finished_at':now()})
         except Exception as error:atomic(STATE/'status.json',{'message':'Scan failed. Check private configuration, portfolio migration and credentials.','category':type(error).__name__,'finished_at':now()})
         finally:LOCK.release()
     threading.Thread(target=work,daemon=True).start();return True

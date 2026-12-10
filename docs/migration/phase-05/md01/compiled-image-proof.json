@@ -1,0 +1,7 @@
+{
+  "host_and_running_candidate_artifact_hashes_match": true,
+  "sha256": {
+    ".next/BUILD_ID": "0c1a12c9c22eee29a8085251bdfcdd28978d8a34dabcfe7ee5f9499987705c7d",
+    ".next/server/app-paths-manifest.json": "b0995a1c81b8bb6309c6df31997a64b389f4842b0173568b529f0677c9424798"
+  }
+}

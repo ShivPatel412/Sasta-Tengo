@@ -7,11 +7,14 @@ import {isLocalMaster} from '../../../../lib/master-dashboard.mjs';
 import {saveLocalProjectImage} from '../../../../lib/project-media.mjs';
 import {z} from 'zod';
 import {githubRepository} from '../../../../lib/github-import.mjs';
+import {discoverRepositories} from '../../../../lib/github-discovery.mjs';
 import {inspectGithub} from '../../../../lib/github-inspection.mjs';
 export const runtime='nodejs';
 export async function GET(request) {
   return handle(async()=>{
     automationAuth(request);
+    const search=new URL(request.url).searchParams;
+    if(search.get('action')==='discover')return Response.json(await discoverRepositories(search),{headers:{'Cache-Control':'no-store'}});
     const rows=await query("SELECT repository,revision,status,payload,provenance,JSON_UNQUOTE(JSON_EXTRACT(provenance,'$.cover_status')) AS cover_status FROM project_automation_drafts");
     for(const row of rows){
       if(['pending','published'].includes(row.status)){

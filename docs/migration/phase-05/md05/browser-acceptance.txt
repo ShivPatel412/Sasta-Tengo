@@ -1,0 +1,1 @@
+{"status":"PASS","results":["light/desktop:ok","light/tablet:ok","light/mobile:ok","dark/desktop:ok","dark/tablet:ok","dark/mobile:ok"],"pageErrors":0,"serverErrors":0}

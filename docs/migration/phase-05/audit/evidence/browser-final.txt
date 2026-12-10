@@ -1,0 +1,2 @@
+{"tested":238,"overflow":[],"pageErrors":[],"serverErrors":[]}
+{"status":"PASS","modulesVisited":17,"viewportChecks":238,"pageErrors":0,"serverErrors":0,"xssTriggered":false}

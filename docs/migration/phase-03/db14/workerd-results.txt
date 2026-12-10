@@ -1,0 +1,20 @@
+PASS projects forwarding
+PASS experience forwarding
+PASS education forwarding
+PASS services forwarding
+PASS contacts POST body/credentials
+PASS appointments POST body/credentials
+PASS project-requests POST body/credentials
+PASS private API blocked
+PASS incorrect method blocked
+PASS media checksum and cache
+PASS private media blocked
+PASS dashboard redirect
+PASS static asset binding
+PASS upstream redirect blocked
+PASS outage/no replay
+PASS backend deadline returns 503 without retry
+PASS CORS preflight denied
+PASS cross-origin write rejection
+FAIL OPEN client identity acceptance: Expected "actual" to be strictly unequal to: null
+TOTAL PASS=18 FAIL=1

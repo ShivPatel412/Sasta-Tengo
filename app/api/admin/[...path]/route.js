@@ -1,6 +1,6 @@
 import {gamingIntakeEnabled} from '../../../../lib/gaming-access.mjs';
-import { query, insert, transaction, assertWritable, handle, body, HttpError } from '../../../../lib/db.mjs';
-import { admin, sameOrigin, rateLimit, signIn, signOut } from '../../../../lib/auth.mjs';
+import { query, insert, transaction, assertWritable, handle, body, HttpError, validRecordId, pageNumber } from '../../../../lib/db.mjs';
+import { admin, sameOrigin, rateLimit, signIn, signOut, listSessions, revokeSession, currentSessionToken } from '../../../../lib/auth.mjs';
 import { loginSchema, contactUpdate, appointmentUpdate, projectSchema, experienceSchema, typeSchema, storageData, serialize } from '../../../../lib/validation.mjs';
 import {loadAppearance,saveAppearance} from '../../../../lib/dashboard-preferences.mjs';
 import {dashboardStats} from '../../../../lib/dashboard-stats.mjs';
@@ -22,6 +22,11 @@ async function route(request, context) {
       await signIn(input.email, input.password); return json({ ok: true });
     }
     const owner = await admin();
+    if(resource==='sessions'){
+      if(request.method==='GET'&&path.length===1)return json({data:await listSessions(owner.id,await currentSessionToken())});
+      if(request.method==='DELETE'&&path.length===2){await revokeSession(owner.id,id,await currentSessionToken());return json({ok:true});}
+      throw new HttpError(405,'Method not allowed.');
+    }
     if(resource==='appearance'&&path.length===1){
       if(request.method==='GET')return json(await loadAppearance(owner.id,query));
       if(request.method==='PUT'){assertWritable();return json(await saveAppearance(owner.id,await body(request,2000),query));}
@@ -33,17 +38,18 @@ async function route(request, context) {
       return json(await query('SELECT category,name FROM project_types UNION SELECT category,category AS name FROM projects WHERE category NOT IN (SELECT category FROM project_types WHERE category IS NOT NULL) ORDER BY name'));
     }
     if (resource === 'stats' && path.length === 1 && request.method === 'GET') return json(await dashboardStats(query));
-    const table = tables[resource];
-    if (!table || path.length > 2 || (id && !/^[1-9][0-9]*$/.test(id))) throw new HttpError(404, 'Not found.');
+    const table = Object.hasOwn(tables,resource)?tables[resource]:null;
+    if (!table || path.length > 2 || (id && !validRecordId(id))) throw new HttpError(404, 'Not found.');
     if (request.method === 'GET') {
       const url = new URL(request.url);
-      const page = Math.max(1, Math.min(1000000, Number(url.searchParams.get('page')) || 1));
+      const page = pageNumber(url.searchParams.get('page'));
       const clauses = [], values = [];
       if (id) { clauses.push('id=?'); values.push(id); }
       const search = url.searchParams.get('search')?.slice(0,255);
       const columns = { contacts: ['name','email','phone','subject'], appointments: ['client_name','client_email','client_phone'], projects: ['title'], experiences: ['title','company'], types: ['name'] }[resource];
       if (search) { clauses.push('(' + columns.map(column => `\`${column}\` LIKE ?`).join(' OR ') + ')'); values.push(...columns.map(() => `%${search}%`)); }
       const filter = url.searchParams.get('filter');
+      if(resource==='contacts'&&['new','contacted','qualified','closed'].includes(filter)){clauses.push('lead_status=?');values.push(filter);}
       if (resource === 'contacts' && filter === 'unread') clauses.push('is_read=0');
       if (resource === 'contacts' && filter === 'read') clauses.push('is_read=1');
       if (resource === 'appointments' && ['pending','confirmed','completed','cancelled'].includes(filter)) { clauses.push('status=?'); values.push(filter); }

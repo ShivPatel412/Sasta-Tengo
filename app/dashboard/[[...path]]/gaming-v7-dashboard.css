@@ -1,0 +1,67 @@
+.md07-wrap {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.md07-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+
+.md07-metric {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.25));
+  border-radius: 12px;
+  background: var(--su-surface, transparent);
+  min-width: 0;
+}
+
+.md07-metric span {
+  font-size: 0.78rem;
+  color: var(--su-muted);
+}
+
+.md07-metric strong {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+.md07-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.md07-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.md07-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.md07-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--su-line, rgba(128,128,128,0.25));
+  border-radius: 12px;
+  background: var(--su-surface, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md07-wrap * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,1435 @@
+{
+  "results": [
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/forms",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/tasks",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/projects",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/experiences",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/funny-reels",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/gaming-v7",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/jobs",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/settings",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/ideas",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/knowledge",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/models",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/prompts",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/business",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/roadmap",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/server",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "light",
+      "width": 2560,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "routePath": "/dashboard/automations",
+      "theme": "dark",
+      "width": 2560,
+      "overflow": false
+    }
+  ],
+  "pageErrors": [],
+  "serverErrors": [],
+  "xssTriggered": false
+}

@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import uuid
+import urllib.request
 
 from v7_master import resume
 from v7_production import HOME, ROOT, read, trusted, write
@@ -138,7 +140,64 @@ def measured(job, result):
         job.update(state="CANCELLED",code="WORKER_CANCELLED",reason="The worker stopped at a cancellation boundary.")
     stages[job["stage"]] = job["state"]
 
-def tick(queue=QUEUE, run=resume):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+class GamingCallback:
+    """Opt-in telemetry for one worker tick; never controls the video queue."""
+    def __init__(self, key, send=None):
+        if not isinstance(key, str) or len(key) < 32:
+            raise ValueError("Invalid callback key")
+        self.key = key
+        self.send = send or self._send
+
+    def _send(self, payload):
+        request = urllib.request.Request(
+            "https://studio.shivpatel.in/api/jobs/automation-events",
+            data=json.dumps(payload).encode(), method="POST",
+            headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json"})
+        with urllib.request.build_opener(_NoRedirect).open(request, timeout=10) as response:
+            raw = response.read(16385)
+            if len(raw) > 16384:
+                raise ValueError("Callback response too large")
+            return json.loads(raw)
+
+    def start(self, job):
+        row = self.send({"action": "begin", "workflow_id": "gaming-v71-worker",
+                         "workflow_name": "Gaming V7.1 worker tick", "integration": "gaming",
+                         "operation": "workflow", "idempotency_key": job["id"] + ":" + str(uuid.uuid4())})
+        if row.get("duplicate"):
+            raise ValueError("Duplicate callback identity")
+        return self.event({"id": str(row["id"]), "version": int(row["version"])}, "running")
+
+    def event(self, tracking, status, error_code=None):
+        payload = dict(tracking, status=status)
+        if error_code:
+            payload["error_code"] = error_code
+        response = self.send(payload)
+        if response.get("ok") is not True or response.get("version") != tracking["version"] + 1:
+            raise ValueError("Invalid callback acknowledgement")
+        return {"id": tracking["id"], "version": response["version"]}
+
+    def finish(self, tracking, state):
+        # A tick is not a verified reel release. HOLD/checkpoint are unresolved.
+        if state == "CANCELLED":
+            return self.event(tracking, "cancelled")
+        if state == "FAILED":
+            return self.event(tracking, "failed", "UNKNOWN")
+        return self.event(tracking, "uncertain", "UNKNOWN")
+
+def configured_callback():
+    if os.environ.get("GAMING_AUTOMATION_TRACKING_ENABLED") != "1":
+        return None
+    try:
+        return GamingCallback(os.environ.get("AUTOMATION_CALLBACK_KEY", ""))
+    except ValueError:
+        logging.warning("Gaming callback configuration unavailable")
+        return None
+
+def tick(queue=QUEUE, run=resume, callback=None):
     queue.mkdir(mode=0o700, parents=True, exist_ok=True)
     trusted(queue, private=True)
     with locked(queue / "runner.lock", blocking=False):
@@ -162,6 +221,13 @@ def tick(queue=QUEUE, run=resume):
             job["stage"] = job["stage"] if job["stage"]!="intake" else "verification"
             job["stages"][job["stage"]] = "RUNNING"
             save(queue, path, job)
+        callback = callback if callback is not None else configured_callback()
+        tracking = None
+        if callback:
+            try:
+                tracking = callback.start(job)
+            except Exception:
+                logging.warning("Gaming callback start unconfirmed")
         try:
             request = {"schema":"v7-master-request-v1", "request_id":job["id"], "rights_confirmed":True,
                        "youtube_url":"https://www.youtube.com/watch?v="+job["video_id"],
@@ -189,6 +255,11 @@ def tick(queue=QUEUE, run=resume):
         job["updated"] = timestamp()
         with locked(queue / "queue.lock"):
             save(queue, path, job)
+        if callback and tracking:
+            try:
+                callback.finish(tracking, job["state"])
+            except Exception:
+                logging.warning("Gaming callback completion unconfirmed")
 
 if __name__ == "__main__":
     os.umask(0o077)

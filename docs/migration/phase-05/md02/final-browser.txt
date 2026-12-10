@@ -1,0 +1,7 @@
+PASS light desktop (1440x960) across crm, forms, appointments, contacts
+PASS light tablet (768x900) across crm, forms, appointments, contacts
+PASS light mobile (390x844) across crm, forms, appointments, contacts
+PASS dark desktop (1440x960) across crm, forms, appointments, contacts
+PASS dark tablet (768x900) across crm, forms, appointments, contacts
+PASS dark mobile (390x844) across crm, forms, appointments, contacts
+PASS all Batch 5 Chromium acceptance scenarios with zero page/5xx errors

@@ -1,0 +1,10 @@
+PASS method, machine authorization, owner scope, empty schema and no-store contract
+PASS synthetic Sharp cover/gallery upload, exact retrieval, and content reuse
+PASS experience CRUD, logo and immediate public API consistency
+PASS pending draft, duplicate prevention, owner approval, stale revision rejection, and isolated publication
+PASS project filters, record absence and authenticated pagination contract
+PASS changed revision stays pending until approved and synchronizes the existing project
+PASS admin form retrieval enforces authorization, filtering and no-store
+PASS forms and RSVP validation, real table writes, atomic outbox and paused notification job
+PASS authenticated WhatsApp input, replay prevention, persisted leads and opt-out readback
+PASS all isolated backend integration groups

@@ -1,0 +1,14 @@
+.master-workspace .command-trigger{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:var(--body-6);cursor:pointer}
+.master-workspace .command-trigger kbd{font:var(--caption-5);color:var(--muted)}
+.master-workspace .command-dialog{width:min(560px,calc(100vw - 24px));max-height:80dvh;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px #0003}
+.master-workspace .command-dialog::backdrop{background:#0008}
+.master-workspace .command-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.master-workspace .command-dialog h2{font:var(--heading-6)}
+.master-workspace .command-dialog label{display:block;color:var(--muted);margin:12px 0 6px}
+.master-workspace .command-dialog input{width:100%;box-sizing:border-box}
+.master-workspace .command-results{display:grid;gap:4px;margin:12px 0;max-height:45dvh;overflow:auto}
+.master-workspace .command-results button,.master-workspace .command-dialog header button{border:1px solid transparent;background:transparent;color:var(--ink);min-height:44px;padding:8px 12px;border-radius:8px;text-align:left;font:var(--body-6);cursor:pointer}
+.master-workspace .command-results button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.master-workspace .command-results button[data-selected=true],.master-workspace .command-results button:hover{background:var(--tint);border-color:var(--line)}
+.master-workspace .command-results small,.master-workspace .command-dialog footer{color:var(--muted);font:var(--caption-5)}
+@media(max-width:600px){.master-workspace .command-trigger kbd{display:none}.master-workspace .command-dialog{padding:16px}}

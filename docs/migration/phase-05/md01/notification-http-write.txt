@@ -1,0 +1,1 @@
+PASS HTTP acknowledgement persists; invalid input 422; cross-site 403; isolated writes only

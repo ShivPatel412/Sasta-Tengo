@@ -29,11 +29,15 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
+ENV MAIL_DELIVERY_ENABLED=0
+ENV MIGRATION_READ_ONLY=1
 
 COPY --from=builder --chown=node:node /app /app
 
 USER node
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=15s --start-period=120s --retries=3 CMD ["node","scripts/phase4/container-health.mjs"]
 
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
