@@ -29,5 +29,5 @@
 
 - **Isolated Restore Rehearsal**: Execute `./scripts/phase5/verify-phase5b-backup.sh --verify <LATEST_E_BACKUP> <ESCROW_KEY>` to verify real MySQL 8.4 restore, `CHECK TABLE`, and media hashes in isolation.
 - **Dependency & Security Review**: Run `pnpm audit`, review `npm test` (`514` tests), and audit `next_schema_migrations` ledger consistency.
-- **Key Escrow & Access Review**: Confirm active sessions (`next_sessions`), recover key file `0600` permissions, and verify external off-host escrow matches active keys.
+- **Key Storage & Access Review**: Confirm active sessions (`next_sessions`), verify `~/.config/sasta-tengo/backup-keys/` (`mode 700`) and `.key` files (`mode 600`) remain separate from backup folders, and note independent off-host escrow (`DEFERRED — OPERATOR ACCEPTED RISK`) as a future infrastructure improvement when hardware becomes available.
 - **Disk Capacity & Retention Prune Review**: Run `python3 scripts/phase4/retention-plan.py` (`plan_only`) cleanly; delete expired backup sets only with explicit operator approval.

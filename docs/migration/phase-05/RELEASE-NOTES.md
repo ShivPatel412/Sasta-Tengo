@@ -27,5 +27,5 @@
 
 ## Upgrade & Cutover Notes
 
-- Production database `shiv_master_local` (`41` tables) **must** execute `node scripts/apply-migrations.mjs --baseline-pre-020 --apply --from 020 --to 040` (with fresh pre-cutover encrypted backup + key escrow completed first).
+- Production database `shiv_master_local` (`41` tables) **must** execute `node scripts/apply-migrations.mjs --baseline-pre-020 --apply --from 020 --to 040` (after fresh pre-cutover encrypted primary & `E:` backup, SHA256 verification, authenticated decryption, and isolated restore test; local `mode 600` key preserved in `mode 700` dir, with independent off-host escrow marked `DEFERRED — OPERATOR ACCEPTED RISK`).
 - Start cutover with `MIGRATION_READ_ONLY=1`, verify read-only smoke acceptance, then flip `MIGRATION_READ_ONLY=0` upon explicit approval.

@@ -5,14 +5,14 @@
 - **Verified Backups**:
   - Primary: `/home/patelsastatengo/server-recovery/sasta-tengo/phase5b-20261210T042934Z`
   - Secondary: `/mnt/e/ServerBackups/Projects/sasta-tengo/phase5b-20261210T042934Z`
-- **Key Escrow Requirement**: Copy 32-byte `.key` file (`mode 600`) to external off-host vault/hardware outside WSL2 & `E:\`.
+- **Key Storage & Escrow Status**: Local 32-byte `.key` files (`mode 600`) in `/home/patelsastatengo/.config/sasta-tengo/backup-keys/` (`mode 700`), strictly separate from backup directories (`~/server-recovery/` & `/mnt/e/ServerBackups/`). Independent off-host escrow: **DEFERRED — OPERATOR ACCEPTED RISK** (future infrastructure improvement; same-host recovery risk accepted while external encrypted hardware/storage is unavailable).
 
 ---
 
 ## 1. Provisional RPO & RTO (Honest Rehearsal vs Production Estimate)
 
 - **Measured Isolated Recovery Time (Phase 5B & 5C)**: Decrypt (`master.sql.gz.gcm` + `media.tar.gz.gcm`) -> restore `41` InnoDB tables -> extract verified media -> start prior image `serveros-sasta-tengo-app:latest`: **`4` seconds** for rollback dataset (`9.5 KB` compressed SQL, `205 KB` compressed media).
-- **Estimated Production RTO** (with human verification, cutover backup export if needed, compose re-up, and health probe startup): **`5–15 minutes`** for app/DB/media recovery on existing host; **`1–4 hours`** for full bare-metal WSL2/SSD rebuild from `E:\` secondary backup + escrowed key.
+- **Estimated Production RTO** (with human verification, cutover backup export if needed, compose re-up, and health probe startup): **`5–15 minutes`** for app/DB/media recovery on existing host; **`1–4 hours`** for WSL2 rebuild from `E:\` secondary backup + preserved key (note full OS/physical-host loss recovery assumes the key store in WSL2 `~/.config` or future off-host backup survives).
 - **Current RPO**: **Manual / Unscheduled** (automated scheduled backups are not active yet; RPO equals time since last manual verified `backup-create.sh` run — currently `phase5b-20261210T042934Z`). Target once daily timer approved: **`<= 24 hours`**.
 
 ---
@@ -27,7 +27,7 @@
 
 ### B. Database Failure / Corruption (`shiv-master-mysql`)
 1. Verify `(cd <BACKUP_DIR> && sha256sum -c SHA256SUMS)` (`4/4 OK`).
-2. Test restore into disposable container first using [verify-phase5b-backup.sh](file:///home/patelsastatengo/projects/sasta-db14-final/scripts/phase5/verify-phase5b-backup.sh) + escrowed key.
+2. Test restore into disposable container first using [verify-phase5b-backup.sh](file:///home/patelsastatengo/projects/sasta-db14-final/scripts/phase5/verify-phase5b-backup.sh) + the corresponding `mode 600` `.key` file.
 3. Freeze app (`MIGRATION_READ_ONLY=1`), export any surviving newer rows if `shiv-master-mysql` is readable, decrypt `master.sql.gz.gcm`, import into target `shiv_master_local`, run `CHECK TABLE` across all tables.
 
 ### C. Database Migration Failure (`020`–`040`)
@@ -43,7 +43,7 @@
 
 ### E. Docker / WSL2 / Windows Restart / SSD Failure
 - **Windows / WSL2 Restart**: `serveros-sasta-tengo-app-1` (`unless-stopped`), `shiv-master-mysql`, `n8n`, `traefik`, and `cloudflared` auto-recover once Docker Desktop / WSL2 boots cleanly; verify `docker ps` + `/api/v1/projects` + `https://studio.shivpatel.in`.
-- **WSL2 `.vhdx` Loss or OS SSD Failure**: Secondary encrypted backup lives physically on `E:\ServerBackups\Projects\sasta-tengo\`. Provision Ubuntu WSL2 + Docker, install Node/MySQL 8.4, retrieve escrowed `.key` from off-host vault, verify `SHA256SUMS`, restore `master.sql.gz.gcm` + `media.tar.gz.gcm` + `source.tar.gz.gcm` + redacted `runtime.json.gz.gcm` layout.
+- **WSL2 `.vhdx` Loss or OS SSD Failure**: Secondary encrypted backup lives physically on `E:\ServerBackups\Projects\sasta-tengo\`. Provision Ubuntu WSL2 + Docker, install Node/MySQL 8.4, obtain the preserved `.key` (`DEFERRED — OPERATOR ACCEPTED RISK` while external off-host key escrow is pending; requires recovering `.config/sasta-tengo/backup-keys/` or future external escrow), verify `SHA256SUMS`, restore `master.sql.gz.gcm` + `media.tar.gz.gcm` + `source.tar.gz.gcm` + redacted `runtime.json.gz.gcm` layout.
 
 ### F. Cloudflare Tunnel / n8n / PC Collector Failure
 - **Cloudflare Tunnel (`cloudflared`)**: Inspect `systemctl status cloudflared`; confirm `http://127.0.0.1:13003/` responds locally first before restarting `cloudflared` (never alter Worker apex routes for a Studio tunnel outage).

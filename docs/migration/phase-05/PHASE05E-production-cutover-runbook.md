@@ -15,8 +15,8 @@
 - Verify public reads continue returning `200` and mutating public/admin calls return `503`.
 
 ### Step 3 — Fresh Encrypted Database & Media Backup
-- Create a timestamped workspace under `/home/patelsastatengo/server-recovery/sasta-tengo/cutover-<UTC_TS>` and generate a dedicated 32-byte key in `/home/patelsastatengo/.config/sasta-tengo/backup-keys/cutover-<UTC_TS>.key` (`chmod 600`, directory `700`).
-- **Recovery-Key Escrow Rule**: Record/copy the recovery key separately into the operator's encrypted offline password vault / hardware backup medium **outside** both `/home/patelsastatengo/server-recovery/` and `/mnt/e/ServerBackups/`. Never store key bytes in `/var/lib/serveros/`, Git, logs, or unencrypted terminals.
+- Create a timestamped workspace under `/home/patelsastatengo/server-recovery/sasta-tengo/cutover-<UTC_TS>` and generate a dedicated 32-byte key in `/home/patelsastatengo/.config/sasta-tengo/backup-keys/cutover-<UTC_TS>.key` (`chmod 600`, directory `chmod 700`).
+- **Key Protection & Escrow Waiver Notice**: Keep existing local keys protected at `mode 600` inside `/home/patelsastatengo/.config/sasta-tengo/backup-keys/` (`mode 700`), strictly separate from primary and secondary backup directories. Never store key bytes in `/var/lib/serveros/`, Git, logs, backups, or unencrypted terminals. Independent off-host recovery-key escrow is **DEFERRED — OPERATOR ACCEPTED RISK** for this cutover (future infrastructure improvement when suitable external encrypted storage is available; operator explicitly accepts same-host physical risk).
 - Run [backup-create.sh](file:///home/patelsastatengo/projects/sasta-db14-final/scripts/phase4/backup-create.sh) against `shiv-master-mysql` / `/home/patelsastatengo/server-data/sasta-tengo/media`.
 - Mirror ONLY encrypted `.gcm` archives + `SHA256SUMS` + non-secret metadata to `/mnt/e/ServerBackups/Projects/sasta-tengo/cutover-<UTC_TS>/`.
 
@@ -92,7 +92,7 @@ docker tag serveros-sasta-tengo-app:latest serveros-sasta-tengo-app:pre-phase5-r
   3. Retag `serveros-sasta-tengo-app:pre-phase5-rollback-<UTC_TS>` -> `serveros-sasta-tengo-app:latest` and re-up `serveros-sasta-tengo-app-1`.
 - **Full DB + Media Backup Rollback** (when full pre-cutover state restoration is required):
   1. Preserve post-cutover rows (Step 14).
-  2. Decrypt pre-cutover `master.sql.gz.gcm` + `media.tar.gz.gcm` using the escrowed key (`backup-crypto.mjs decrypt`).
+  2. Decrypt pre-cutover `master.sql.gz.gcm` + `media.tar.gz.gcm` using the separate local `mode 600` recovery key under `/home/patelsastatengo/.config/sasta-tengo/backup-keys/` (`backup-crypto.mjs decrypt`).
   3. Restore `shiv_master_local` from `master.sql` (target pre-cutover database) and extract `media.tar.gz`, verify `CHECK TABLE` + media SHA-256, and start `serveros-sasta-tengo-app:pre-phase5-rollback-<UTC_TS>`.
 
 ### Step 14 — Preserve Post-Cutover Records During Any Rollback

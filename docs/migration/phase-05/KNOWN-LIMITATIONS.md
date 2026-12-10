@@ -7,9 +7,9 @@
 ## 1. Critical Blockers Preventing Immediate Phase 5 Closure
 
 1. **Production Deployment Not Executed (Phase 5E Blocked at Task 1)**:
-   - Explicit operator approval, historical data reconciliation sign-off, external recovery-key escrow, and `MIGRATION_READ_ONLY` cutover governance have not been granted; therefore Phase 5E halted at Task 1 (`NO-GO`) and Phase 5F stopped at Task 1 (`BLOCKED`).
-2. **External Off-Host Recovery-Key Escrow Pending**:
-   - Primary backup (`~/server-recovery/sasta-tengo/`) and secondary backup (`/mnt/e/ServerBackups/Projects/sasta-tengo/`) are separated across WSL and `E:\`, and `~/.config/sasta-tengo/backup-keys/` stores the key cleanly (`mode 600`), **but both drives reside on the same Windows 11 PC**. Off-host external key/backup escrow is not yet confirmed.
+   - Explicit operator deployment approval, historical data reconciliation sign-off, and `MIGRATION_READ_ONLY` cutover governance have not been granted; therefore Phase 5E halted at Task 1 (`NO-GO`) and Phase 5F stopped at Task 1 (`BLOCKED`).
+2. **Independent Off-Host Recovery-Key Escrow (`DEFERRED — OPERATOR ACCEPTED RISK`)**:
+   - Primary backup (`~/server-recovery/sasta-tengo/`) and secondary backup (`/mnt/e/ServerBackups/Projects/sasta-tengo/`) are separated across WSL and `E:\`, with local recovery keys stored strictly separately in `~/.config/sasta-tengo/backup-keys/` (`mode 600`, dir `700`). Because suitable external encrypted USB/off-host storage is currently unavailable, the operator formally accepts the same-host physical recovery risk and waives off-host key escrow as a current deployment blocker. Recorded as a future infrastructure improvement (`DEFERRED — OPERATOR ACCEPTED RISK`, not `PASS`).
 
 ---
 
