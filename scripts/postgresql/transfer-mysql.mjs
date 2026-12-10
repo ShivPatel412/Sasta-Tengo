@@ -28,7 +28,11 @@ export async function migrate(){
  const mode=process.argv.includes('--apply')?'apply':'dry-run';
  const schema=required('PGAPP_SCHEMA');
  if(!['sasta','sasta_pg07_rehearsal'].includes(schema))throw Error('Unapproved destination schema');
- if(mode==='apply'&&(schema!=='sasta_pg07_rehearsal'||process.env.PG07_REHEARSAL_APPROVED!=='1'))throw Error('Persistent production import is disabled in this utility');
+ if(mode==='apply'){
+ const rehearsal=schema==='sasta_pg07_rehearsal'&&process.env.PG07_REHEARSAL_APPROVED==='1';
+ const production=schema==='sasta'&&process.env.PG07_PRODUCTION_IMPORT_APPROVED==='1'&&process.env.PG07_REHEARSAL_VERIFIED==='1'&&process.env.PG07_ALL_WRITERS_FROZEN==='1'&&process.env.PG07_ROLLBACK_VERIFIED==='1';
+ if(!rehearsal&&!production)throw Error('Persistent import requires explicit destination-specific approval');
+ }
  if(required('MYSQL_DATABASE')!=='shiv_master_local'||required('PGDATABASE')!=='sasta_tengo')throw Error('Unexpected database');
  if(process.env.PG07_SOURCE_FROZEN!=='1')throw Error('Confirm source write freeze before rehearsal');
  const source=await mysql.createConnection({host:required('MYSQL_HOST'),port:Number(required('MYSQL_PORT')),user:required('MYSQL_USER'),password:required('MYSQL_PASSWORD'),database:'shiv_master_local',timezone:'Z',dateStrings:true,supportBigNumbers:true,bigNumberStrings:true,jsonStrings:true,decimalNumbers:false});
