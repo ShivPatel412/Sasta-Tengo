@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
+import { adminApi as api, jsonRequest, streamAdminGeneration } from '../../../lib/dashboard-client.mjs';
 import './ideas-workspace.css';
 
 const AVAILABILITY = ['installed', 'available_remotely', 'unavailable', 'unknown'];
@@ -20,6 +20,7 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
   const [playForm, setPlayForm] = useState({ model_id: '', prompt_text: '', temperature: 0.3, max_tokens: 256, top_p: 0.9 });
   const [playOutput, setPlayOutput] = useState(null);
   const abortRef = useRef(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const [benchForm, setBenchForm] = useState({ model_id: '', name: '', dataset_name: 'synthetic-latency', prompt_count: 3, avg_latency_ms: 420, tokens_per_sec: '', output_chars: 512, peak_vram_mib: '', notes: '' });
   const [evalForm, setEvalForm] = useState({ model_id: '', criteria: '', dataset_label: 'synthetic-eval', input_text: '', expected_answer: '', actual_output: '', score: '4', human_review_notes: '', reviewer_status: 'pending' });
@@ -106,26 +107,21 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      const res = await fetch('/api/admin/models/playground', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model_id: playForm.model_id,
-          prompt_text: playForm.prompt_text,
-          temperature: Number(playForm.temperature),
-          max_tokens: Number(playForm.max_tokens),
-          top_p: Number(playForm.top_p),
-          stream: false
-        }),
-        signal: ctrl.signal
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Generation failed.');
-      setPlayOutput(json.run);
+      setPlayOutput({ status: 'generating', response_text: '' });
+      const result = await streamAdminGeneration('models/playground', {
+        model_id: playForm.model_id,
+        prompt_text: playForm.prompt_text,
+        temperature: Number(playForm.temperature),
+        max_tokens: Number(playForm.max_tokens),
+        top_p: Number(playForm.top_p),
+        stream: true
+      }, ctrl.signal, text => setPlayOutput(current => ({ ...current, response_text: current.response_text + text })));
+      setPlayOutput(result.run);
       setNotice('Playground run recorded.');
       await loadAll();
     } catch (e) {
-      setError(e.name === 'AbortError' ? 'Generation cancelled by user.' : e.message);
+      setPlayOutput(current => ({ ...current, status: ctrl.signal.aborted ? 'cancelled' : 'error' }));
+      setError(ctrl.signal.aborted ? 'Generation cancelled by user.' : e.message);
     } finally {
       abortRef.current = null;
       setBusy(false);
@@ -351,14 +347,14 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
             <div className="md10-field"><label htmlFor="pg-prompt">Prompt</label><textarea id="pg-prompt" rows={4} required value={playForm.prompt_text} onChange={e => setPlayForm({ ...playForm, prompt_text: e.target.value })} /></div>
             <div className="md10-tabs">
               <button type="submit" className="button primary" disabled={readOnly || busy || !playForm.model_id}>Run on Local Runtime</button>
-              {busy && <button type="button" className="button secondary" onClick={() => abortRef.current?.abort()}>Cancel Generation</button>}
+              {abortRef.current && <button type="button" className="button secondary" onClick={() => abortRef.current?.abort()}>Cancel Generation</button>}
             </div>
           </form>
           {playOutput && (
             <div className="md10-subitem">
               <div className="md10-badges">
                 <span className="md10-badge accent">{playOutput.status}</span>
-                <span className="md10-badge">{playOutput.latency_ms} ms</span>
+                {playOutput.latency_ms != null && <span className="md10-badge">{playOutput.latency_ms} ms</span>}
                 {playOutput.tokens_per_sec && <span className="md10-badge">{playOutput.tokens_per_sec} tok/s</span>}
               </div>
               <pre className="md10-pre">{playOutput.response_text}</pre>

@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
-import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
+import { useEffect, useState, useCallback, useRef } from 'react';
+import { adminApi as api, jsonRequest, streamAdminGeneration } from '../../../lib/dashboard-client.mjs';
 import './ideas-workspace.css';
 
 const CATEGORIES = ['development', 'business', 'research', 'automation', 'writing', 'personal_productivity'];
@@ -31,6 +31,9 @@ export default function PromptsWorkspace({ refresh, readOnly }) {
 
   const [varInputs, setVarInputs] = useState({});
   const [previewResult, setPreviewResult] = useState(null);
+  const [partialOutput, setPartialOutput] = useState('');
+  const abortRef = useRef(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
   const [evalForm, setEvalForm] = useState({ rating: '5', notes: '', output_text: '' });
   const [linkForm, setLinkForm] = useState({ target_type: 'project_workspace', target_id: '', relation_label: 'used_in' });
   const [importJson, setImportJson] = useState('');
@@ -78,6 +81,7 @@ export default function PromptsWorkspace({ refresh, readOnly }) {
       }
       setVarInputs(initVars);
       setPreviewResult(null);
+      setPartialOutput('');
     } catch (e) {
       setError(e.message);
     }
@@ -175,18 +179,25 @@ export default function PromptsWorkspace({ refresh, readOnly }) {
 
   async function previewOrTest(executeRuntime) {
     if (readOnly || !editForm) return;
-    setBusy(true); setError('');
+    const controller = executeRuntime ? new AbortController() : null;
+    abortRef.current = controller;
+    setBusy(true); setError(''); setPreviewResult(null); setPartialOutput('');
     try {
-      const res = await api(`prompts/${editForm.id}/test`, jsonRequest('POST', {
+      const path = `prompts/${editForm.id}/test`;
+      const data = {
         model_id: editForm.target_model_id || null,
         variables: varInputs,
         execute_runtime: executeRuntime
-      }));
-      setPreviewResult(res);
+      };
+      const res = controller
+        ? await streamAdminGeneration(path, data, controller.signal, text => setPartialOutput(current => current + text))
+        : await api(path, jsonRequest('POST', data));
       if (executeRuntime) await loadDetail(editForm.id);
+      setPreviewResult(res);
     } catch (e) {
-      setError(e.message);
+      setError(controller?.signal.aborted ? 'Generation cancelled by user.' : e.message);
     } finally {
+      abortRef.current = null;
       setBusy(false);
     }
   }
@@ -431,7 +442,9 @@ export default function PromptsWorkspace({ refresh, readOnly }) {
                     <div className="md10-tabs">
                       <button type="button" className="button secondary" disabled={busy} onClick={() => previewOrTest(false)}>Preview Rendered Input</button>
                       <button type="button" className="button primary" disabled={readOnly || busy || !editForm.target_model_id} onClick={() => previewOrTest(true)}>Test on Local MD-12 Runtime</button>
+                      {abortRef.current && <button type="button" className="button secondary" onClick={() => abortRef.current?.abort()}>Cancel Generation</button>}
                     </div>
+                    {!previewResult && partialOutput && <pre className="md10-pre">{partialOutput}</pre>}
                     {previewResult && (
                       <div className="md10-list">
                         <small>{previewResult.note || 'Executed cleanly.'}</small>

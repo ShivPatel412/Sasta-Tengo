@@ -1,3 +1,5 @@
+import { aiStreamType } from '../../../../../lib/ai-stream.mjs';
+import { generationResponse } from '../../../../../lib/ai-stream-response.mjs';
 import { admin, rateLimit, sameOrigin } from '../../../../../lib/auth.mjs';
 import { assertWritable, body, handle, HttpError } from '../../../../../lib/db.mjs';
 import {
@@ -54,7 +56,13 @@ export async function POST(request, context) {
     if (path.length === 2 && path[1] === 'restore') return json(await restorePromptRevision(owner.id, path[0], await body(request, 4000)));
     if (path.length === 2 && path[1] === 'evaluations') return json(await savePromptEvaluation(owner.id, path[0], await body(request, 64000)), 201);
     if (path.length === 2 && path[1] === 'links') return json(await addPromptLink(owner.id, path[0], await body(request, 8000)), 201);
-    if (path.length === 2 && path[1] === 'test') return json(await testPromptTemplate(owner.id, path[0], await body(request, 32000), { signal: request.signal }));
+    if (path.length === 2 && path[1] === 'test') {
+      const input = await body(request, 32000);
+      if (input?.execute_runtime === true && request.headers.get('accept') === aiStreamType) {
+        return generationResponse(request, deps => testPromptTemplate(owner.id, path[0], input, deps));
+      }
+      return json(await testPromptTemplate(owner.id, path[0], input, { signal: request.signal }));
+    }
     throw new HttpError(404, 'Not found.');
   });
 }
