@@ -40,8 +40,10 @@ test('splitPgStatements preserves dollar-quoted trigger functions and ignores co
   assert.match(stmts[1], /DEFAULT 'a;b'/);
 });
 
-test('all 36 PostgreSQL migration scripts exist, cover 000-040, and define contracts', async () => {
-  assert.equal(ORDERED_PG_MIGRATIONS.length, 36);
+test('all 37 PostgreSQL migration scripts exist, cover 000-041, and define contracts', async () => {
+  assert.equal(ORDERED_PG_MIGRATIONS.length, 37);
+  assert.equal(resolvePgMigrationSlice().length, 36);
+  assert.equal(resolvePgMigrationSlice('041', '041')[0].filename, '041-job-hunter-local.sql');
   const files = (await fs.readdir(pgScriptsDir)).filter(f => f.endsWith('.sql')).sort();
   assert.deepEqual(files, ORDERED_PG_MIGRATIONS.map(m => m.filename));
   const slice2040 = resolvePgMigrationSlice('020', '040');
@@ -85,4 +87,21 @@ test('inspectPgMigrationPlan detects tampered applied checksums', async () => {
   const plan = await inspectPgMigrationPlan(mockClient, { scriptsDir: pgScriptsDir, schema: 'sasta_test', from: '000', to: '001' });
   assert.equal(plan[0].action, 'conflict_modified_checksum');
   assert.equal(plan[1].action, 'apply');
+});
+
+
+test('041 preserves local Job Hunter contracts and restricts access', async () => {
+  const sql = await fs.readFile(path.join(pgScriptsDir, '041-job-hunter-local.sql'), 'utf8');
+  const stmts = splitPgStatements(sql);
+  for (const table of PG_MIGRATION_CONTRACTS['041'].postconditions.tables) {
+    assert.ok(stmts.some(s => s.toLowerCase().startsWith('create table '+table+' ')), table);
+  }
+  assert.match(sql, /application_notes text/);
+  assert.match(sql, /unique \(job_id, kind, content_hash\)/i);
+  assert.match(sql, /check \(requires_approval\)/i);
+  assert.match(sql, /check \(not send_external_message\)/i);
+  assert.equal((sql.match(/SET search_path FROM CURRENT/g) || []).length, 2);
+  assert.doesNotMatch(sql, /public\.job_hunter_|service_role|\bDROP\s+TABLE\b/i);
+  assert.match(sql, /REVOKE ALL ON FUNCTION .* FROM PUBLIC;/);
+  assert.doesNotMatch(sql, /GRANT[^;]*\bDELETE\b/i);
 });
