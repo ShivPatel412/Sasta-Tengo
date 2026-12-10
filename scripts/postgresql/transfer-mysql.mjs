@@ -11,10 +11,10 @@ export function normalize(v,t){
  if(v===undefined)throw Error('Missing column value');
  if(t==='boolean'){if([true,1,'1','true','t'].includes(v))return true;if([false,0,'0','false','f'].includes(v))return false;throw Error('Invalid boolean');}
  if(['smallint','integer','bigint'].includes(t)){if(!/^-?\d+$/.test(String(v)))throw Error('Invalid integer');const n=BigInt(v),bits={smallint:16,integer:32,bigint:64}[t];if(n<-(1n<<BigInt(bits-1))||n>=(1n<<BigInt(bits-1)))throw Error('Integer overflow');return n.toString();}
- if(t==='numeric'||t==='decimal'){const s=String(v);if(!/^-?\d+(\.\d+)?$/.test(s))throw Error('Invalid decimal');const [a,b='']=s.split('.');const f=b.replace(/0+$/,'');return BigInt(a).toString()+(f?'.'+f:'');}
- if(t==='jsonb'||t==='json'){return JSON.parse(typeof v==='string'?v:JSON.stringify(v));}
+ if(t==='numeric'||t==='decimal'){const s=String(v);if(!/^-?\d+(\.\d+)?$/.test(s))throw Error('Invalid decimal');const [a,b='']=s.split('.');const f=b.replace(/0+$/,'');return (a.startsWith('-')&&BigInt(a)===0n&&f?'-0':BigInt(a).toString())+(f?'.'+f:'');}
+ if(t==='jsonb'||t==='json'){if(typeof v!=='string')throw Error('JSON must remain lossless text');return v;}
  if(t==='bytea'){if(!Buffer.isBuffer(v))throw Error('Expected binary');return v.toString('hex');}
- if(t==='timestamp with time zone'||t==='timestamp without time zone'){let s=v instanceof Date?v.toISOString():String(v).replace(' ','T');if(!/(Z|[+-]\d\d(?::?\d\d)?)$/i.test(s))s+='Z';s=s.replace(/([+-]\d\d)$/,'$1:00');const d=new Date(s);if(!Number.isFinite(d.getTime()))throw Error('Invalid timestamp');return d.toISOString();}
+ if(t==='timestamp with time zone'||t==='timestamp without time zone'){let s=v instanceof Date?v.toISOString():String(v).replace(' ','T');if(!/(Z|[+-]\d\d(?::?\d\d)?)$/i.test(s))s+='Z';s=s.replace(/([+-]\d\d)$/,'$1:00');if(/\.\d{3}\d*[1-9]\d*(?:Z|[+-]\d\d:\d\d)$/i.test(s))throw Error('Unsupported submillisecond precision');const d=new Date(s);if(!Number.isFinite(d.getTime()))throw Error('Invalid timestamp');return d.toISOString();}
  if(t==='date'){const s=String(v);if(!/^\d{4}-\d\d-\d\d$/.test(s)||new Date(s).toISOString().slice(0,10)!==s)throw Error('Invalid date');return s;}
  if(['character','character varying','text','uuid'].includes(t)){if(typeof v!=='string')throw Error('Expected text');return t==='character'?v.trimEnd():v;}
  throw Error('Unsupported target type: '+t);
@@ -33,7 +33,7 @@ export async function migrate(){
  if(process.env.PG07_SOURCE_FROZEN!=='1')throw Error('Confirm source write freeze before rehearsal');
  const source=await mysql.createConnection({host:required('MYSQL_HOST'),port:Number(required('MYSQL_PORT')),user:required('MYSQL_USER'),password:required('MYSQL_PASSWORD'),database:'shiv_master_local',timezone:'Z',dateStrings:true,supportBigNumbers:true,bigNumberStrings:true,jsonStrings:true,decimalNumbers:false});
  const target=new pg.Client({host:required('PGHOST'),port:Number(required('PGPORT')),database:'sasta_tengo',user:required('PGUSER'),password:required('PGPASSWORD'),statement_timeout:30000,connectionTimeoutMillis:5000});
- let active=false;const report=[];
+ let active=false,stage='connect';const report=[];
  try{
   await target.connect();
   await source.query("SET SESSION time_zone='+00:00'");
@@ -55,20 +55,21 @@ export async function migrate(){
   // Lock all imported tables before checking target emptiness.
   for(const t of [...names].sort())await target.query('LOCK TABLE '+q(t)+' IN ACCESS EXCLUSIVE MODE');
   for(const t of orderTables(names,edges)){
-   const sourceCols=cols.filter(x=>x.t===t).map(x=>x.c),dest=targetCols.filter(x=>x.t===t),mapping=sourceCols.map(c=>{const d=dest.find(x=>x.c===c);if(!d)throw Error('Missing mapping '+t+'.'+c);return d;});
+   stage=t;const sourceCols=cols.filter(x=>x.t===t).map(x=>x.c),dest=targetCols.filter(x=>x.t===t),mapping=sourceCols.map(c=>{const d=dest.find(x=>x.c===c);if(!d)throw Error('Missing mapping '+t+'.'+c);return d;});
    if(dest.some(d=>!sourceCols.includes(d.c)&&d.is_nullable==='NO'&&!d.column_default&&d.is_identity!=='YES'))throw Error('Missing required target column '+t);
    const selection=sourceCols.map(myid).join(','),pselect=sourceCols.map(identifier).join(',');
+   const readSelect=mapping.map(d=>['json','jsonb','date','timestamp with time zone','timestamp without time zone'].includes(d.ty)?identifier(d.c)+'::text AS '+identifier(d.c):identifier(d.c)).join(',');
    const [raw]=await source.query('SELECT '+selection+' FROM '+myid(t)+' LIMIT 10001');
    if(raw.length>10000)throw Error('Table exceeds bounded rehearsal limit: '+t);
    const canonicalRow=r=>Object.fromEntries(mapping.map(d=>[d.c,normalize(r[d.c],d.ty)]));
-   const expected=raw.map(canonicalRow);
-   const existing=(await target.query('SELECT '+pselect+' FROM '+q(t)+' LIMIT 10001')).rows.map(canonicalRow);
+   const expected=[];for(const row of raw){const r=canonicalRow(row);for(const d of mapping.filter(d=>['json','jsonb'].includes(d.ty))){if(r[d.c]!==null)r[d.c]=(await target.query('SELECT $1::jsonb::text AS value',[r[d.c]])).rows[0].value;}expected.push(r);}
+   const existing=(await target.query('SELECT '+readSelect+' FROM '+q(t)+' LIMIT 10001')).rows.map(canonicalRow);
    if(existing.length){if(!seedTables.has(t)||digest(existing)!==digest(expected))throw Error('Unexpected nonempty target: '+t);}
    else for(const r of expected){
-    const values=mapping.map(d=>{const v=r[d.c];return v===null?null:d.ty==='bytea'?Buffer.from(v,'hex'):['json','jsonb'].includes(d.ty)?canonical(v):v;});
+    const values=mapping.map(d=>{const v=r[d.c];return v===null?null:d.ty==='bytea'?Buffer.from(v,'hex'):v;});
     await target.query('INSERT INTO '+q(t)+' ('+pselect+') OVERRIDING SYSTEM VALUE VALUES ('+values.map((_,i)=>'$'+(i+1)).join(',')+')',values);
    }
-   const actual=(await target.query('SELECT '+pselect+' FROM '+q(t))).rows.map(canonicalRow);
+   const actual=(await target.query('SELECT '+readSelect+' FROM '+q(t))).rows.map(canonicalRow);
    if(actual.length!==expected.length||digest(actual)!==digest(expected))throw Error('Record checksum mismatch: '+t);
    // ALTER SEQUENCE RESTART is transactional, unlike setval().
    for(const d of mapping.filter(d=>d.is_identity==='YES')){
@@ -83,6 +84,6 @@ export async function migrate(){
   }
   await target.query(mode==='apply'?'COMMIT':'ROLLBACK');active=false;
   console.log(JSON.stringify({mode,schema,tables:report.length,rows:report.reduce((a,b)=>a+b.rows,0),verified:report,persisted:mode==='apply'},null,2));
- }finally{if(active)await target.query('ROLLBACK').catch(()=>{});await source.rollback().catch(()=>{});await source.end();await target.end().catch(()=>{});}
+ }catch(e){console.error('Failed stage:',stage);throw e;}finally{if(active)await target.query('ROLLBACK').catch(()=>{});await source.rollback().catch(()=>{});await source.end();await target.end().catch(()=>{});}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)migrate().catch(e=>{console.error('Migration stopped:',e.code||'VALIDATION_ERROR');process.exitCode=1;});
