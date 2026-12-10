@@ -167,6 +167,7 @@ test('PG-06B.13 Messaging, Notifications & RSVP Live Acceptance (sasta_pg05_val)
     try {
       if (rsvpRowId) {
         await query("DELETE FROM next_mail_outbox WHERE kind = 'rsvp' AND record_id = $1", [String(rsvpRowId)]);
+        await query("DELETE FROM next_mail_dedup WHERE kind = 'rsvp' AND record_id = $1", [String(rsvpRowId)]);
       }
       await query('DELETE FROM next_rsvps WHERE request_id = $1', [rsvpReqId]);
       if (sysNotifId) {
