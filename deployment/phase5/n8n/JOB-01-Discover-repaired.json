@@ -1,0 +1,1061 @@
+{
+  "id": "E25st6cd3sl4pa2r",
+  "name": "JOB-01-Discover - Multi Portal Collector",
+  "active": true,
+  "isArchived": false,
+  "versionId": "094957c3-8762-4ade-8092-d5bcd1e3aa5a",
+  "activeVersionId": "094957c3-8762-4ade-8092-d5bcd1e3aa5a",
+  "triggerCount": 2,
+  "nodeCount": 30,
+  "createdAt": "2026-11-18T13:05:58.324Z",
+  "updatedAt": "2026-11-23T06:28:22.994Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true,
+    "timezone": "Asia/Kolkata",
+    "saveExecutionProgress": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "tags": [],
+  "parentFolderId": "Df81v2mNLsHIH7lN",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Every 2 hours": {
+      "main": [
+        [
+          {
+            "node": "We Work Remotely RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Remote OK API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Himalayas RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Remote OK": {
+      "main": [
+        [
+          {
+            "node": "Save Remote OK jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "We Work Remotely RSS": {
+      "main": [
+        [
+          {
+            "node": "Normalize WWR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize WWR": {
+      "main": [
+        [
+          {
+            "node": "Save WWR jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept job records": {
+      "main": [
+        [
+          {
+            "node": "Normalize external alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize external alerts": {
+      "main": [
+        [
+          {
+            "node": "Save email and employer jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remote OK API": {
+      "main": [
+        [
+          {
+            "node": "Normalize Remote OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Remote OK jobs": {
+      "main": [
+        [
+          {
+            "node": "Newly inserted jobs only",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save WWR jobs": {
+      "main": [
+        [
+          {
+            "node": "Newly inserted jobs only",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save email and employer jobs": {
+      "main": [
+        [
+          {
+            "node": "Newly inserted jobs only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newly inserted jobs only": {
+      "main": [
+        [
+          {
+            "node": "Score new jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score new jobs": {
+      "main": [
+        [
+          {
+            "node": "Eligible high matches only",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover Score backlog": {
+      "main": [
+        [
+          {
+            "node": "Unpack Score backlog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Score backlog": {
+      "main": [
+        [
+          {
+            "node": "Score new jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover Resume backlog": {
+      "main": [
+        [
+          {
+            "node": "Unpack Resume backlog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Resume backlog": {
+      "main": [
+        [
+          {
+            "node": "Generate verified CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover Application backlog": {
+      "main": [
+        [
+          {
+            "node": "Unpack Application backlog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Application backlog": {
+      "main": [
+        [
+          {
+            "node": "Generate application package",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate verified CV": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate application package": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Record retryable AI failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backlog recovery every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Recover Score backlog",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Recover Resume backlog",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Recover Application backlog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record retryable AI failure": {
+      "main": [
+        [
+          {
+            "node": "Build monitoring queue task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build monitoring queue task": {
+      "main": [
+        [
+          {
+            "node": "Queue failure for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eligible high matches only": {
+      "main": [
+        [
+          {
+            "node": "Generate verified CV",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate application package",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare manual-review match task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare manual-review match task": {
+      "main": [
+        [
+          {
+            "node": "Queue eligible match for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Himalayas RSS": {
+      "main": [
+        [
+          {
+            "node": "Normalize Himalayas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Himalayas": {
+      "main": [
+        [
+          {
+            "node": "Save Himalayas jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Himalayas jobs": {
+      "main": [
+        [
+          {
+            "node": "Newly inserted jobs only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "39d19e07-e703-4989-af8a-9c61e344cead",
+      "name": "Every 2 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://weworkremotely.com/remote-jobs.rss",
+        "options": {}
+      },
+      "id": "b0f298f6-e3a2-4ca6-a043-285b867ef369",
+      "name": "We Work Remotely RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        976
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized=(()=>{\nconst clean=s=>String(s||'').replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,' ').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'\"').replace(/&#39;|&apos;/gi,\"'\").replace(/&#(\\d+);/g,(_,n)=>{try{return String.fromCodePoint(Number(n))}catch{return ' '}}).replace(/\\s+/g,' ').trim();\nconst role=/\\b(?:wordpress|wp developer|full[ -]?stack|react(?:[ .-]?js)?|next(?:[ .-]?js)?|front[ -]?end|back[ -]?end|web developer|web engineer|software engineer|software developer|application developer|automation (?:developer|engineer)|ai (?:developer|engineer)|llm (?:engineer|developer)|agentic ai engineer|forward[ -]?deployed engineer|solutions engineer|implementation engineer|n8n developer|php developer)\\b/i;\nconst reject=/\\b(?:director|vice president|vp|head of|chief|product manager|program manager|project manager|sales operations|revenue operations|business risk|internal audit|risk advisory|account executive|marketing manager|customer success manager|data analyst|business analyst|recruiter|designer)\\b/i;\nconst isTechnicalTitle=title=>role.test(title)&&!reject.test(title);\nconst raw=$input.all().flatMap(i=>Array.isArray(i.json)?i.json:(Array.isArray(i.json.jobs)?i.json.jobs:[i.json]));\nreturn raw.filter(j=>j&&typeof j==='object'&&j.position&&(j.url||j.link)&&isTechnicalTitle(String(j.position))).map(j=>({json:{source:'remoteok',title:clean(j.position).slice(0,250),url:String(j.url||j.link),description:clean(j.description).slice(0,16000),company:clean(j.company).slice(0,250)||null,location:clean(j.location).slice(0,500)||null,published_at:j.date||null,status:'discovered'}}));\n})();\nconst seen=new Set(), cutoff=Date.now()-45*86400000;\nreturn normalized.filter(item=>{const j=item.json||{};const date=j.published_at;if(date){const t=Date.parse(date);if(Number.isFinite(t)&&(t<cutoff||t>Date.now()+86400000))return false;}if(j.expires_at){const e=Date.parse(j.expires_at);if(Number.isFinite(e)&&e<Date.now())return false;}let key;try{const u=new URL(j.url);key=(u.hostname.toLowerCase().startsWith('www.')?u.hostname.toLowerCase().slice(4):u.hostname.toLowerCase())+(u.pathname.endsWith('/')?u.pathname.slice(0,-1):u.pathname).toLowerCase()}catch{key=String(j.url||'').trim().toLowerCase()}if(seen.has(key))return false;seen.add(key);return true;});"
+      },
+      "id": "cfaa1bc7-3554-485a-9fe6-f0fe0dafbd44",
+      "name": "Normalize Remote OK",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized=(()=>{\nconst clean=s=>String(s||'').replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,' ').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'\"').replace(/&#39;|&apos;/gi,\"'\").replace(/&#(\\d+);/g,(_,n)=>{try{return String.fromCodePoint(Number(n))}catch{return ' '}}).replace(/\\s+/g,' ').trim();\nconst role=/\\b(?:wordpress|wp developer|full[ -]?stack|react(?:[ .-]?js)?|next(?:[ .-]?js)?|front[ -]?end|back[ -]?end|web developer|web engineer|software engineer|software developer|application developer|automation (?:developer|engineer)|ai (?:developer|engineer)|llm (?:engineer|developer)|agentic ai engineer|forward[ -]?deployed engineer|solutions engineer|implementation engineer|n8n developer|php developer)\\b/i;\nconst reject=/\\b(?:director|vice president|vp|head of|chief|product manager|program manager|project manager|sales operations|revenue operations|business risk|internal audit|risk advisory|account executive|marketing manager|customer success manager|data analyst|business analyst|recruiter|designer)\\b/i;\nconst isTechnicalTitle=title=>role.test(title)&&!reject.test(title);\nreturn $input.all().map(i=>i.json).filter(j=>j?.title&&j?.link&&isTechnicalTitle(String(j.title))).map(j=>{const rawTitle=clean(j.title);const match=rawTitle.match(/^([^:]{1,180}):\\s+(.+)$/);const company=match?match[1].trim():null;const title=match?match[2].trim():rawTitle;const description=clean(j.content||j.contentSnippet||'').slice(0,16000);return {json:{source:'weworkremotely',title:title.slice(0,250),url:j.link,description,company,location:null,published_at:j.isoDate||j.pubDate||null,status:'discovered'}};});\n})();\nconst seen=new Set(), cutoff=Date.now()-45*86400000;\nreturn normalized.filter(item=>{const j=item.json||{};const date=j.published_at;if(date){const t=Date.parse(date);if(Number.isFinite(t)&&(t<cutoff||t>Date.now()+86400000))return false;}if(j.expires_at){const e=Date.parse(j.expires_at);if(Number.isFinite(e)&&e<Date.now())return false;}let key;try{const u=new URL(j.url);key=(u.hostname.toLowerCase().startsWith('www.')?u.hostname.toLowerCase().slice(4):u.hostname.toLowerCase())+(u.pathname.endsWith('/')?u.pathname.slice(0,-1):u.pathname).toLowerCase()}catch{key=String(j.url||'').trim().toLowerCase()}if(seen.has(key))return false;seen.add(key);return true;});"
+      },
+      "id": "1ee9455a-0f17-475b-8c6a-f9c1bb64fad2",
+      "name": "Normalize WWR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.shivpatel.in/api/job-hunter/ingest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({jobs: $input.all().map(i => i.json)}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "06767918-b4ff-4a17-beb1-a8fa056668aa",
+      "name": "Save Remote OK jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        560
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.shivpatel.in/api/job-hunter/ingest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({jobs: $input.all().map(i => i.json)}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c1b9ab72-9bb5-4923-93e8-46153bc7ed52",
+      "name": "Save WWR jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        896
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "790c5a23-18d0-42c3-978f-2e45ed74e3d8",
+      "name": "Accept job records",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const allowed=['linkedin','indeed','wellfound','greenhouse','lever','manual'];return $input.all().map(i=>i.json).filter(j=>allowed.includes(j.source)&&j.title&&j.url).map(j=>({json:{source:j.source,title:String(j.title).slice(0,250),url:j.url,description:String(j.description||'').slice(0,16000),company:j.company||null,location:j.location||null,published_at:j.published_at||null,status:'discovered'}}));"
+      },
+      "id": "a42d9e5d-6160-4477-9dad-0b0cd51e4e11",
+      "name": "Normalize external alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.shivpatel.in/api/job-hunter/ingest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({jobs: $input.all().map(i => i.json)}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "eb083594-070e-40cc-b204-214274a27a45",
+      "name": "Save email and employer jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        1424
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://remoteok.com/api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "572271a7-2633-4ff7-914b-afed3d3fb730",
+      "name": "Remote OK API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -112,
+        640
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cutoff=Date.now()-45*86400000;\nconst seen=new Set();\nconst normalizeUrl=u=>{try{const x=new URL(String(u));x.hash='';x.search='';return x.hostname.replace(/^www\\./,'').toLowerCase()+x.pathname.replace(/\\/$/,'').toLowerCase()}catch{return String(u||'').trim().toLowerCase()}};\nconst jobs=$input.all().flatMap(i=>Array.isArray(i.json.inserted_jobs)?i.json.inserted_jobs:[]);\nreturn jobs.filter(j=>{\n if(typeof j.id!=='string'||!/^[0-9a-f-]{36}$/i.test(j.id)||!j.title||!j.url)return false;\n const date=j.published_at||j.pubDate||j.date;\n if(date){const d=Date.parse(date);if(Number.isFinite(d)&&(d<cutoff||d>Date.now()+86400000))return false;}\n const key=normalizeUrl(j.url);\n if(seen.has(key))return false;seen.add(key);\n return true;\n}).slice(0,3).map(j=>({json:j}));"
+      },
+      "id": "084aa116-339e-4ab3-b8b2-af0bf2652525",
+      "name": "Newly inserted jobs only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "8UJvROr4lvbc5iZF"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "1519a99a-4d11-40f8-b835-f0d08595a699",
+      "name": "Score new jobs",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        784,
+        320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const selected=$input.all().filter(item=>item.json?.ai?.eligibility==='eligible'&&Number.isFinite(item.json.ai.score)&&item.json.ai.score>=70&&item.json.ai?.salary_fit!=='mismatch'&&['high','review'].includes(item.json.ai.recommendation));return selected.map((item,index)=>({json:{...item.json},pairedItem:{item:index}}));"
+      },
+      "id": "bf1c2633-e819-42ec-9587-c2a612cb0fab",
+      "name": "Eligible high matches only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "blFv5U8QSsU5c9EH"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "1084b2c4-5c5f-42c0-8c35-94eebd3107c8",
+      "name": "Generate verified CV",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1232,
+        -16
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZX25NilVkRqIyxjE"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "40ab8c72-b696-420e-8a43-b63e6c0e7482",
+      "name": "Generate application package",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1232,
+        176
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://studio.shivpatel.in/api/job-hunter/recovery?mode=score",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "dd69c1c1-8c26-423b-9e94-4a43f5eb036e",
+      "name": "Recover Score backlog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        1648
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs=$input.all().flatMap(i=>Array.isArray(i.json.jobs)?i.json.jobs:[]);return jobs.filter(j=>j.id&&j.title&&j.url&&j.status!=='applied').slice(0,4).map(j=>({json:j}));"
+      },
+      "id": "e1229f75-62c1-4645-8834-0526694a0b91",
+      "name": "Unpack Score backlog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://studio.shivpatel.in/api/job-hunter/recovery?mode=resume",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ed6a39b7-aa75-47cb-9ce0-48502a858792",
+      "name": "Recover Resume backlog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        784,
+        1904
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs=$input.all().flatMap(i=>Array.isArray(i.json.jobs)?i.json.jobs:[]);return jobs.filter(j=>j.id&&j.title&&j.url&&j.status!=='applied').slice(0,2).map(j=>({json:j}));"
+      },
+      "id": "e7ee2676-cc13-4ca9-9530-55477dc8b3b0",
+      "name": "Unpack Resume backlog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://studio.shivpatel.in/api/job-hunter/recovery?mode=application",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "bcafd8bd-b99e-4a7b-92aa-9a3b70f88546",
+      "name": "Recover Application backlog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        784,
+        2192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs=$input.all().flatMap(i=>Array.isArray(i.json.jobs)?i.json.jobs:[]);return jobs.filter(j=>j.id&&j.title&&j.url&&j.status!=='applied').slice(0,2).map(j=>({json:j}));"
+      },
+      "id": "182bec05-2fe9-4565-bce3-232e53b0ff6c",
+      "name": "Unpack Application backlog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        2288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item=>({json:{retry_later:true,stage:'AI scoring or drafting',error:String(item.json.error?.message||item.json.message||'Specialist execution failed').slice(0,300),recorded_at:new Date().toISOString(),external_action_taken:false}}));"
+      },
+      "id": "64e71ad0-b4f6-4463-9afa-aa4dd87bdc47",
+      "name": "Record retryable AI failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "7,22,37,52 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "50e3883e-ebd7-4caf-bd32-4290cc07254c",
+      "name": "Backlog recovery every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        1904
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const day=new Date().toISOString().slice(0,10);const seen=new Set();return $input.all().map(i=>i.json).map(x=>({job_id:/^[0-9a-f-]{36}$/i.test(String(x.job_id||x.id||''))?String(x.job_id||x.id):null,stage:String(x.stage||'Job Hunter workflow').slice(0,100),error:String(x.error?.message||x.error||x.message||'Workflow node failed').slice(0,150)})).filter(x=>{const k=x.job_id+'|'+x.stage+'|'+x.error;if(seen.has(k))return false;seen.add(k);return true;}).map(x=>({json:{job_id:x.job_id,skill:'help',message:'SHIV OS Job Hunter failure: '+x.stage,reason:'Detected '+day+': '+x.error+'. Automatic recovery remains scheduled; review n8n execution history.',requires_approval:true,status:'queued'}}));"
+      },
+      "id": "fcb94e50-084b-4fd2-895a-0de31c822bab",
+      "name": "Build monitoring queue task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.shivpatel.in/api/job-hunter/agent-tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "2ee876e0-d4ba-44da-9894-5c31ca8a5adf",
+      "name": "Queue failure for review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        448
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter(i=>i.json?.id&&i.json.ai?.eligibility==='eligible'&&i.json.ai?.score>=70&&['high','review'].includes(i.json.ai?.recommendation)&&i.json.ai?.salary_fit!=='mismatch').map(i=>({json:{job_id:i.json.id,skill:'help',message:'Review 70+ match: '+String(i.json.title||'Job').slice(0,180),reason:'AI score '+i.json.ai.score+'/100; confirmed India-eligible. CV and cover-letter drafting started. Job: '+String(i.json.url||'').slice(0,400)+'. Human review required; never auto-submit.',requires_approval:true,status:'queued'}}));"
+      },
+      "id": "0076334c-2492-41a7-b991-e360f675647e",
+      "name": "Prepare manual-review match task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.shivpatel.in/api/job-hunter/agent-tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "7990697f-e208-4bd4-b5c8-e89f0455649d",
+      "name": "Queue eligible match for review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1456,
+        640
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://himalayas.app/jobs/rss",
+        "options": {
+          "customFields": "himalayasJobs:companyName,himalayasJobs:locationRestriction,himalayasJobs:expiryDate,content:encoded"
+        }
+      },
+      "id": "c31f850b-ee8a-4188-95c2-76926e5de582",
+      "name": "Himalayas RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        1232
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized=(()=>{\nconst clean=s=>String(s||'').replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,' ').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'\"').replace(/&#39;|&apos;/gi,\"'\").replace(/&#(\\d+);/g,(_,n)=>{try{return String.fromCodePoint(Number(n))}catch{return ' '}}).replace(/\\s+/g,' ').trim();\nconst role=/\\b(?:wordpress|wp developer|full[ -]?stack|react(?:[ .-]?js)?|next(?:[ .-]?js)?|front[ -]?end|back[ -]?end|web developer|web engineer|software engineer|software developer|application developer|automation (?:developer|engineer)|ai (?:developer|engineer)|llm (?:engineer|developer)|agentic ai engineer|forward[ -]?deployed engineer|solutions engineer|implementation engineer|n8n developer|php developer)\\b/i;\nconst reject=/\\b(?:director|vice president|vp|head of|chief|product manager|program manager|project manager|sales operations|revenue operations|business risk|internal audit|risk advisory|account executive|marketing manager|customer success manager|data analyst|business analyst|recruiter|designer)\\b/i;\nconst isTechnicalTitle=title=>role.test(title)&&!reject.test(title);\nreturn $input.all().map(i=>i.json).filter(j=>j?.title&&j?.link&&isTechnicalTitle(String(j.title))).map(j=>{const rawTitle=clean(j.title);const company=clean(j['himalayasJobs:companyName']||j.companyName||'').slice(0,250)||null;const title=rawTitle;const description=clean(j['content:encoded']||j.content||j.contentSnippet||j.description||'').slice(0,16000);const expiry=j['himalayasJobs:expiryDate']||j.expiryDate||null;if(expiry&&Number.isFinite(Date.parse(String(expiry)))&&Date.parse(String(expiry))<Date.now())return null;return {json:{source:'rss',title:title.slice(0,250),url:j.link,description,company,location:clean([j['himalayasJobs:locationRestriction'],j.locationRestriction].flat().filter(Boolean).join(', ')).slice(0,500)||null,published_at:j.isoDate||j.pubDate||null,status:'discovered'}};}).filter(Boolean);\n})();\nconst seen=new Set(), cutoff=Date.now()-45*86400000;\nreturn normalized.filter(item=>{const j=item.json||{};const date=j.published_at;if(date){const t=Date.parse(date);if(Number.isFinite(t)&&(t<cutoff||t>Date.now()+86400000))return false;}if(j.expires_at){const e=Date.parse(j.expires_at);if(Number.isFinite(e)&&e<Date.now())return false;}let key;try{const u=new URL(j.url);key=(u.hostname.toLowerCase().startsWith('www.')?u.hostname.toLowerCase().slice(4):u.hostname.toLowerCase())+(u.pathname.endsWith('/')?u.pathname.slice(0,-1):u.pathname).toLowerCase()}catch{key=String(j.url||'').trim().toLowerCase()}if(seen.has(key))return false;seen.add(key);return true;});"
+      },
+      "id": "ac61eecc-2637-44a6-a1a2-bbe36cd24efa",
+      "name": "Normalize Himalayas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        1232
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://studio.shivpatel.in/api/job-hunter/ingest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({jobs: $input.all().map(i => i.json)}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "3b256aa4-278f-4eab-a5ab-f9a11db759d2",
+      "name": "Save Himalayas jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        1232
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GIFDbIVCjes26FTf",
+          "name": "Header Auth account 2"
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

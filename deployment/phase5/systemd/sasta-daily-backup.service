@@ -1,0 +1,10 @@
+[Unit]
+Description=Sasta-Tengo Daily Encrypted MySQL, Media & Runtime Backup
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/patelsastatengo/projects/sasta-db14-final
+EnvironmentFile=/var/lib/shiv-control/daily-backup.env
+ExecStart=/bin/bash /home/patelsastatengo/projects/sasta-db14-final/scripts/phase5/daily-encrypted-backup.sh --run
+UMask=0077
