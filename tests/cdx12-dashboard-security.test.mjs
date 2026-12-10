@@ -31,8 +31,9 @@ test('streaming JSON body enforces size, media type and malformed JSON',async()=
  await assert.rejects(body(new Request('https://example.test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'x'.repeat(50)})}),16),e=>e.status===413);
 });
 test('generic errors are sanitized',async()=>{const original=console.error;console.error=()=>{};try{const r=await handle(()=>{throw new Error('isolated-secret-marker');});assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/isolated-secret-marker/);}finally{console.error=original;}});
+import {authStatement} from '../lib/auth-sql.mjs';
 test('session utility checks expiry, server-owned administrator and fresh tokens',async()=>{
- const source=await readFile(new URL('../lib/auth.mjs',import.meta.url),'utf8');for(const guard of ['expires_at>UTC_TIMESTAMP()','rows[0].email.toLowerCase() !== process.env.ADMIN_EMAIL.toLowerCase()','randomBytes(32)','httpOnly: true',"sameSite: 'strict'"])assert.equal(source.includes(guard),true);
+ const source=await readFile(new URL('../lib/auth.mjs',import.meta.url),'utf8');const sqlSource=await readFile(new URL('../lib/auth-sql.mjs',import.meta.url),'utf8');for(const guard of ['rows[0].email.toLowerCase() !== process.env.ADMIN_EMAIL.toLowerCase()','randomBytes(32)','httpOnly: true',"sameSite: 'strict'"])assert.equal(source.includes(guard),true);assert.equal(sqlSource.includes('expires_at>UTC_TIMESTAMP()'),true);assert.equal(sqlSource.includes('expires_at>CURRENT_TIMESTAMP'),true);
 });
 
 import vm from 'node:vm';
@@ -41,7 +42,7 @@ async function isolatedAdmin(token,rows){
  const text=await readFile(new URL('../lib/auth.mjs',import.meta.url),'utf8');
  const calls=[];
  const module=vm.runInNewContext(text.replace(/^import .*;\r?$/gm,'').replace(/\bexport /g,'')+'\n({admin})',{
-  createHash,HttpError,process:{env:{ADMIN_EMAIL:'owner@example.invalid'}},cookies:async()=>({get:()=>token===undefined?undefined:{value:token}}),query:async(sql,values)=>{calls.push({sql,values});return rows;}
+  authStatement,createHash,HttpError,process:{env:{ADMIN_EMAIL:'owner@example.invalid'}},cookies:async()=>({get:()=>token===undefined?undefined:{value:token}}),query:async(sql,values)=>{calls.push({sql,values});return rows;}
  });return {run:module.admin,calls};
 }
 test('actual admin function rejects missing and invalid sessions before database access',async()=>{
