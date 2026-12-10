@@ -10,24 +10,16 @@
 ### Step 1 — Final Operator Approval
 - Confirm written sign-off covering target commit hash, maintenance window start time, `MIGRATION_READ_ONLY` transition schedule (`1` -> verify -> `0`), and rollback owner.
 
-### Step 2 — Temporary Production Write Freeze
-- Set `MIGRATION_READ_ONLY=1` in the active ServerOS environment (`/var/lib/serveros/apps/sasta-tengo/*.env`) while leaving existing container running briefly or right prior to backup capture so no mid-backup bookings/contacts modify `shiv_master_local`.
+### Step 2 — Temporary Production Write Freeze & Backup Waiver
+- Set `MIGRATION_READ_ONLY=1` in the active ServerOS environment (`/var/lib/serveros/apps/sasta-tengo/*.env`) while leaving existing container running briefly so no bookings/contacts modify `shiv_master_local` during migration.
 - Verify public reads continue returning `200` and mutating public/admin calls return `503`.
 
-### Step 3 — Fresh Encrypted Database & Media Backup
-- Create a timestamped workspace under `/home/patelsastatengo/server-recovery/sasta-tengo/cutover-<UTC_TS>` and generate a dedicated 32-byte key in `/home/patelsastatengo/.config/sasta-tengo/backup-keys/cutover-<UTC_TS>.key` (`chmod 600`, directory `chmod 700`).
-- **Key Protection & Escrow Waiver Notice**: Keep existing local keys protected at `mode 600` inside `/home/patelsastatengo/.config/sasta-tengo/backup-keys/` (`mode 700`), strictly separate from primary and secondary backup directories. Never store key bytes in `/var/lib/serveros/`, Git, logs, backups, or unencrypted terminals. Independent off-host recovery-key escrow is **DEFERRED — OPERATOR ACCEPTED RISK** for this cutover (future infrastructure improvement when suitable external encrypted storage is available; operator explicitly accepts same-host physical risk).
-- Run [backup-create.sh](file:///home/patelsastatengo/projects/sasta-db14-final/scripts/phase4/backup-create.sh) against `shiv-master-mysql` / `/home/patelsastatengo/server-data/sasta-tengo/media`.
-- Mirror ONLY encrypted `.gcm` archives + `SHA256SUMS` + non-secret metadata to `/mnt/e/ServerBackups/Projects/sasta-tengo/cutover-<UTC_TS>/`.
+### Step 3 — Pre-Cutover Backup (`OPERATOR WAIVED — REUSING VERIFIED 5B/5C EVIDENCE`)
+- **Operator Waiver**: Additional pre-cutover encrypted backup creation is **OPERATOR WAIVED — REUSING VERIFIED 5B/5C EVIDENCE** (not `PASS`). Reuse intact verified Phase 5B snapshot `/home/patelsastatengo/server-recovery/sasta-tengo/phase5b-20261210T042934Z` and secondary copy `/mnt/e/ServerBackups/Projects/sasta-tengo/phase5b-20261210T042934Z` with local recovery key `/home/patelsastatengo/.config/sasta-tengo/backup-keys/phase5b-20261210T042934Z.key` (`chmod 600`, dir `700`). Do NOT delete existing backups or keys.
+- **Key Protection & Escrow Waiver Notice**: Independent off-host recovery-key escrow remains **DEFERRED — OPERATOR ACCEPTED RISK** (operator explicitly accepts same-host physical risk). Never store key bytes in `/var/lib/serveros/`, Git, logs, backups, or unencrypted terminals.
 
-### Step 4 — Backup Verification (Pre-Cutover Gate)
-```bash
-./scripts/phase5/verify-phase5b-backup.sh --verify \
-  /home/patelsastatengo/server-recovery/sasta-tengo/cutover-<UTC_TS> \
-  /home/patelsastatengo/.config/sasta-tengo/backup-keys/cutover-<UTC_TS>.key
-(cd /mnt/e/ServerBackups/Projects/sasta-tengo/cutover-<UTC_TS> && sha256sum -c SHA256SUMS)
-```
-- **Abort cutover** if exit code != `0`.
+### Step 4 — Backup Verification (`OPERATOR WAIVED — REUSING VERIFIED 5B/5C EVIDENCE`)
+- **Operator Waiver**: Repeated SHA256, authenticated decryption, and isolated restoration testing are **OPERATOR WAIVED — REUSING VERIFIED 5B/5C EVIDENCE** (not `PASS`). Confirm file presence on WSL primary, `E:` secondary, and `~/.config/sasta-tengo/backup-keys/` (`mode 600`) without modifying or deleting files.
 
 ### Step 5 — Preserve Current Production Docker Image
 ```bash
@@ -67,19 +59,20 @@ docker tag serveros-sasta-tengo-app:latest serveros-sasta-tengo-app:pre-phase5-r
 - Wait for `docker inspect --format '{{.State.Health.Status}}' serveros-sasta-tengo-app-1` == `healthy`.
 - Verify `curl -fsS -I http://127.0.0.1:13003/` and `curl -fsS http://127.0.0.1:13003/api/v1/projects` return `200` cleanly.
 
-### Step 9 — Read-Only Smoke Tests (Zero Side Effects)
-- Verify unauthenticated `GET /api/admin/server/overview` returns `401` + `Cache-Control: private, no-store`.
-- Sign into `https://studio.shivpatel.in/dashboard`, confirm `17/17` modules load, `3` projects & `8` Studio photos present, and verify read-only mode rejects test mutations cleanly (`503`).
+### Step 9 — Lightweight Read-Only Smoke Tests (Zero Side Effects)
+- **Operator Waiver**: Repeating the full 520-test suite, comprehensive browser matrix, load testing, and recovery rehearsal is **OPERATOR WAIVED — REUSING VERIFIED 5B/5C/5DR EVIDENCE** (not `PASS`). Perform lightweight production smoke checks only:
+  - Unauthenticated `GET /api/admin/server/overview` returns `401` + `Cache-Control: private, no-store`.
+  - Sign into `https://studio.shivpatel.in/dashboard`, confirm dashboard loads, DB connectivity & existing `3` projects / `8` Studio photos visible, homepage + media respond `200`, and `next_schema_migrations` ledger is consistent with zero critical application errors.
 
 ### Step 10 — Approved Write-Mode Activation
 - Upon clean read-only smoke verification, flip `MIGRATION_READ_ONLY=0` (keeping `MAIL_DELIVERY_ENABLED=0` and `PROJECT_AUTOMATION_AUTO_PUBLISH=0` unless separately authorized) and recreate `serveros-sasta-tengo-app-1` cleanly.
 
 ### Step 11 — Live Integration Verification (Separate Explicit Steps)
-- **PC Collector (`MD-16`)**: Install repaired [push_snapshot.py](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/shiv-control/push_snapshot.py) to `/opt/shiv-control/push_snapshot.py`, configure matching `CONTROL_ROOM_PUSH_KEY` (`openssl rand -hex 32`) in ServerOS app env and `/var/lib/shiv-control/master-push.env` ([master-push.env.example](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/shiv-control/master-push.env.example)), set `CONTROL_ROOM_PUSH_URL=https://studio.shivpatel.in/api/control-room/snapshot`, install/enable updated [shiv-master-push.service](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/systemd/shiv-master-push.service) & timers (`shiv-collector.timer`, `shiv-master-push.timer`), and confirm `GET /api/overview` switches from `503` to `200`.
-- **n8n `JOB-01` Repair**: On explicit workflow-modification approval, import repaired HTTP URLs (`https://studio.shivpatel.in/api/job-hunter/...`) from [JOB-01-Discover-repaired.json](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/n8n/JOB-01-Discover-repaired.json) into `E25st6cd3sl4pa2r` cleanly.
-- **Automated Daily Backups**: On explicit timer-enablement approval, install [daily-encrypted-backup.sh](file:///home/patelsastatengo/projects/sasta-db14-final/scripts/phase5/daily-encrypted-backup.sh), `/var/lib/shiv-control/daily-backup.env`, [sasta-daily-backup.service](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/systemd/sasta-daily-backup.service), and [sasta-daily-backup.timer](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/systemd/sasta-daily-backup.timer).
-- **Gaming V7 & Local AI**: Keep production dispatch disabled (`production_dispatch_enabled=false`) and keep Local AI deferred unless an approved runtime endpoint (`AI_RUNTIME_ALLOWLIST`) is explicitly enabled.
-- **Historical Quarantine**: Keep `/home/patelsastatengo/server-recovery/sasta-tengo/quarantine-historical-20261210` untouched until separate post-cutover reconciliation sign-off.
+- **PC Collector (`MD-16`)**: Apply ONLY after explicit authorization to enable collector services: install repaired [push_snapshot.py](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/shiv-control/push_snapshot.py) to `/opt/shiv-control/push_snapshot.py`, configure matching `CONTROL_ROOM_PUSH_KEY` (`openssl rand -hex 32`) in ServerOS app env and `/var/lib/shiv-control/master-push.env` ([master-push.env.example](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/shiv-control/master-push.env.example)), set `CONTROL_ROOM_PUSH_URL=https://studio.shivpatel.in/api/control-room/snapshot`, install/enable updated [shiv-master-push.service](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/systemd/shiv-master-push.service) & timers (`shiv-collector.timer`, `shiv-master-push.timer`), and confirm `GET /api/overview` switches from `503` to `200`.
+- **n8n `JOB-01` Repair**: Preserve all existing n8n workflows; import repaired HTTP URLs (`https://studio.shivpatel.in/api/job-hunter/...`) from [JOB-01-Discover-repaired.json](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/n8n/JOB-01-Discover-repaired.json) into `E25st6cd3sl4pa2r` ONLY on explicit workflow-modification approval without modifying unrelated workflows.
+- **Automated Daily Backups**: Install & enable [sasta-daily-backup.timer](file:///home/patelsastatengo/projects/sasta-db14-final/deployment/phase5/systemd/sasta-daily-backup.timer) ONLY on explicit timer-enablement approval.
+- **Gaming V7 & Local AI**: Preserve Gaming V7's disabled processing state and keep Local AI deferred without installing models or starting GPU workloads.
+- **Historical Quarantine**: Keep `/home/patelsastatengo/server-recovery/sasta-tengo/quarantine-historical-20261210` untouched; defer historical reconciliation until post-deployment sign-off.
 
 ### Step 12 — Post-Cutover Monitoring
 - Monitor `docker logs --since 10m serveros-sasta-tengo-app-1`, HTTP 5xx rates, MySQL connections (`SHOW STATUS LIKE 'Threads_connected'`), and Traefik/Cloudflare responses for >= `15` minutes.
