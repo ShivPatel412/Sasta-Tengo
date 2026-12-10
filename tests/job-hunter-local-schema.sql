@@ -11,7 +11,8 @@ BEGIN
   END IF;
   IF EXISTS (
     SELECT 1 FROM (VALUES ('job_hunter_jobs'), ('job_hunter_scores'), ('job_hunter_drafts'), ('job_hunter_agent_tasks'), ('job_hunter_reminders')) AS t(name)
-    WHERE NOT has_table_privilege('sasta_pg_runtime', format('%I.%I',current_schema(),t.name), 'SELECT,INSERT')
+    WHERE NOT has_table_privilege('sasta_pg_runtime', format('%I.%I',current_schema(),t.name), 'SELECT')
+       OR NOT has_table_privilege('sasta_pg_runtime', format('%I.%I',current_schema(),t.name), 'INSERT')
        OR has_table_privilege('sasta_pg_runtime', format('%I.%I',current_schema(),t.name), 'DELETE')
   ) THEN
     RAISE EXCEPTION 'Unexpected table privileges';
