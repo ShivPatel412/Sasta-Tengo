@@ -1,5 +1,6 @@
 import {admin,sameOrigin} from '../../../../../lib/auth.mjs';
 import {assertWritable,body,handle,HttpError,query} from '../../../../../lib/db.mjs';
+import {dialectSql} from '../../../../../lib/dialect-sql.mjs';
 import {createTask,listTasks,updateTask,validId} from '../../../../../lib/workspace-tasks.mjs';
 export const runtime='nodejs';
 const json=value=>Response.json(value,{headers:{'Cache-Control':'no-store'}});
@@ -9,7 +10,7 @@ async function route(request,context){
     if(path.length>1||(path[0]&&!validId(path[0])))throw new HttpError(404,'Task not found.');
     if(request.method==='GET'){
       if(!path.length)return json(await listTasks(owner.id,new URL(request.url)));
-      const data=await query('SELECT id,title,description,project_name,status,priority,due_date,version,created_at,updated_at FROM next_workspace_tasks WHERE id=? AND owner_id=?',[path[0],owner.id]);
+      const data=await query(dialectSql('SELECT id,title,description,project_name,status,priority,due_date,version,created_at,updated_at FROM next_workspace_tasks WHERE id=? AND owner_id=?','SELECT id,title,description,project_name,status,priority,due_date,version,created_at,updated_at FROM next_workspace_tasks WHERE id=$1 AND owner_id=$2'),[path[0],owner.id]);
       if(!data.length)throw new HttpError(404,'Task not found.');
       return json({data});
     }
