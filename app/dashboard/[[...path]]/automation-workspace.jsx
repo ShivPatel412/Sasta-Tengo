@@ -6,13 +6,16 @@ import './ideas-workspace.css';
 export default function AutomationWorkspace({ refresh, readOnly }) {
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [tab, setTab] = useState('history'); // history | workflows | manual | meta
+  const [tab, setTab] = useState('n8n-history'); // history | workflows | manual | meta
   const [filters, setFilters] = useState({ search: '', workflow_id: 'all', integration: 'all', status: 'all', page: 1 });
+  const [inventoryFilter, setInventoryFilter] = useState({search:'', active:'all', folder:'all'});
+  const [recentFilter, setRecentFilter] = useState({search:'', status:'all'});
+  const [inventoryPage, setInventoryPage] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const [metaForm, setMetaForm] = useState({ workflow_id: '', display_name: '', category: 'general', tagsText: '', schedule_summary: '', allow_synthetic_test: true, project_workspace_id: '', crm_lead_id: '', task_id: '' });
+  const [metaForm, setMetaForm] = useState({ workflow_id: '', display_name: '', category: 'general', tagsText: '', schedule_summary: '', allow_synthetic_test: false, project_workspace_id: '', crm_lead_id: '', task_id: '' });
   const [synthForm, setSynthForm] = useState({ workflow_id: 'synth-health-check', workflow_name: 'Synthetic Smoke Inspection', idempotency_key: '', confirm: false, reason: '' });
 
   const loadAll = useCallback(async () => {
@@ -118,17 +121,30 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
 
   if (!data) {
     return (
-      <section className="md10-wrap" aria-label="Automation Center workspace">
+      <section className="md10-wrap automation-center-workspace" aria-label="Automation Center workspace">
         {error ? <p className="feedback error" role="alert">{error}</p> : <p className="su-muted">Loading automation telemetry…</p>}
       </section>
     );
   }
 
   const ov = data.tracked_overview;
+  const n8n = data.n8n_collector;
+  const folders = [...new Set(data.workflows.map(w=>w.folder))].sort();
+  const matching = data.workflows.filter(w => {
+    const q = inventoryFilter.search.trim().toLowerCase();
+    return (!q || [w.name,w.id,w.folder].some(x=>String(x).toLowerCase().includes(q))) &&
+      (inventoryFilter.active==='all' || (inventoryFilter.active==='active' ? w.active===true : inventoryFilter.active==='inactive' ? w.active===false : w.active===null)) &&
+      (inventoryFilter.folder==='all' || w.folder===inventoryFilter.folder || w.folder.startsWith(inventoryFilter.folder+' / '));
+  }).sort((a,b)=>a.folder.localeCompare(b.folder)||a.name.localeCompare(b.name));
+  const pages = Math.max(1,Math.ceil(matching.length/25));
+  const currentPage = Math.min(inventoryPage,pages);
+  const recent = (n8n.recent_executions || []).filter(e=>(recentFilter.status==='all'||e.status===recentFilter.status) && [e.workflow_name,e.workflow_id,e.id].some(x=>String(x).toLowerCase().includes(recentFilter.search.toLowerCase())));
+  const labelStatus = s => ({succeeded:'Successful',failed:'Failed',running:'Running',queued:'Queued',waiting:'Waiting',cancelled:'Cancelled',unknown:'Unknown'})[s] || s;
+  const count = n => n8n.fresh && n != null ? n : 'Unavailable';
   const targets = data.available_targets || { project_workspaces: [], crm_leads: [], tasks: [] };
 
   return (
-    <section className="md10-wrap" aria-label="Automation Center workspace">
+    <section className="md10-wrap automation-center-workspace" aria-label="Automation Center workspace">
       {error && <p className="feedback error" role="alert">{error}</p>}
       {notice && <p className="feedback notice" role="status">{notice}</p>}
 
@@ -137,7 +153,17 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
         <button type="button" className="button secondary" disabled={readOnly || busy} onClick={syncAlerts}>Sync Automation Alerts</button>
       </div>
 
-      <div className="md10-metrics" aria-label="Automation metrics">
+      <div className="md10-metrics" aria-label="n8n collector metrics">
+        <div className="md10-metric"><span>n8n Workflows</span><strong>{count(n8n.total_snapshot_workflows)}</strong></div>
+        <div className="md10-metric"><span>Active workflows</span><strong>{count(n8n.active)}</strong></div>
+        <div className="md10-metric"><span>Inactive workflows</span><strong>{count(n8n.inactive)}</strong></div>
+        <div className="md10-metric"><span>Today · Successful</span><strong>{count(n8n.today?.success)}</strong></div>
+        <div className="md10-metric"><span>Today · Failed</span><strong>{count(n8n.today?.errors)}</strong></div>
+        <div className="md10-metric"><span>Today · Running</span><strong>{count(n8n.today?.running)}</strong></div>
+      </div>
+      <div className="md10-toolbar"><small>Collector: {n8n.fresh?'Fresh':'Stale / unavailable'} · Daily counts in IST · Last sample: {n8n.updated_at ? new Date(n8n.updated_at).toLocaleString() : 'Unavailable'}</small><button type="button" className="button secondary" onClick={loadAll}>Refresh telemetry</button></div>
+      <h4>Dashboard-tracked runs (not n8n history)</h4>
+      <div className="md10-metrics" aria-label="Dashboard tracked metrics">
         <div className="md10-metric"><span>Tracked Runs</span><strong>{ov.total}</strong></div>
         <div className="md10-metric"><span>Succeeded</span><strong>{ov.succeeded}</strong></div>
         <div className="md10-metric"><span>Failed</span><strong>{ov.failed}</strong></div>
@@ -148,7 +174,8 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
 
       <div className="md10-tabs" role="tablist">
         {[
-          ['history', `Execution History (${data.history.total})`],
+          ['n8n-history', `Recent n8n History (${n8n.recent_executions?.length || 0})`],
+          ['history', `Dashboard History (${data.history.total})`],
           ['workflows', `Workflow Inventory & Health (${data.workflows.length})`],
           ['manual', 'Controlled Manual Synthetic Run'],
           ['meta', `Categories & Links (${data.metadata.length})`]
@@ -157,6 +184,21 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
         ))}
       </div>
 
+      {tab === 'n8n-history' && (
+        <div className="md10-list">
+          <p className="su-muted">Read-only recent n8n execution snapshot, not complete historical coverage. No execution payloads or retry actions.</p>
+          <div className="md10-filters" role="search">
+            <input aria-label="Search n8n history" placeholder="Search name or execution ID" value={recentFilter.search} onChange={e=>setRecentFilter({...recentFilter,search:e.target.value})}/>
+            <select aria-label="Filter n8n status" value={recentFilter.status} onChange={e=>setRecentFilter({...recentFilter,status:e.target.value})}>
+              <option value="all">All statuses</option>
+              {['succeeded','failed','running','queued','waiting','cancelled','unknown'].map(s=><option key={s} value={s}>{labelStatus(s)}</option>)}
+            </select>
+          </div>
+          {!n8n.fresh && <p className="su-muted">Last known records only; collector is stale or unavailable.</p>}
+          {recent.map(e=><div className="md10-subitem" key={e.id}><div className="md10-toolbar"><strong>{e.workflow_name}</strong><span className="md10-badge">{labelStatus(e.status)}</span></div><small>Execution #{e.id} · {e.started_at?new Date(e.started_at).toLocaleString():'Start unavailable'} · {e.duration_ms===null?'Duration unavailable':e.duration_ms+' ms'}</small></div>)}
+          {recent.length===0 && <p className="su-muted">No recent executions match.</p>}
+        </div>
+      )}
       {tab === 'history' && (
         <div className="md10-list">
           <div className="md10-filters" role="search">
@@ -187,6 +229,7 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
             </div>
           ))}
           {data.history.data.length === 0 && <p className="su-muted">No tracked executions match filter.</p>}
+          <div className="md10-toolbar"><button type="button" className="button secondary" disabled={filters.page<=1} onClick={()=>setFilters({...filters,page:filters.page-1})}>Previous</button><small>Page {filters.page}</small><button type="button" className="button secondary" disabled={filters.page*data.history.limit>=data.history.total} onClick={()=>setFilters({...filters,page:filters.page+1})}>Next</button></div>
           {detail && (
             <div className="md10-panel">
               <h4>Redacted Execution #{detail.id}: {detail.workflow_name}</h4>
@@ -198,19 +241,30 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
 
       {tab === 'workflows' && (
         <div className="md10-list">
-          {data.workflows.map(wf => (
+          <div className="md10-filters" role="search">
+            <input aria-label="Search workflows" placeholder="Search name, ID or folder" value={inventoryFilter.search} onChange={e=>{setInventoryFilter({...inventoryFilter,search:e.target.value});setInventoryPage(1)}}/>
+            <select aria-label="Workflow activity" value={inventoryFilter.active} onChange={e=>{setInventoryFilter({...inventoryFilter,active:e.target.value});setInventoryPage(1)}}>
+              {['all','active','inactive','unknown'].map(s=><option key={s} value={s}>{s}</option>)}
+            </select>
+            <select aria-label="Workflow folder" value={inventoryFilter.folder} onChange={e=>{setInventoryFilter({...inventoryFilter,folder:e.target.value});setInventoryPage(1)}}>
+              <option value="all">All folders</option>{folders.map(f=><option key={f} value={f}>{f}</option>)}
+            </select>
+          </div>
+          <small>{matching.length} matching workflows · {n8n.fresh?'Fresh snapshot':'Last known snapshot'}</small>
+          {matching.slice((currentPage-1)*25,currentPage*25).map(wf => (
             <div key={wf.id} className="md10-subitem">
               <div className="md10-toolbar">
                 <strong>{wf.name}</strong>
                 <div className="md10-badges">
-                  <span className="md10-badge">{wf.source}</span>
+                  <span className="md10-badge">{wf.source==='n8n_collector_snapshot'?'n8n collector':'Dashboard metadata'}</span>
                   <span className="md10-badge">{wf.category}</span>
-                  <span className="md10-badge accent">{wf.active ? 'active in n8n' : 'inactive/local'}</span>
+                  <span className="md10-badge accent">{wf.active===true ? 'Active in n8n' : wf.active===false ? 'Inactive in n8n' : 'Not reported'}</span>
                 </div>
               </div>
               <small>Folder: {wf.folder} {wf.schedule_summary ? `· Schedule: ${wf.schedule_summary}` : ''}</small>
             </div>
           ))}
+          <div className="md10-toolbar"><button type="button" className="button secondary" disabled={currentPage<=1} onClick={()=>setInventoryPage(currentPage-1)}>Previous</button><small>Page {currentPage} of {pages}</small><button type="button" className="button secondary" disabled={currentPage>=pages} onClick={()=>setInventoryPage(currentPage+1)}>Next</button></div>
           {data.workflow_health.map(wh => (
             <div key={wh.workflow_id + wh.integration} className="md10-subitem">
               <strong>Health: {wh.workflow_name} ({wh.integration})</strong>
