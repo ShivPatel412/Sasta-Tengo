@@ -11,8 +11,8 @@ export default function ServerWorkspace({ refresh, readOnly }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const [backupForm, setBackupForm] = useState({ backup_name: '', target_scope: 'mysql-master', storage_location: '', byte_size: '0', checksum_sha256: '' });
-  const [opForm, setOpForm] = useState({ service_name: 'MySQL', operation_type: 'inspect_status', confirmed: false, reason: '' });
+  const [backupForm, setBackupForm] = useState({ backup_name: '', target_scope: '', storage_location: '', byte_size: '0', checksum_sha256: '' });
+  const [opForm, setOpForm] = useState({ service_name: 'PostgreSQL', operation_type: 'inspect_status', confirmed: false, reason: '' });
 
   const loadAll = useCallback(async () => {
     setError('');
@@ -47,7 +47,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
     setBusy(true); setError(''); setNotice('');
     try {
       await api('server/backups', jsonRequest('POST', { ...backupForm, byte_size: Number(backupForm.byte_size || 0) }));
-      setBackupForm({ backup_name: '', target_scope: 'mysql-master', storage_location: '', byte_size: '0', checksum_sha256: '' });
+      setBackupForm({ backup_name: '', target_scope: '', storage_location: '', byte_size: '0', checksum_sha256: '' });
       setNotice('Backup metadata recorded (fresh restoration remains unverified).');
       await loadAll();
     } catch (e) {
@@ -97,8 +97,14 @@ export default function ServerWorkspace({ refresh, readOnly }) {
       </div>
 
       <div className="md10-metrics" aria-label="Server telemetry overview">
-        <div className="md10-metric"><span>MySQL Latency</span><strong>{overview.databases.mysql.latency_ms !== null ? `${overview.databases.mysql.latency_ms} ms` : 'Unavailable'}</strong></div>
-        <div className="md10-metric"><span>PostgreSQL</span><strong>{overview.databases.postgres.status}</strong></div>
+        {['postgres', 'mysql'].map(key => {
+          const db = overview.databases[key];
+          return <div key={key} className="md10-metric">
+            <span>{db.name} ({db.role === 'primary' ? 'Primary' : 'Legacy'})</span>
+            <strong>{db.status}</strong>
+            <small>{db.role === 'primary' ? (Number.isFinite(db.latency_ms) ? `${db.latency_ms} ms · App query` : 'Query latency unavailable') : (db.verified ? 'Collector reported' : 'Not independently verified')}</small>
+          </div>;
+        })}
         <div className="md10-metric"><span>Cloudflare Tunnel</span><strong>{overview.tunnel.status}</strong></div>
         <div className="md10-metric"><span>GPU VRAM</span><strong>{overview.gpu.available ? `${overview.gpu.used_mib ?? 0}/${overview.gpu.total_mib} MiB` : 'Stale/Unavailable'}</strong></div>
         <div className="md10-metric"><span>App Process RAM</span><strong>{Math.round((overview.ram.process_rss_bytes || 0) / (1024 ** 2))} MiB</strong></div>
@@ -122,7 +128,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
         <div className="md10-metrics">
           {overview.services.map(svc => (
             <div key={svc.name} className="md10-metric">
-              <span>{svc.name}</span>
+              <span>{svc.name}{svc.role ? ` (${svc.role === 'primary' ? 'Primary' : 'Legacy'})` : ''}</span>
               <strong>{svc.status}</strong>
               <small>{svc.source}</small>
             </div>
