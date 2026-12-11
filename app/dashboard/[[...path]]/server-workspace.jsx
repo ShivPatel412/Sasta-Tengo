@@ -3,6 +3,21 @@ import { useEffect, useState, useCallback } from 'react';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
 import './ideas-workspace.css';
 
+const statusLabels = {
+  available: 'Available', unavailable: 'Unavailable', unknown: 'Unknown',
+  running: 'Service running', stopped: 'Stopped', failed: 'Failed',
+  containers_running: 'Containers running', containers_stopped: 'Containers stopped',
+  containers_not_all_running: 'Partially running', reported_online: 'Reported online',
+  healthy: 'Healthy', unhealthy: 'Unhealthy', exited: 'Exited'
+};
+const sourceLabels = {
+  read_only_app_ping: 'Direct application query', verified_collector: 'Collector reported',
+  collector_container_state: 'Container state only', collector_unavailable: 'No fresh telemetry',
+  not_reported_by_collector: 'Not reported', collector_systemd_state: 'Systemd service state'
+};
+const label = (value, labels = statusLabels) => labels[value] || 'Unknown';
+const metric = (value, unit) => Number.isFinite(value) ? `${value.toFixed(2)} ${unit}` : 'Unavailable';
+
 export default function ServerWorkspace({ refresh, readOnly }) {
   const [overview, setOverview] = useState(null);
   const [logs, setLogs] = useState([]);
@@ -76,14 +91,14 @@ export default function ServerWorkspace({ refresh, readOnly }) {
 
   if (!overview) {
     return (
-      <section className="md10-wrap" aria-label="Server Control workspace">
+      <section className="md10-wrap server-control-workspace" aria-label="Server Control workspace">
         {error ? <p className="feedback error" role="alert">{error}</p> : <p className="su-muted">Loading read-only server diagnostics…</p>}
       </section>
     );
   }
 
   return (
-    <section className="md10-wrap" aria-label="Server Control workspace">
+    <section className="md10-wrap server-control-workspace" aria-label="Server Control workspace">
       {error && <p className="feedback error" role="alert">{error}</p>}
       {notice && <p className="feedback notice" role="status">{notice}</p>}
 
@@ -101,12 +116,15 @@ export default function ServerWorkspace({ refresh, readOnly }) {
           const db = overview.databases[key];
           return <div key={key} className="md10-metric">
             <span>{db.name} ({db.role === 'primary' ? 'Primary' : 'Legacy'})</span>
-            <strong>{db.status}</strong>
-            <small>{db.role === 'primary' ? (Number.isFinite(db.latency_ms) ? `${db.latency_ms} ms · App query` : 'Query latency unavailable') : (db.verified ? 'Collector reported' : 'Not independently verified')}</small>
+            <strong>{label(db.status)}</strong>
+            <small>{db.role === 'primary' ? (Number.isFinite(db.latency_ms) ? `${db.latency_ms.toFixed(2)} ms · App query` : 'Query latency unavailable') : (db.verified ? (Number.isFinite(db.latency_ms) ? `${db.latency_ms.toFixed(2)} ms · Host probe` : 'Collector reported') : 'Not independently verified')}</small>
           </div>;
         })}
-        <div className="md10-metric"><span>Cloudflare Tunnel</span><strong>{overview.tunnel.status}</strong></div>
-        <div className="md10-metric"><span>GPU VRAM</span><strong>{overview.gpu.available ? `${overview.gpu.used_mib ?? 0}/${overview.gpu.total_mib} MiB` : 'Stale/Unavailable'}</strong></div>
+        <div className="md10-metric"><span>Cloudflare Tunnel</span><strong>{label(overview.tunnel.status)}</strong><small>{label(overview.tunnel.source, sourceLabels)}</small></div>
+        <div className="md10-metric"><span>GPU VRAM</span><strong>{overview.gpu.available ? `${overview.gpu.used_mib}/${overview.gpu.total_mib} MiB` : 'Stale/Unavailable'}</strong></div>
+        <div className="md10-metric"><span>Origin TLS</span><strong>{overview.origin_tls?.verified === true ? 'Verified' : overview.origin_tls?.verified === false ? 'Failed' : 'Unknown'}</strong><small>{metric(overview.origin_tls?.days_remaining, 'days remaining')}</small></div>
+        <div className="md10-metric"><span>GPU temperature</span><strong>{metric(overview.gpu.temp_c, '°C')}</strong><small>{metric(overview.gpu.utilization_percent, '% utilization')}</small></div>
+        <div className="md10-metric"><span>GPU power draw</span><strong>{metric(overview.gpu.power_w, 'W')}</strong><small>Limit: {metric(overview.gpu.power_limit_w, 'W')}</small></div>
         <div className="md10-metric"><span>App Process RAM</span><strong>{Math.round((overview.ram.process_rss_bytes || 0) / (1024 ** 2))} MiB</strong></div>
         <div className="md10-metric"><span>Active Alerts</span><strong>{overview.alerts.length}</strong></div>
       </div>
@@ -115,7 +133,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
         {[
           ['services', `Services (${overview.services.length})`],
           ['host', 'CPU, RAM, GPU & Drives'],
-          ['containers', `Containers (${overview.docker_containers.length})`],
+          ['containers', `Containers (${overview.collector.fresh ? overview.docker_containers.length : 'Unavailable'})`],
           ['logs', `Redacted Logs (${logs.length})`],
           ['backups', `Backups (${overview.backups.length})`],
           ['ops', 'Controlled Ops Audit']
@@ -129,8 +147,8 @@ export default function ServerWorkspace({ refresh, readOnly }) {
           {overview.services.map(svc => (
             <div key={svc.name} className="md10-metric">
               <span>{svc.name}{svc.role ? ` (${svc.role === 'primary' ? 'Primary' : 'Legacy'})` : ''}</span>
-              <strong>{svc.status}</strong>
-              <small>{svc.source}</small>
+              <strong>{label(svc.status)}</strong>
+              <small>{label(svc.source, sourceLabels)}</small>
             </div>
           ))}
         </div>
@@ -167,7 +185,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
             <div key={c.name} className="md10-subitem">
               <div className="md10-toolbar">
                 <strong>{c.name}</strong>
-                <span className="md10-badge">{c.health} · {c.status}</span>
+                <span className="md10-badge">{label(c.health)} · {c.status}</span>
               </div>
               <small>{c.image} {c.uptime ? `· ${c.uptime}` : ''}</small>
             </div>
