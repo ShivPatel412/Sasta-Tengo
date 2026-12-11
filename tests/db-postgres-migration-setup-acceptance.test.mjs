@@ -38,10 +38,12 @@ test('PG-06B.14 PG Migration Runner & Database Setup Live Acceptance (sasta_pg05
   let cleanupDone = false;
 
   try {
-    // 1. Inspect PG migration plan on sasta_pg05_val (all 36 applied, checksums intact)
-    const plan = await inspectPgMigrationPlan(c1, { scriptsDir, schema: 'sasta_pg05_val', from: '000', to: '040' });
-    assert.equal(plan.length, ORDERED_PG_MIGRATIONS.length);
-    assert.equal(plan.length, 36);
+    // Verify every catalogued migration was applied with its recorded checksum.
+    const plan = await inspectPgMigrationPlan(c1, {
+      scriptsDir, schema: 'sasta_pg05_val',
+      from: ORDERED_PG_MIGRATIONS[0].id, to: ORDERED_PG_MIGRATIONS.at(-1).id,
+    });
+    assert.deepEqual(plan.map(migration => migration.id), ORDERED_PG_MIGRATIONS.map(migration => migration.id));
     assert.ok(plan.every(p => p.action === 'skip_applied' && p.recordedStatus === 'applied'));
 
     // 2. Verify schema inventory (>=102 tables: 101 app + ledger, plus any additional staged tables)
