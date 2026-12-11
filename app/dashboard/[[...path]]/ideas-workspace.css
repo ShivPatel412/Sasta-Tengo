@@ -217,3 +217,25 @@
   border-radius: 12px;
   background: rgba(128,128,128,0.03);
 }
+
+/* Server Control only: allow long telemetry labels to wrap at narrow widths. */
+.server-control-workspace .md10-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+.server-control-workspace .md10-metric {
+  align-content: start;
+  min-width: 0;
+}
+.server-control-workspace .md10-metric > *,
+.server-control-workspace .md10-subitem > *,
+.server-control-workspace .md10-toolbar > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.server-control-workspace .md10-metric small {
+  line-height: 1.45;
+  color: var(--su-muted, inherit);
+}
