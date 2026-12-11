@@ -98,3 +98,51 @@ test('MD-16 legacy telemetry is fresh-only and MySQL mode remains compatible', (
   assert.equal(mysql.postgres.role, 'legacy');
   assert.equal(mysql.postgres.latency_ms, null);
 });
+
+test('P3-19C fresh array inventory maps exact containers without asserting application health', () => {
+  const snapshot = { updated_at: new Date().toISOString(), services: [
+    { name: 'sasta-tengo-postgres-candidate', state: 'running', status: 'Up (healthy)' },
+    { name: 'design-studio-dev-web-1', state: 'exited' },
+    { name: 'design-studio-dev-api-1', state: 'exited' },
+    { name: 'design-studio-dev-db-1', state: 'exited' }
+  ] };
+  const services = buildCanonicalServices(snapshot, true, true);
+  assert.equal(services.find(s => s.name === 'SHIV OS Studio').status, 'containers_running');
+  assert.equal(services.find(s => s.name === 'SHIV OS Studio').verified, false);
+  assert.equal(services.find(s => s.name === 'Design Studio').status, 'containers_stopped');
+  assert.equal(services.find(s => s.name === 'Gaming V7').status, 'unknown');
+  assert.equal(sanitizeDockerContainers(snapshot.services)[0].health, 'healthy');
+  assert.equal(buildCanonicalServices({...snapshot, updated_at:'2000-01-01'},true,true).find(s=>s.name==='SHIV OS Studio').status,'unknown');
+});
+
+test('P3-19C independent telemetry preserves latency and rejects stale samples', async () => {
+  const now = new Date().toISOString();
+  const snapshot = { updated_at: now, services: [], server_health: {
+    sampled_at: now, mysql: { status: 'available', latency_ms: 62.04 },
+    tunnel: { status: 'running' },
+    gpu: { used_mib: 3422, total_mib: 10240, temp_c: 40.1, power_w: 38.88, power_limit_w: 370 },
+    tls: { checked_at: now, verified: true, days_remaining: 359.43 }
+  }};
+  const read = snap => getServerOverview(1,{pg:true,run:async()=>[],readSnapshot:async()=>snap,healthFn:async()=>({alerts:[]})});
+  const fresh = await read(snapshot);
+  assert.equal(fresh.databases.mysql.latency_ms,62.04);
+  assert.equal(fresh.gpu.temp_c,40.1);
+  assert.equal(fresh.tunnel.status,'running');
+  assert.equal(fresh.origin_tls.verified,true);
+  const stale = await read({...snapshot,server_health:{...snapshot.server_health,sampled_at:'2000-01-01'}});
+  assert.equal(stale.databases.mysql.status,'unknown');
+  assert.equal(stale.gpu.available,false);
+  assert.equal(stale.tunnel.status,'unknown');
+  assert.equal(stale.origin_tls.verified,null);
+});
+
+test('P3-19C snapshot sanitizer drops unexpected host data', async () => {
+  const {cleanServerHealth} = await import('../lib/control-feed.mjs');
+  const now = Date.now();
+  const clean = cleanServerHealth({sampled_at:new Date(now).toISOString(),password:'secret',mysql:{status:'available',latency_ms:12,password:'secret'},gpu:{temp_c:999,power_w:40}},now);
+  assert.equal(clean.mysql.latency_ms,12);
+  assert.equal(clean.gpu.temp_c,null);
+  assert.equal(clean.gpu.power_w,40);
+  assert.equal(JSON.stringify(clean).includes('secret'),false);
+  assert.equal(cleanServerHealth({sampled_at:new Date(now+60000).toISOString()},now),undefined);
+});
