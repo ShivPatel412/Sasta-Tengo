@@ -1,10 +1,12 @@
 import {notFound,redirect} from 'next/navigation';
 import Dashboard from './workspace';
 import {sections} from '../../../lib/dashboard.mjs';
+import {retiredDashboardRoutes} from '../../../lib/master-module-registry.mjs';
 import {isMasterDashboard,isLocalMaster} from '../../../lib/master-dashboard.mjs';
 export const metadata = { title: 'Dashboard | Shiv Patel', robots: { index: false, follow: false } };
 export default async function DashboardPage({ params }) {
   const { path = [] } = await params;
+  if (retiredDashboardRoutes.includes(path[0])) redirect('/dashboard');
   if (path.length===1&&path[0]==='approvals') redirect('/dashboard/projects/github');
   if (path.length===1&&path[0]==='types') redirect('/dashboard/projects/types');
   if (path.length>2||(path[0]!=='login'&&path[0]&&!Object.hasOwn(sections,path[0]))) notFound();

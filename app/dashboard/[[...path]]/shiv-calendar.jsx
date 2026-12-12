@@ -99,7 +99,7 @@ export default function ShivCalendar({user}){
           {r.href?<Link href={r.href}>Open</Link>:<button type="button" onClick={()=>open(r)}>Edit</button>}</li>)}</ul>:<p className="shiv-empty">No events in this view.</p>}</section>
       <section className="shiv-card shiv-panel"><h2>Month highlights</h2><ul>
         {['Appointment','Task','Milestone','Personal'].map(kind=><li key={kind}><span>{kind}</span><strong>{entries.filter(r=>r.kind===kind&&r.date>=start&&r.date<=end).length}</strong></li>)}
-      </ul><Link href="/dashboard/automations">Workflow schedules ↗</Link></section>
+      </ul></section>
     </div>
     {error&&<p role="alert">{error}</p>}
     <dialog ref={editor} className="shiv-edit" aria-labelledby="shiv-event-title">{draft&&<form onSubmit={submit}>

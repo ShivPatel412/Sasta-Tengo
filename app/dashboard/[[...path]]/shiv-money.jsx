@@ -1,6 +1,5 @@
 'use client';
 import {useRef,useState} from 'react';
-import Link from 'next/link';
 import {dayKey,displayDay,monthOf,shiftDay,weekOf} from './shiv-day.mjs';
 import {usePersonalRecords} from './shiv-local';
 import {Plus} from './dashboard-icons';
@@ -43,8 +42,7 @@ export default function ShivMoney({user}){
   function move(offset){setDate(period==='month'?monthOf(date,offset)[0]:shiftDay(date,7*offset));}
   return <section className="shiv-money" aria-label="Personal Money">
     <header className="shiv-page-heading"><div><h1>Money</h1><p>Personal ledger · INR · Saved in this browser</p></div>
-      <div><Link href="/dashboard/business" className="button secondary">Business Hub ↗</Link>
-        <button className="button primary" type="button" disabled={!records} onClick={()=>open()}><Plus size={16}/> New entry</button></div></header>
+      <div><button className="button primary" type="button" disabled={!records} onClick={()=>open()}><Plus size={16}/> New entry</button></div></header>
     <section className="shiv-card shiv-panel">
       <div className="shiv-planner-toolbar"><div role="group" aria-label="Money period">
         <button type="button" aria-pressed={period==='month'} onClick={()=>setPeriod('month')}>Month</button>

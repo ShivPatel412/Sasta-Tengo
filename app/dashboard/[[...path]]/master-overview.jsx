@@ -7,7 +7,6 @@ import {DesignSurface,Card,State,Button} from '../ui/primitives';
 import MasterKpiCards from './master-kpi-cards';
 import MasterHealth from './master-health';
 import MasterActivity from './master-activity';
-import MasterAutomation from './master-automation';
 import MasterProjectOverview,{IdeaOverview} from './master-project-overview';
 import MasterNotifications from './master-notifications';
 import './master-overview.css';
@@ -105,7 +104,7 @@ export default function MasterOverview({refresh,onCreate,readOnly,stats}){
  const panels={
  kpis:<MasterKpiCards refresh={refresh}/>,health:<MasterHealth refresh={refresh}/>,
  projects:<MasterProjectOverview refresh={refresh} onCreate={onCreate} readOnly={readOnly}/>,ideas:<IdeaOverview/>,
- activity:<MasterActivity refresh={refresh}/>,automation:<MasterAutomation refresh={refresh}/>,
+ activity:<MasterActivity refresh={refresh}/>,
  notifications:<MasterNotifications refresh={refresh} readOnly={readOnly}/>,
  crm:<DesignSurface><Card title="CRM overview"><p>Contacts: {stats?.counts?.contacts??'Unavailable'} · Service inquiries: {stats?.counts?.appointments??'Unavailable'}</p><Link href="/dashboard/forms">Open CRM &amp; Forms</Link></Card></DesignSurface>,
  gaming:<GamingSummary refresh={refresh}/>,

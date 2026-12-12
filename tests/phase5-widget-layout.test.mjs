@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {normalizeWidgetLayout,moveWidget,overviewWidgets,widgetPresets,reorderWidget} from '../lib/master-widget-layout.mjs';
-test('layout only accepts ten known widgets and bounded density',()=>{
- const layout=normalizeWidgetLayout({order:['projects','projects','<script>'],hidden:['ideas','evil'],density:'evil'});
- assert.equal(layout.order.length,10);assert.equal(layout.order[0],'projects');assert.deepEqual(layout.hidden,['ideas']);assert.equal(layout.density,'comfortable');
- assert.equal(overviewWidgets.length,10);
+test('layout only accepts available widgets and drops saved Automation preferences',()=>{
+ const layout=normalizeWidgetLayout({order:['automation','projects','projects','<script>'],hidden:['ideas','automation','evil'],sizes:{automation:'wide'},density:'evil'});
+ assert.equal(layout.order.length,overviewWidgets.length);assert.equal(layout.order[0],'projects');assert.deepEqual(layout.hidden,['ideas']);assert.equal(layout.density,'comfortable');
+ assert.ok(!layout.order.includes('automation'));assert.ok(!Object.hasOwn(layout.sizes,'automation'));
 });
 test('keyboard reorder respects boundaries and round trips browser JSON',()=>{
  const initial=normalizeWidgetLayout(null);const next=moveWidget(initial,'health',-1);
@@ -23,7 +23,7 @@ test('legacy preferences retain order and visibility when sizes are added',()=>{
 test('drag reorder moves a widget to the target without changing other preferences',()=>{
  const layout=normalizeWidgetLayout(widgetPresets.Operations);
  const next=reorderWidget(layout,'health','gaming');
- assert.deepEqual(next.order.slice(0,3),['automation','gaming','health']);
+ assert.deepEqual(next.order.slice(0,3),['gaming','health','notifications']);
  assert.deepEqual(next.hidden,layout.hidden);
  assert.deepEqual(next.sizes,layout.sizes);
  assert.deepEqual(reorderWidget(layout,'unknown','gaming'),layout);
