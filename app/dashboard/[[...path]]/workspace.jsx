@@ -54,6 +54,8 @@ const IdeaVaultWorkspace=dynamic(()=>import('./ideas-workspace'));
 const KnowledgeBaseWorkspace=dynamic(()=>import('./knowledge-workspace'));
 const ModelsWorkspace=dynamic(()=>import('./models-workspace'));
 const PromptsWorkspace=dynamic(()=>import('./prompts-workspace'));
+const ShivCalendar=dynamic(()=>import('./shiv-calendar'));
+const ShivMoney=dynamic(()=>import('./shiv-money'));
 const BusinessWorkspace=dynamic(()=>import('./business-workspace'));
 const RoadmapWorkspace=dynamic(()=>import('./roadmap-workspace'));
 const ServerWorkspace=dynamic(()=>import('./server-workspace'));
@@ -91,6 +93,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const modelsWorkspace=section==='models';
   const promptsWorkspace=section==='prompts';
   const businessWorkspace=section==='business';
+  const personalWorkspace=section==='calendar'||section==='money';
   const roadmapWorkspace=section==='roadmap';
   const serverWorkspace=section==='server';
   const automationWorkspace=section==='automations';
@@ -110,7 +113,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const activeError=error||preferencesError;
   useEffect(()=>{
     if(section==='login'||!sections[section])return;
-    if(section==='settings'||approvals||funnyReels||jobs||management||tasksWorkspace||ideasWorkspace||knowledgeWorkspace||modelsWorkspace||promptsWorkspace||businessWorkspace||roadmapWorkspace||serverWorkspace||automationWorkspace){setLoaded(true);return;}
+    if(personalWorkspace||section==='settings'||approvals||funnyReels||jobs||management||tasksWorkspace||ideasWorkspace||knowledgeWorkspace||modelsWorkspace||promptsWorkspace||businessWorkspace||roadmapWorkspace||serverWorkspace||automationWorkspace){setLoaded(true);return;}
     let active=true;setLoaded(false);setError('');
     (async()=>{
       try{
@@ -127,7 +130,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       finally{if(active)setLoaded(true);}
     })();
     return()=>{active=false;};
-  },[section,recordId,page,refresh,search,filter,kind,approvals,funnyReels,jobs,management,tasksWorkspace,ideasWorkspace,knowledgeWorkspace,modelsWorkspace,promptsWorkspace,businessWorkspace,roadmapWorkspace,serverWorkspace,automationWorkspace]);
+  },[section,recordId,page,refresh,search,filter,kind,approvals,funnyReels,jobs,management,tasksWorkspace,ideasWorkspace,knowledgeWorkspace,modelsWorkspace,promptsWorkspace,businessWorkspace,roadmapWorkspace,serverWorkspace,automationWorkspace,personalWorkspace]);
   async function login(event){event.preventDefault();setBusy(true);setError('');try{await api('login',jsonRequest('POST',credentials));window.location.assign('/dashboard');}catch(e){setError(e.message);}finally{setBusy(false);}}
   async function startNew(target=section){
     setError('');setNotice('');setBusy(true);
@@ -222,7 +225,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       </div>
     </div>}
     <main className="workspace-main" id="workspace-content" tabIndex={-1}>
-      {!jobs&&!(master&&section==='overview')&&<header className="workspace-heading">
+      {!jobs&&!personalWorkspace&&!(master&&section==='overview')&&<header className="workspace-heading">
         <h1>{title}</h1>
         {!funnyReels&&!management&&!approvals&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&!businessWorkspace&&!roadmapWorkspace&&!serverWorkspace&&!automationWorkspace&&<div className="heading-actions">
           <button className="button secondary" aria-label="Refresh workspace" disabled={!loaded||!ready||busy} onClick={()=>{refreshSession();setRefresh(n=>n+1);}}><RefreshCw size={15} className={!loaded?'spinning':''} aria-hidden="true"/><span>Refresh</span></button>
@@ -235,6 +238,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {activeError&&!draft&&<p className="feedback error" role="alert">{activeError}</p>}{notice&&!draft&&<p className="feedback notice" role="status">{notice}</p>}
       {(!loaded||!ready)&&<div className="workspace-loading" role="status" aria-busy="true"><div className="master-loading-bars" aria-hidden="true"><i/><i/><i/></div><span>Loading…</span></div>}
       {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
+      {ready&&session.user&&section==='calendar'&&<ShivCalendar user={session.user}/>}
+      {ready&&session.user&&section==='money'&&<ShivMoney user={session.user}/>}
       {master&&ready&&session.user&&section==='overview'&&<ShivToday user={session.user} refresh={refresh}><MasterOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly} stats={stats}/></ShivToday>}
       {!master&&loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {master&&loaded&&ready&&section==='settings'&&<><MasterWidgetSettings/><MasterNotificationPreferences readOnly={readOnly}/></>}
@@ -267,7 +272,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&section==='settings'&&session.user&&<><MasterSettingsPanel refresh={refresh} readOnly={readOnly}/><WorkspaceSettings user={session.user} readOnly={readOnly}/></>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}
 
-      {loaded&&ready&&section!=='overview'&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&!businessWorkspace&&!roadmapWorkspace&&!serverWorkspace&&!automationWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
+      {loaded&&ready&&section!=='overview'&&!personalWorkspace&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&!businessWorkspace&&!roadmapWorkspace&&!serverWorkspace&&!automationWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
       {loaded&&ready&&section==='appointments'&&recordId&&!error&&rows.length>0&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
     </main></div>
     {addingContact&&<AddContactDialog onClose={()=>setAddingContact(false)} onSaved={({id})=>{setAddingContact(false);router.push('/dashboard/contacts/'+id);}}/>}

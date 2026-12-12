@@ -20,3 +20,11 @@ export function greetingAt(date){
   const hour = Number(hours.format(date));
   return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
 }
+
+export function monthOf(day,offset=0){
+  const year=Number(day.slice(0,4)),month=Number(day.slice(5,7))-1;
+  const date=new Date(Date.UTC(year,month+offset,1));
+  const start=date.toISOString().slice(0,10);
+  date.setUTCMonth(date.getUTCMonth()+1,0);
+  return [start,date.toISOString().slice(0,10)];
+}

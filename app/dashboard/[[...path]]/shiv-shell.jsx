@@ -5,10 +5,10 @@ import {ChevronRight,Plus} from './dashboard-icons';
 
 const groups = [
   ['Today',[['Overview','overview']]],
-  ['Calendar',[['Appointments','appointments']]],
+  ['Calendar',[['Calendar','calendar'],['Appointments','appointments']]],
   ['Workspace',[['Tasks','tasks'],['Projects','projects'],['CRM','crm'],['Contacts','contacts'],['Forms','forms'],['Appointments','appointments']]],
   ['Portfolio',[['Projects','projects'],['Experience','experiences'],['Project types','types'],['GitHub imports','approvals']]],
-  ['Money',[['Business Hub','business']]],
+  ['Money',[['Personal ledger','money'],['Business Hub','business']]],
   ['Automation',[['Automation Center','automations'],['Server Control','server']]],
   ['AI Lab',[['Model Lab','models'],['Knowledge Base','knowledge'],['Prompt Library','prompts']]],
   ['Studio',[['Gaming Studio','funny-reels'],['Gaming V7','gaming-v7']]],

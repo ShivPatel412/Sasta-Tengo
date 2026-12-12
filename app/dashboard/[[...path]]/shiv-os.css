@@ -92,3 +92,40 @@
 .shiv-focus progress::-moz-progress-bar {background:var(--shiv-sage); border-radius:8px}
 @media(max-width:860px){.shiv-os .shiv-actions .shiv-server-link{display:none}}
 @media(max-width:420px){.shiv-actions .shiv-create span{display:none}}
+.shiv-planner,.shiv-money {display:grid;gap:16px;font-family:Manrope,system-ui,sans-serif}
+.shiv-page-heading {display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;padding:5px 0}
+.shiv-page-heading h1 {font-size:clamp(38px,5vw,58px);line-height:1;letter-spacing:-.075em;margin:0}
+.shiv-page-heading p {margin:8px 0 0;color:var(--muted)}
+.shiv-page-heading>div:last-child,.shiv-planner-toolbar,.shiv-planner-toolbar>div {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.shiv-planner-toolbar {justify-content:space-between;margin-bottom:16px}
+.shiv-panel h2 {font-size:17px;letter-spacing:-.04em;margin:6px 0 12px}
+.shiv-panel :is(button,input),.shiv-edit :is(button,input,select) {min-height:40px;max-width:100%;padding:4px 10px;border:1px solid var(--line);border-radius:11px;background:var(--elevated);color:var(--ink);font:inherit}
+.shiv-panel button {cursor:pointer}
+.shiv-panel button[aria-pressed=true] {background:var(--nav-selected);color:var(--nav-text)}
+.shiv-calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.shiv-weekday {text-align:center;font-size:11px;color:var(--muted)}
+.shiv-panel .shiv-calendar-day {display:grid;align-content:start;gap:4px;min-width:0;min-height:75px;text-align:left;padding:7px}
+.shiv-calendar-day[data-outside=true]:not([aria-pressed=true]) {opacity:.64}
+.shiv-calendar-day[aria-current=date] {outline:1px solid var(--accent-ink);outline-offset:-2px}
+.shiv-calendar-tags {display:grid;gap:3px;min-width:0}
+.shiv-calendar-tags>span {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:5px;padding:1px 4px;font-size:10px;background:var(--shiv-lavender);color:#181818}
+.shiv-calendar-tags>[data-kind=Appointment]{background:var(--shiv-rose)}
+.shiv-calendar-tags>[data-kind=Task]{background:var(--shiv-sage)}
+.shiv-calendar-tags>[data-kind=Milestone]{background:var(--shiv-amber)}
+.shiv-money-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr));gap:8px;margin:10px 0 17px}
+.shiv-money-stats>div {display:grid;gap:5px;padding:12px;background:var(--elevated);border-radius:15px}
+.shiv-money-stats span {font-size:12px;color:var(--muted)}
+.shiv-money-stats strong {font-size:clamp(22px,3vw,33px);letter-spacing:-.05em;overflow-wrap:anywhere}
+.shiv-spending {display:flex;gap:2px;height:13px;border-radius:30px;overflow:hidden}
+.shiv-card .shiv-spending-key {display:flex;flex-wrap:wrap;gap:10px}
+.shiv-card .shiv-spending-key li {border:0;font-size:12px}
+.shiv-bars {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 22px}
+.shiv-bars>div {display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;gap:4px;font-size:10px;overflow-wrap:anywhere}
+.shiv-bars i {width:44%;min-height:2px;border-radius:6px;background:var(--shiv-sage)}
+.shiv-edit {width:min(440px,calc(100% - 32px));max-height:calc(100% - 24px);padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink)}
+.shiv-edit::backdrop {background:#1615126b}
+.shiv-edit form {display:grid;gap:10px}
+.shiv-edit label:has(:not([type=checkbox])) {display:grid;gap:4px}
+.shiv-edit input[type=checkbox] {min-height:0}
+.shiv-edit form>div {display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+@media(max-width:540px){.shiv-calendar-grid{gap:3px}.shiv-panel .shiv-calendar-day{padding:3px;min-height:58px}.shiv-calendar-tags>span{font-size:0;min-height:4px;padding:0}.shiv-page-heading{align-items:start}}
