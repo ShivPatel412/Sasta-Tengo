@@ -14,7 +14,7 @@ test('all groups activate all seventeen modules cleanly without planned placehol
  assert.equal(modules.filter(m=>m.href).length,17);
  assert.equal(modules.filter(m=>!m.href).length,0);
  assert.match(nav,/aria-label="Shiv OS modules"/);
- assert.match(nav,/<details className="shiv-mobile"/);
+ assert.match(nav,/<dialog ref=\{mobile\} className="shiv-mobile-menu"/);
  assert.match(nav,/aria-current=\{/);
  assert.match(shell,/master\?<ShivShell/);
 });
