@@ -1,0 +1,94 @@
+.workspace.master-workspace.shiv-os {
+  --canvas:#e8e6df; --surface:#faf9f5; --elevated:#fff; --ink:#181818;
+  --muted:#625e57; --line:#dddcd5; --nav-selected:#181818; --nav-text:#fff;
+  --shiv-sage:#819e85; --shiv-amber:#ddaf80; --shiv-rose:#e5c6bd; --shiv-lavender:#a9aac9;
+  --accent-ink:#405a47; --shiv-shadow:0 1px 1px #25221906,0 12px 32px #29241a0a;
+  display:block; min-height:100vh; overflow:visible; background:var(--canvas); color:var(--ink);
+}
+[data-master-theme=dark] .workspace.master-workspace.shiv-os {
+  --canvas:#111110; --surface:#1b1b19; --elevated:#242422; --ink:#f5f4ef;
+  --muted:#a19f96; --line:#30302d; --nav-selected:#f5f4ef; --nav-text:#181818;
+  --shiv-sage:#87a58b; --shiv-amber:#ddaf80; --shiv-rose:#c49b94; --shiv-lavender:#9a9bc0;
+  --accent-ink:#aac9b0; --shiv-shadow:0 14px 30px #0004;
+}
+.workspace.shiv-os .workspace-body {width:100%; min-width:0; background:transparent}
+.workspace.shiv-os .workspace-main {width:100%; max-width:1360px; margin:auto; padding:22px clamp(14px,3.4vw,42px) 45px}
+.shiv-os :is(button,a,input,select,summary):focus-visible {outline:2px solid var(--accent-ink); outline-offset:3px}
+.shiv-header {max-width:1510px; margin:auto; position:relative; padding:20px clamp(14px,3.4vw,42px) 0; z-index:12}
+.shiv-header-row {display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px}
+.shiv-brand {display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-size:15px; font-weight:800; color:var(--ink); letter-spacing:-.04em}
+.shiv-brand span {display:grid; place-items:center; border-radius:12px; font-size:19px; width:37px; height:37px; background:var(--nav-selected); color:var(--nav-text)}
+.shiv-nav,.shiv-mobile nav {display:flex; flex-wrap:wrap; gap:3px; padding:5px; border-radius:999px; background:var(--surface); box-shadow:var(--shiv-shadow)}
+.shiv-nav a,.shiv-mobile nav a,.shiv-secondary a {display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 11px; border-radius:999px; color:var(--muted); white-space:nowrap; font-size:12px; font-weight:700; transition:background 180ms,color 180ms}
+.shiv-os :is(.shiv-nav,.shiv-mobile,.shiv-secondary) a[aria-current=page] {background:var(--nav-selected); color:var(--nav-text)}
+.shiv-os :is(.shiv-nav,.shiv-mobile,.shiv-secondary) a:not([aria-current]):hover {background:var(--elevated); color:var(--ink)}
+.shiv-actions {display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap}
+.shiv-actions :is(.command-trigger,.shiv-create,.shiv-server-link,.shiv-profile summary),.shiv-mobile summary {display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 11px; border:1px solid var(--line); border-radius:13px; background:var(--surface); color:var(--ink); font-size:12px; font-weight:750; cursor:pointer}
+.shiv-actions .shiv-create {background:var(--nav-selected); color:var(--nav-text)}
+.shiv-actions .shiv-create:disabled {opacity:.53; cursor:default}
+.shiv-actions .master-theme-control select {min-height:38px; max-width:84px}
+.shiv-server-link i,.shiv-health i {width:7px; height:7px; border-radius:50%; background:var(--shiv-sage)}
+.shiv-profile,.shiv-mobile {position:relative}
+.shiv-profile summary {width:40px; padding:0!important}
+.shiv-profile > div,.shiv-mobile nav {position:absolute; top:calc(100% + 8px); right:0; background:var(--elevated); border:1px solid var(--line); border-radius:13px; padding:9px; min-width:150px; box-shadow:var(--shiv-shadow)}
+.shiv-profile > div :is(strong,a,button) {display:block; padding:8px; color:var(--ink); width:100%; text-align:left}
+.shiv-profile button {background:transparent; border:0; cursor:pointer}
+.shiv-mobile {display:none}
+.shiv-secondary {display:flex; flex-wrap:wrap; justify-content:center; gap:4px; padding-top:10px}
+.shiv-secondary a {min-height:34px}
+.shiv-today {display:grid; gap:18px}
+.shiv-hero,.shiv-week,.shiv-card {position:relative; min-width:0; background:var(--surface); border-radius:24px; box-shadow:var(--shiv-shadow)}
+.shiv-hero {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:end; overflow:hidden; min-height:244px; padding:clamp(23px,4vw,49px)}
+.shiv-hero-copy,.shiv-focus {position:relative; z-index:1}
+.shiv-hero-copy h1 {max-width:700px; margin:9px 0 13px; font:800 clamp(36px,5vw,68px)/1.04 Manrope,system-ui,sans-serif; letter-spacing:-.078em; color:var(--ink)}
+.shiv-hero-copy p {margin:0; color:var(--muted); font-size:14px}
+.shiv-hero-copy .shiv-hero-date {font-weight:750}
+.shiv-health {display:inline-flex; align-items:center; gap:7px; margin-top:20px; padding:7px 11px; border-radius:30px; background:var(--elevated); color:var(--ink); font-size:12px; font-weight:700}
+.shiv-server-link i,.shiv-health[data-state=unknown] i {background:var(--muted)}
+.shiv-health:is([data-state=degraded],[data-state=unhealthy]) i {background:var(--shiv-amber)}
+.shiv-focus {min-width:168px; display:grid; gap:6px; padding:15px 18px; border-radius:17px; background:var(--elevated); box-shadow:var(--shiv-shadow)}
+.shiv-focus span,.shiv-focus small {font-size:12px; color:var(--muted)}
+.shiv-focus strong {font:800 42px/1 Manrope,system-ui,sans-serif; letter-spacing:-.075em}
+.shiv-focus progress {width:100%; height:6px; accent-color:var(--shiv-sage)}
+.shiv-orbit {position:absolute; inset:0 6% 0 auto; width:47%; pointer-events:none; opacity:.85; animation:shiv-settle 500ms ease-out both}
+.shiv-orbit i {position:absolute; top:var(--top); right:var(--right); width:62%; height:50%; border-radius:57% 43% 59% 41%/52% 60% 40% 48%; transform:rotate(-19deg); background:var(--shape); box-shadow:inset 0 3px 10px #ffffff32,0 8px 15px #35312118}
+.shiv-orbit i:nth-child(1){--top:47%;--right:0%;--shape:#c6c2b5}
+.shiv-orbit i:nth-child(2){--top:37%;--right:5%;--shape:#b0b8a7}
+.shiv-orbit i:nth-child(3){--top:28%;--right:10%;--shape:#d0c5a9}
+.shiv-orbit i:nth-child(4){--top:18%;--right:15%;--shape:var(--shiv-rose)}
+.shiv-orbit i:nth-child(5){--top:9%;--right:20%;--shape:var(--shiv-lavender)}
+.shiv-orbit i:nth-child(6){--top:0%;--right:25%;--shape:#f0ded5}
+[data-master-theme=dark] .shiv-orbit {opacity:.45}
+@keyframes shiv-settle {from{translate:0 10px;opacity:0}}
+.shiv-week,.shiv-card {padding:17px 19px}
+.shiv-week header,.shiv-card header,.shiv-card header div,.shiv-week header div {display:flex; align-items:center; gap:8px; justify-content:space-between}
+.shiv-today :is(.shiv-week,.shiv-card,.shiv-detail)>h2,.shiv-week h2,.shiv-card h2 {font-size:17px; font-weight:800; letter-spacing:-.035em; margin:0}
+.shiv-week header button,.shiv-card header a {display:grid; place-items:center; min-width:38px; min-height:38px; padding:0 8px; border:1px solid var(--line); border-radius:11px; background:var(--elevated); color:var(--ink); cursor:pointer}
+.shiv-days {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; margin-top:10px}
+.shiv-days button {display:grid; place-items:center; gap:3px; padding:9px 2px; border:0; background:var(--elevated); color:var(--ink); border-radius:14px; cursor:pointer; transition:background 180ms,color 180ms,transform 150ms}
+.shiv-days button:hover {transform:translateY(-2px)}
+.shiv-days button[aria-pressed=true] {background:var(--nav-selected); color:var(--nav-text)}
+.shiv-days button span {font-size:11px; opacity:.85}
+.shiv-days button strong {font-size:21px; letter-spacing:-.04em}
+.shiv-days button i {height:5px; width:5px; border-radius:50%}
+.shiv-days button i.is-done {background:var(--shiv-sage)}
+.shiv-day-grid {display:grid; grid-template-columns:1.22fr 1fr; gap:16px}
+.shiv-card ul {padding:0; margin:12px 0 0; list-style:none}
+.shiv-card li {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line)}
+.shiv-card li strong,.shiv-card li small {display:block}
+.shiv-card li time,.shiv-card li small,.shiv-empty {color:var(--muted)}
+.shiv-task-tag {border-radius:9px; background:var(--elevated); font-size:11px; padding:4px 7px}
+.shiv-detail>h2 {margin:9px 0 12px!important}
+@media(max-width:1270px){.shiv-header-row{flex-wrap:wrap}.shiv-nav{order:3;margin:auto}.shiv-actions{margin-left:auto}}
+@media(max-width:860px){.shiv-nav{display:none}.shiv-mobile{display:block}.shiv-mobile nav{left:0;right:auto;display:grid;width:min(265px,80vw);grid-template-columns:1fr 1fr}.shiv-actions .shiv-server-link,.shiv-actions kbd{display:none}.shiv-orbit{width:57%;right:0}}
+@media(max-width:560px){.shiv-header{padding-top:12px}.shiv-header-row{gap:7px}.shiv-actions{width:100%;justify-content:flex-start;margin-left:0}.shiv-header .master-theme-control{font-size:0}.shiv-actions .shiv-create{margin-left:auto}.shiv-hero{grid-template-columns:1fr;gap:16px}.shiv-orbit{width:65%;opacity:.2}.shiv-focus{width:max-content;min-width:140px}.shiv-day-grid{grid-template-columns:1fr}.shiv-week,.shiv-card{padding:13px}.shiv-days{gap:4px}.shiv-days button{border-radius:9px}.shiv-week h2{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.shiv-os :is(.shiv-orbit,.shiv-days button,.shiv-nav a,.shiv-secondary a){animation:none;transition:none;transform:none}}
+.shiv-header,.shiv-today {font-family:Manrope,system-ui,sans-serif}
+.shiv-header :is(button,select),.shiv-week button,.shiv-days button {font-family:inherit}
+.shiv-os .workspace-main>.review-banner {width:fit-content; padding:6px 11px; margin:0 0 14px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:none}
+.shiv-focus progress {appearance:none; border:0; border-radius:8px; background:var(--line); overflow:hidden}
+.shiv-focus progress::-webkit-progress-bar {background:var(--line)}
+.shiv-focus progress::-webkit-progress-value {background:var(--shiv-sage); border-radius:8px}
+.shiv-focus progress::-moz-progress-bar {background:var(--shiv-sage); border-radius:8px}
+@media(max-width:860px){.shiv-os .shiv-actions .shiv-server-link{display:none}}
+@media(max-width:420px){.shiv-actions .shiv-create span{display:none}}

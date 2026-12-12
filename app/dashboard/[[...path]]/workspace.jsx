@@ -1,12 +1,12 @@
 'use client';
 import SalesLeads from './sales-leads';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import dynamic from 'next/dynamic';
 import {useDashboardPreferences} from '../preferences';
 import {adminApi as api,jsonRequest} from '../../../lib/dashboard-client.mjs';
-import {ArrowRight,ArrowUpRight,Briefcase,ChevronRight,FileText,Folder,Inbox,Layers3,LayoutDashboard,LogOut,Plus,RefreshCw,Settings,ShieldCheck,List,X,FilmStrip} from './dashboard-icons';
+import {ArrowRight,ArrowUpRight,Briefcase,ChevronRight,FileText,Folder,Inbox,Layers3,LayoutDashboard,LogOut,Plus,RefreshCw,Settings,ShieldCheck,FilmStrip} from './dashboard-icons';
 import {dashboardGroups,draftPayload,sections as websiteSections,textValue} from '../../../lib/dashboard.mjs';
 import {Collection,Overview,RecordEditor} from './workspace-panels';
 import {appearanceVariables} from '../../../lib/dashboard-appearance.mjs';
@@ -17,7 +17,9 @@ import './master-design.css';
 import MasterThemeControl from '../master-theme';
 import './master-themes.css';
 import {AddContactDialog} from './crm-foundation';
-import MasterNavigation from './master-navigation';
+import ShivShell from './shiv-shell';
+import ShivToday from './shiv-today';
+import './shiv-os.css';
 import CommandPalette from './command-palette';
 
 
@@ -95,24 +97,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const sections=websiteSections;
   const approvals=section==='approvals';
   const router=useRouter();
-  const [menuOpen,setMenuOpen]=useState(false),[addingContact,setAddingContact]=useState(false);
-  const sidebarRef=useRef(null),menuRef=useRef(null);
-  useEffect(()=>{
-    if(!master||!menuOpen)return;
-    const previous=document.body.style.overflow;document.body.style.overflow='hidden';
-    [...sidebarRef.current.querySelectorAll('button,a')].find(el=>el.getClientRects().length>0&&!el.disabled)?.focus();
-    function trap(event){
-      if(event.key==='Escape'){setMenuOpen(false);return;}
-      if(event.key!=='Tab')return;
-      const items=[...sidebarRef.current.querySelectorAll('a,button')].filter(el=>!el.disabled&&el.getClientRects().length>0);
-      const first=items[0],last=items[items.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
-    }
-    document.addEventListener('keydown',trap);
-    return()=>{document.body.style.overflow=previous;document.removeEventListener('keydown',trap);menuRef.current?.focus();};
-  },[master,menuOpen]);
-  useEffect(()=>{const media=window.matchMedia('(min-width: 901px)');const close=()=>{if(media.matches)setMenuOpen(false);};media.addEventListener('change',close);return()=>media.removeEventListener('change',close);},[]);
+  const [addingContact,setAddingContact]=useState(false);
   const {appearance,setAppearance,commitAppearance,session,ready,error:preferencesError,refreshSession,clear}=useDashboardPreferences();
   const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(1);
   const [draft,setDraft]=useState(null),[detail,setDetail]=useState(null),[editorSection,setEditorSection]=useState(null),[dirty,setDirty]=useState(false),[categories,setCategories]=useState([]);
@@ -213,20 +198,31 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const title=sections[section].label;
   const addTarget=section==='overview'?'projects':section;
   const addLabel={projects:'Add project',experiences:'Add experience',types:'Add type'}[addTarget];
-  return <MasterNotificationProvider enabled={master&&ready&&Boolean(session.user)} refresh={refresh}><div className={`workspace glass-workspace${master?' master-workspace'+(menuOpen?' menu-open':''):''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>{master&&<a className="master-skip" href="#workspace-content">Skip to content</a>}<aside id="master-sidebar" ref={sidebarRef} className="workspace-sidebar" role={menuOpen?'dialog':undefined} aria-modal={menuOpen?true:undefined} aria-label="Workspace navigation">{master&&<button className="master-menu-close" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}><X size={24}/></button>}<Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link>{master?<MasterNavigation section={section} onNavigate={()=>setMenuOpen(false)}/>:(<nav aria-label="Dashboard" onClick={event=>{if(event.target.closest('a'))setMenuOpen(false);}}>{dashboardGroups.map(([group,keys])=><div className="master-nav-group" key={group}>{group&&<span className="sidebar-label caption-3">{group}</span>}{keys.map(key=>{const Icon=icons[key];const active=section===key||(key==='projects'&&projectSection)||(key==='forms'&&['crm','contacts','appointments'].includes(section));return <Link href={key==='overview'?'/dashboard':'/dashboard/'+key} key={key} aria-current={active?'page':undefined}><Icon size={master?20:18} aria-hidden="true"/><span>{sections[key].label}</span></Link>;})}</div>)}<div className="master-nav-group"><Link href="/dashboard/settings" aria-current={section==='settings'?'page':undefined}><Settings size={20} aria-hidden="true"/><span>Settings</span></Link></div></nav>)}<div className="sidebar-bottom">{master&&<a className="sidebar-website" href="https://shivpatel.in" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={15} aria-hidden="true"/></a>}<div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}catch(e){setError(e.message);}}}><LogOut size={17}/></button></div></div></aside>
-    <div className="workspace-body" inert={master&&menuOpen?true:undefined}>
-    <div className="workspace-topbar">
-      <div>
-        {master?<button className="master-menu-toggle" ref={menuRef} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="master-sidebar" onClick={()=>setMenuOpen(true)}><List size={24}/></button>:<><span>Workspace</span><ChevronRight size={13}/></>}
-        {!master&&<strong>{title}</strong>}
+  async function logout(){
+    try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}
+    catch(error){setError(error.message);}
+  }
+  return <MasterNotificationProvider enabled={master&&ready&&Boolean(session.user)} refresh={refresh}>
+    <div className={`workspace glass-workspace${master?' master-workspace shiv-os':''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>
+    {master?<a className="master-skip" href="#workspace-content">Skip to content</a>:
+      <aside className="workspace-sidebar" aria-label="Workspace navigation">
+        <Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link>
+        <nav aria-label="Dashboard">{dashboardGroups.map(([group,keys])=><div className="master-nav-group" key={group}>{group&&<span className="sidebar-label caption-3">{group}</span>}{keys.map(key=>{const Icon=icons[key];const active=section===key||(key==='projects'&&projectSection)||(key==='forms'&&['crm','contacts','appointments'].includes(section));return <Link href={key==='overview'?'/dashboard':'/dashboard/'+key} key={key} aria-current={active?'page':undefined}><Icon size={master?20:18} aria-hidden="true"/><span>{sections[key].label}</span></Link>;})}</div>)}<div className="master-nav-group"><Link href="/dashboard/settings" aria-current={section==='settings'?'page':undefined}><Settings size={20} aria-hidden="true"/><span>Settings</span></Link></div></nav>
+        <div className="sidebar-bottom"><div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17}/></button></div></div>
+      </aside>}
+    <div className="workspace-body">
+    {master?<ShivShell section={section} user={session.user} readOnly={readOnly||busy} onLogout={logout} onCreate={()=>startNew('projects')}>
+      <CommandPalette enabled={ready&&Boolean(session.user)&&!draft}/>
+      {ready&&session.user&&<MasterNotifications bell refresh={refresh} readOnly={readOnly}/>}
+      <MasterThemeControl/>
+    </ShivShell>:<div className="workspace-topbar">
+      <div><span>Workspace</span><ChevronRight size={13}/><strong>{title}</strong></div>
+      <div className="workspace-topbar-actions"><nav className="dashboard-switcher" aria-label="Dashboard switcher"><a href="https://dashboard.shivpatel.in">Control room</a><Link href="/dashboard" aria-current="page">Dashboard</Link></nav>
+        <a className="website-preview-link" href="/" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={14} aria-hidden="true"/></a>
       </div>
-      <div className="workspace-topbar-actions">{master&&<MasterThemeControl/>}{master&&ready&&session.user&&<MasterNotifications bell refresh={refresh} readOnly={readOnly}/>} {master&&<CommandPalette enabled={ready&&Boolean(session.user)&&!menuOpen&&!draft}/>}
-        {!master&&<nav className="dashboard-switcher" aria-label="Dashboard switcher"><a href="https://dashboard.shivpatel.in">Control room</a><Link href="/dashboard" aria-current="page">Dashboard</Link></nav>}
-        <a className="website-preview-link" href={master?'https://shivpatel.in':'/'} target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={14} aria-hidden="true"/></a>
-      </div>
-    </div>
+    </div>}
     <main className="workspace-main" id="workspace-content" tabIndex={-1}>
-      {!jobs&&<header className="workspace-heading">
+      {!jobs&&!(master&&section==='overview')&&<header className="workspace-heading">
         <h1>{title}</h1>
         {!funnyReels&&!management&&!approvals&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&!businessWorkspace&&!roadmapWorkspace&&!serverWorkspace&&!automationWorkspace&&<div className="heading-actions">
           <button className="button secondary" aria-label="Refresh workspace" disabled={!loaded||!ready||busy} onClick={()=>{refreshSession();setRefresh(n=>n+1);}}><RefreshCw size={15} className={!loaded?'spinning':''} aria-hidden="true"/><span>Refresh</span></button>
@@ -239,7 +235,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {activeError&&!draft&&<p className="feedback error" role="alert">{activeError}</p>}{notice&&!draft&&<p className="feedback notice" role="status">{notice}</p>}
       {(!loaded||!ready)&&<div className="workspace-loading" role="status" aria-busy="true"><div className="master-loading-bars" aria-hidden="true"><i/><i/><i/></div><span>Loading…</span></div>}
       {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
-      {master&&ready&&session.user&&section==='overview'&&<MasterOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly} stats={stats}/>}
+      {master&&ready&&session.user&&section==='overview'&&<ShivToday user={session.user} refresh={refresh}><MasterOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly} stats={stats}/></ShivToday>}
       {!master&&loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {master&&loaded&&ready&&section==='settings'&&<><MasterWidgetSettings/><MasterNotificationPreferences readOnly={readOnly}/></>}
       {loaded&&ready&&session.user&&!recordId&&['forms','crm'].includes(section)&&<SalesLeads refresh={refresh} readOnly={readOnly}/>}
