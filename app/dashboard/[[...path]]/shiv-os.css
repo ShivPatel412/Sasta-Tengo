@@ -25,8 +25,7 @@
 .shiv-brand {display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-size:15px; font-weight:800; color:var(--ink); letter-spacing:-.04em}
 .shiv-brand>span,.shiv-initials {display:grid; flex:none; place-items:center; border-radius:12px; font-size:17px; width:37px; height:37px; background:var(--nav-selected); color:var(--nav-text)}
 .shiv-sidebar>.shiv-brand {padding-inline:4px}
-.shiv-nav,.shiv-secondary {display:flex; gap:4px}
-.shiv-nav {flex-direction:column; overflow:auto; min-height:0; padding:3px; flex:1}
+.shiv-nav {display:flex; gap:4px; flex-direction:column; overflow:auto; min-height:0; padding:3px; flex:1}
 .shiv-nav a,.shiv-sidebar-toggle,.shiv-profile-link {display:flex; align-items:center; gap:10px; min-height:41px; width:100%; padding:0 10px; border:0; border-radius:12px; background:transparent; color:var(--ink); text-align:left; cursor:pointer; font:700 13px Manrope,system-ui,sans-serif}
 .shiv-nav a svg,.shiv-sidebar-toggle svg {flex:none}
 .shiv-sidebar[data-collapsed=true] :is(.shiv-rail-label) {display:none}
@@ -35,10 +34,18 @@
 .shiv-profile-link {padding:5px 4px; background:var(--elevated)}
 .shiv-profile-link .shiv-initials {width:32px; height:32px; font-size:12px}
 .shiv-sidebar-toggle:hover,.shiv-nav a:not([aria-current]):hover {background:var(--elevated)}
-.shiv-secondary {flex-wrap:wrap; min-width:0}
-.shiv-secondary a {display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 11px; border-radius:999px; color:var(--muted); white-space:nowrap; font-size:12px; font-weight:700; transition:background 180ms,color 180ms}
-.shiv-os :is(.shiv-nav,.shiv-secondary) a[aria-current=page] {background:var(--nav-selected); color:var(--nav-text)}
-.shiv-os .shiv-secondary a:not([aria-current]):hover {background:var(--surface); color:var(--ink)}
+.shiv-nav-row{display:flex;align-items:center;gap:2px;border-radius:12px}
+.shiv-nav-row>a{flex:1;min-width:0}
+.shiv-nav-row[data-active=true]{background:var(--nav-selected);color:var(--nav-text)}
+.shiv-nav-row[data-active=true]>a,.shiv-nav-row[data-active=true]>.shiv-submenu-toggle{color:inherit}
+.shiv-nav-row[data-active=true]>a:hover{background:transparent}
+.shiv-submenu-toggle{display:grid;place-items:center;flex:none;width:36px;min-height:41px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.shiv-submenu-toggle:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
+.shiv-submenu-toggle[aria-expanded=true]>svg{transform:rotate(90deg)}
+.shiv-submenu{margin:4px 0 5px 19px;padding:0 0 0 8px;border-inline-start:1px solid var(--line);list-style:none}
+.shiv-submenu a{min-height:36px;padding:4px 8px;border-radius:8px;color:var(--muted);font-size:12px}
+.shiv-submenu a[aria-current=page]{background:var(--elevated);color:var(--ink);font-weight:800}
+.shiv-sidebar[data-collapsed=true] :is(.shiv-submenu,.shiv-submenu-toggle){display:none}
 .shiv-actions {display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; margin-left:auto}
 .shiv-actions .shiv-logout,.shiv-mobile-toggle,.shiv-mobile-heading button {display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 9px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font-size:12px; font-weight:750; cursor:pointer}
 .shiv-actions .master-theme-control select {min-height:38px; max-width:84px}
@@ -97,11 +104,10 @@
   .shiv-sidebar{display:none}
   .shiv-mobile-toggle{display:inline-flex}
   .shiv-header-row{gap:7px}
-  .shiv-secondary{order:3;width:100%}
   .shiv-orbit{width:57%;right:0}
 }
 @media(max-width:560px){.shiv-header{padding-top:12px}.shiv-header-row{gap:7px}.shiv-header .master-theme-control{font-size:0}.shiv-hero{grid-template-columns:1fr;gap:16px}.shiv-orbit{width:65%;opacity:.2}.shiv-focus{width:max-content;min-width:140px}.shiv-day-grid{grid-template-columns:1fr}.shiv-week,.shiv-card{padding:13px}.shiv-days{gap:4px}.shiv-days button{border-radius:9px}.shiv-week h2{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.shiv-os :is(.shiv-orbit,.shiv-days button,.shiv-nav a,.shiv-secondary a){animation:none;transition:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.shiv-os :is(.shiv-orbit,.shiv-days button,.shiv-nav a){animation:none;transition:none;transform:none}}
 .shiv-header,.shiv-today {font-family:Manrope,system-ui,sans-serif}
 .shiv-header :is(button,select),.shiv-week button,.shiv-days button {font-family:inherit}
 .shiv-os .workspace-main>.review-banner {width:fit-content; padding:6px 11px; margin:0 0 14px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:none}

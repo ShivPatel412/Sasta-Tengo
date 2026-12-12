@@ -41,8 +41,6 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
   const [workspaces, setWorkspaces] = useState([]);
   const [publicProjects, setPublicProjects] = useState([]);
   const [availableTasks, setAvailableTasks] = useState([]);
-  const [filters, setFilters] = useState({ search: '', lifecycle: 'all', priority: 'all', scope: 'all' });
-  const [searchInput, setSearchInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -53,12 +51,11 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
 
   useEffect(() => {
     let active = true;
-    const qs = new URLSearchParams(filters);
     setLoading(true);
     setError('');
     Promise.all([
       api('project-workspace/overview'),
-      api(`project-workspace?${qs.toString()}`)
+      api('project-workspace')
     ]).then(([ov, list]) => {
       if (!active) return;
       setOverview(ov);
@@ -71,7 +68,7 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [filters, refresh, revision]);
+  }, [refresh, revision]);
 
   return (
     <DesignSurface>
@@ -111,41 +108,6 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
               New Project Workspace
             </Button>
           </div>
-
-          <form
-            className="md04-filters"
-            onSubmit={e => { e.preventDefault(); setFilters(c => ({ ...c, search: searchInput.trim() })); }}
-          >
-            <label className="md04-field">
-              Search
-              <input value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Title, category, repo..." />
-            </label>
-            <label className="md04-field">
-              Private lifecycle
-              <select value={filters.lifecycle} onChange={e => setFilters(c => ({ ...c, lifecycle: e.target.value }))}>
-                <option value="all">All states</option>
-                {LIFECYCLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
-            </label>
-            <label className="md04-field">
-              Priority
-              <select value={filters.priority} onChange={e => setFilters(c => ({ ...c, priority: e.target.value }))}>
-                <option value="all">All priorities</option>
-                <option value="high">High</option>
-                <option value="normal">Normal</option>
-                <option value="low">Low</option>
-              </select>
-            </label>
-            <label className="md04-field">
-              Scope
-              <select value={filters.scope} onChange={e => setFilters(c => ({ ...c, scope: e.target.value }))}>
-                <option value="all">All workspaces</option>
-                <option value="private">Private dev only</option>
-                <option value="published">Linked to portfolio record</option>
-              </select>
-            </label>
-            <Button type="submit" variant="secondary">Apply</Button>
-          </form>
 
           {error && <p className="feedback error" role="alert" style={{ marginTop: 10 }}>{error}</p>}
           {notice && <p className="feedback notice" role="status" style={{ marginTop: 10 }}>{notice}</p>}

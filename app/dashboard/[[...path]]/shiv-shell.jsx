@@ -8,7 +8,7 @@ import {Bell,Bot,Briefcase,CalendarDays,ChevronLeft,ChevronRight,FileText,FilmSt
 const groups = [
   ['Today',[['Overview','overview']]],
   ['Calendar',[['Calendar','calendar'],['Appointments','appointments']]],
-  ['Workspace',[['Tasks','tasks'],['Projects','projects'],['CRM','crm'],['Contacts','contacts'],['Forms','forms'],['Appointments','appointments']]],
+  ['Workspace',[['Tasks','tasks'],['CRM','crm'],['Contacts','contacts'],['Forms','forms']]],
   ['Portfolio',[['Projects','projects'],['Experience','experiences'],['Project types','types'],['GitHub imports','approvals']]],
   ['Server',[['Server Control','server']]],
   ['AI Lab',[['Model Lab','models'],['Knowledge Base','knowledge'],['Prompt Library','prompts']]],
@@ -41,8 +41,8 @@ function Profile({user,onLogout,onNotifications}) {
 }
 
 export default function ShivShell({section,user,onLogout,readOnly,notificationsReady}) {
-  const group = section==='projects'?groups[3]:groups.find(([,items])=>items.some(([,route])=>route===section));
-  const relatedPages=group?.[1].filter(([,route])=>route!==section)??[];
+  const activeGroup=groups.find(([,items])=>items.some(([,route])=>route===section))?.[0];
+  const [openGroup,setOpenGroup]=useState(activeGroup);
   const [collapsed,setCollapsed]=useState(false);
   const mobile=useRef(null),mobileButton=useRef(null),notificationButton=useRef(null);
   useEffect(()=>{
@@ -53,20 +53,39 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
     setCollapsed(next);
     try{localStorage.setItem(sidebarPreference,String(next));}catch{}
   }
-  function links(){
-    return groups.map(([label,[[,route]]],index)=>{
-      const Icon=moduleIcons[index]||Briefcase;
-      return <Link key={label} href={href(route)} title={label} aria-label={label}
-        aria-current={label===group?.[0]?'page':undefined} onClick={()=>mobile.current?.close()}>
-        <Icon size={19} aria-hidden="true"/><span className="shiv-rail-label">{label}</span>
-      </Link>;
+  function links(surface) {
+    return groups.map(([label,items],index)=>{
+      const Icon=moduleIcons[index];
+      const [,route]=items[0];
+      const hasChildren=items.length>1;
+      const expanded=hasChildren&&label===openGroup;
+      const submenuId=`shiv-${surface}-submenu-${route}`;
+      return <div className="shiv-nav-group" key={label}>
+        <div className="shiv-nav-row" data-active={label===activeGroup}>
+          <Link href={href(route)} title={label} aria-label={label}
+            aria-current={!hasChildren&&route===section?'page':undefined} onClick={()=>mobile.current?.close()}>
+            <Icon size={19} aria-hidden="true"/><span className="shiv-rail-label">{label}</span>
+          </Link>
+          {hasChildren&&<button type="button" className="shiv-submenu-toggle"
+            aria-controls={submenuId} aria-expanded={expanded} aria-label={`${label} submenu`}
+            onClick={()=>setOpenGroup(expanded?null:label)}>
+            <ChevronRight size={16} aria-hidden="true"/>
+          </button>}
+        </div>
+        {hasChildren&&<ul id={submenuId} className="shiv-submenu" hidden={!expanded}>
+          {items.map(([name,childRoute])=><li key={childRoute}>
+            <Link href={href(childRoute)} aria-current={childRoute===section?'page':undefined}
+              onClick={()=>mobile.current?.close()}>{name}</Link>
+          </li>)}
+        </ul>}
+      </div>;
     });
   }
   const brand=<Link href="/dashboard" className="shiv-brand" aria-label="Shiv OS home"><span aria-hidden="true">S</span><strong className="shiv-rail-label">Shiv OS</strong></Link>;
   return <>
     <aside className="shiv-sidebar" data-collapsed={collapsed}>
       {brand}
-      <nav id="shiv-main-menu" className="shiv-nav" aria-label="Shiv OS modules">{links()}</nav>
+      <nav id="shiv-main-menu" className="shiv-nav" aria-label="Shiv OS modules">{links('desktop')}</nav>
       <div className="shiv-sidebar-footer">
         <button type="button" className="shiv-sidebar-toggle" aria-expanded={!collapsed} aria-controls="shiv-main-menu"
           aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} title={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={toggle}>
@@ -77,7 +96,6 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
     <header className="shiv-header">
       <div className="shiv-header-row">
         <button ref={mobileButton} className="shiv-mobile-toggle" type="button" aria-label="Open main menu" aria-haspopup="dialog" onClick={()=>mobile.current.showModal()}><List size={21} aria-hidden="true"/></button>
-        {relatedPages.length>0&&<nav className="shiv-secondary" aria-label={group[0]+' pages'}>{relatedPages.map(([label,route])=><Link key={route} href={href(route)}>{label}</Link>)}</nav>}
         <div className="shiv-actions">
           {notificationsReady&&user&&<MasterNotifications bell buttonRef={notificationButton} readOnly={readOnly}/>}
           {user&&<button type="button" className="shiv-logout" aria-label="Log out" title="Log out" onClick={onLogout}><LogOut size={18} aria-hidden="true"/></button>}
@@ -87,7 +105,7 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
     </header>
     <dialog ref={mobile} className="shiv-mobile-menu" aria-label="Main menu" onClose={()=>mobileButton.current?.focus()}>
       <div className="shiv-mobile-heading">{brand}<button type="button" aria-label="Close main menu" onClick={()=>mobile.current.close()}><X size={20} aria-hidden="true"/></button></div>
-      <nav className="shiv-nav" aria-label="Shiv OS mobile modules">{links()}</nav>
+      <nav className="shiv-nav" aria-label="Shiv OS mobile modules">{links('mobile')}</nav>
     </dialog>
   </>;
 }
