@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {RefreshCw,Settings} from 'lucide-react';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
@@ -20,6 +20,7 @@ const v7Tabs=['Execution','Framing review','Logs'];
 const checkedTime=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'});
 const executionTabs=['Job Queue','Live Execution'];
 const logTabs=['Run History','System Logs'];
+const workerRefreshInterval=5000;
 export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=false,showLive=false}) {
   const tabs=v7?v7Tabs:studioTabs;
   const [tab,setTab]=useState(tabs[0]),[data,setData]=useState(null),[error,setError]=useState('');
@@ -32,6 +33,8 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
   const [executionTab,setExecutionTab]=useState(showLive?executionTabs[1]:executionTabs[0]),[logTab,setLogTab]=useState(logTabs[0]);
   const [activity,setActivity]=useState([]);
   const [liveSelection,setLiveSelection]=useState(null);
+  const statusRequest=useRef(null);
+  const liveExecution=tab==='Execution'&&executionTab==='Live Execution';
   const jobs=data?.jobs??[];
   const online=data?.online===true&&!error;
   const {unresolved,upcoming,kpis,startAvailable}=queueView(jobs,online);
@@ -39,27 +42,41 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
   const live=unresolved.find(job=>job.id===liveSelection)??current;
   const controlsDisabled=busy||intakeReadOnly;
   const act=(id,action)=>send({action,request_id:id});
+  const refreshWorker=useCallback(async (manual=false)=>{
+    if(manual)setRefreshing(true);
+    if(statusRequest.current)return;
+    const controller=new AbortController();
+    statusRequest.current=controller;
+    try{
+      const result=await adminApi('funny-reels',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
+      if(controller.signal.aborted)return;
+      setData(result);
+      setActivity(previous=>observeActivity(previous,result.jobs));
+      setNow(Date.now());
+      setError('');
+    }catch{
+      if(!controller.signal.aborted)setError('Could not refresh Gaming Studio.');
+    }finally{
+      if(statusRequest.current===controller){
+        statusRequest.current=null;
+        setRefreshing(false);
+      }
+    }
+  },[]);
+  useEffect(()=>()=>{
+    statusRequest.current?.abort();
+    statusRequest.current=null;
+  },[]);
+  useEffect(()=>{
+    if(!liveExecution)return;
+    void refreshWorker();
+    const timer=setInterval(refreshWorker,workerRefreshInterval);
+    return ()=>clearInterval(timer);
+  },[liveExecution,refreshWorker]);
   useEffect(()=>{
     if(reload===0)return;
     const controller=new AbortController();
-    let statusPending=false;
-    let publishingPending=false;
-    async function refresh(){
-      if(statusPending)return;
-      statusPending=true;
-      try{
-        const result=await adminApi('funny-reels',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
-        if(!controller.signal.aborted){setData(result);setActivity(previous=>observeActivity(previous,result.jobs));setNow(Date.now());setError('');}
-      }catch{
-        if(!controller.signal.aborted)setError('Could not refresh Gaming Studio.');
-      }finally{
-        statusPending=false;
-        if(!controller.signal.aborted)setRefreshing(false);
-      }
-    }
     async function refreshPublishing(){
-      if(publishingPending)return;
-      publishingPending=true;
       try{
         const snapshot=await adminApi('control-room',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
         if(!controller.signal.aborted){
@@ -68,18 +85,17 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
         }
       }catch{
         if(!controller.signal.aborted)setPublishing(previous=>({clips:previous?.clips??[],available:false}));
-      }finally{publishingPending=false;}
+      }
     }
-    refresh();
-    refreshPublishing();
-    return ()=>{controller.abort();};
+    void refreshPublishing();
+    return ()=>controller.abort();
   },[reload]);
   async function send(input){
     setBusy(true);setMessage('');
     try{
       const result=await adminApi('funny-reels',jsonRequest('POST',input));
       if(!input.action){setUrl('');setRights(false);setRequestId(null);}
-      setMessage((result.duplicate?'This video already has a job.':'Request confirmed.')+' Click Refresh status to see current progress.');
+      setMessage((result.duplicate?'This video already has a job.':'Request confirmed.')+(liveExecution?'':' Click Refresh status to see current progress.'));
     }catch(failure){
       setMessage(failure.message||'Request unavailable.');
     }finally{setBusy(false);}
@@ -93,10 +109,11 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
   }
   return <div className={tab==='Overview'?'gaming-studio gaming-studio-overview':'gaming-studio'}>
     <div className="gaming-row gaming-status">
-      <div><strong className="gaming-pill" data-online={data?.online===true}>{!data?'Status not loaded':data.online?'Worker feed current':'Worker feed unavailable'}</strong>
+      <div><strong className="gaming-pill" data-online={online}>{error?'Worker feed unavailable':!data?'Status not loaded':online?'Worker feed current':'Worker feed unavailable'}</strong>
       {data?.updated&&<span>Feed updated {date(data.updated)}</span>}</div>
-      <div><span className="gaming-meta">{refreshing?'Checking for updates…':now?'Checked '+checkedTime.format(new Date(now))+' IST':'Click Refresh status to load data.'}</span>
-      <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={()=>{setRefreshing(true);setReload(value=>value+1);}}>
+      <div><span className="gaming-meta">{refreshing?'Checking for updates…':now?'Checked '+checkedTime.format(new Date(now))+' IST':liveExecution?'Loading worker status…':'Click Refresh status to load data.'}</span>
+      {liveExecution&&<span className="gaming-meta">Auto-refresh every 5 sec</span>}
+      <button type="button" disabled={refreshing} aria-busy={refreshing} onClick={()=>{void refreshWorker(true);setReload(value=>value+1);}}>
         <RefreshCw size={16} aria-hidden="true"/>{refreshing?'Refreshing…':'Refresh status'}
       </button></div>
     </div>
@@ -134,7 +151,7 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
         onLive={id=>{setLiveSelection(id);setMessage('');setExecutionTab(executionTabs[1]);}}/>
       <QueuePanel upcoming={upcoming} loaded={Boolean(data)} online={online} disabled={controlsDisabled} onAction={act}/>
     </>}
-    {tab==='Execution'&&executionTab==='Live Execution'&&<LiveExecution job={live} unresolved={unresolved} onSelect={setLiveSelection} loaded={Boolean(data)} online={online} now={now}
+    {liveExecution&&<LiveExecution job={live} unresolved={unresolved} onSelect={setLiveSelection} loaded={Boolean(data)} online={online} now={now}
       events={activity} disabled={controlsDisabled} onAction={act} onHistory={()=>{setLogTab(logTabs[0]);setSelected(jobs[0]?.id??null);setTab('Logs');}}/>}
     {tab==='Overview'&&<>
       <section className="gaming-card gaming-overview-stats">
