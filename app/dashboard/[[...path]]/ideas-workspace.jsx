@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
 import './ideas-workspace.css';
+import IdeaChat from './idea-chat';
 
 const STAGES = ['saved', 'researching', 'on_hold', 'ready', 'converted', 'archived'];
 const PRIORITIES = ['low', 'normal', 'high'];
@@ -12,7 +13,6 @@ function splitCsv(text) {
 }
 
 export default function IdeaVaultWorkspace({ refresh, readOnly }) {
-  const [overview, setOverview] = useState(null);
   const [ideas, setIdeas] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -24,16 +24,6 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
   const [notice, setNotice] = useState('');
   const [showNew, setShowNew] = useState(false);
 
-  const [filters, setFilters] = useState({
-    search: '', stage: 'all', priority: 'all', category: '', collection: '', tag: '', date_from: '', date_to: ''
-  });
-
-  const [newForm, setNewForm] = useState({
-    title: '', description: '', category: '', collection_name: '', tagsText: '',
-    priority: 'normal', stage: 'saved', problem_statement: '', target_audience: '',
-    proposed_solution: '', business_opportunity: '', revisit_at: ''
-  });
-
   const [editForm, setEditForm] = useState(null);
   const [convForm, setConvForm] = useState({ provider: 'chatgpt', title: '', import_method: 'pasted', share_url: '', source_filename: '', content: '' });
   const [docForm, setDocForm] = useState({ title: '', filename: 'research-note.md', content_text: '', base64_data: null, mime_type: 'text/markdown', notes: '' });
@@ -44,30 +34,14 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
   const loadList = useCallback(async () => {
     setError('');
     try {
-      const qs = new URLSearchParams({
-        page: String(page),
-        limit: '15',
-        search: filters.search,
-        stage: filters.stage,
-        priority: filters.priority,
-        category: filters.category,
-        collection: filters.collection,
-        tag: filters.tag,
-        date_from: filters.date_from,
-        date_to: filters.date_to
-      });
-      const [ov, list] = await Promise.all([
-        api('ideas/overview'),
-        api(`ideas?${qs.toString()}`)
-      ]);
-      setOverview(ov);
+      const list = await api(`ideas?page=${page}&limit=15`);
       setIdeas(list.data || []);
       setTotal(Number(list.count || 0));
       setSelectedId(prev => prev || list.data?.[0]?.id || '');
     } catch (e) {
       setError(e.message);
     }
-  }, [page, filters]);
+  }, [page]);
 
   const loadDetail = useCallback(async id => {
     if (!id) { setDetail(null); setEditForm(null); return; }
@@ -89,37 +63,6 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
 
   useEffect(() => { loadList(); }, [loadList, refresh]);
   useEffect(() => { loadDetail(selectedId); }, [selectedId, loadDetail]);
-
-  async function createIdeaSubmit(event) {
-    event.preventDefault();
-    if (readOnly) return;
-    setBusy(true); setError(''); setNotice('');
-    try {
-      const res = await api('ideas', jsonRequest('POST', {
-        title: newForm.title,
-        description: newForm.description,
-        category: newForm.category,
-        collection_name: newForm.collection_name,
-        tags: splitCsv(newForm.tagsText),
-        priority: newForm.priority,
-        stage: newForm.stage,
-        problem_statement: newForm.problem_statement,
-        target_audience: newForm.target_audience,
-        proposed_solution: newForm.proposed_solution,
-        business_opportunity: newForm.business_opportunity,
-        revisit_at: newForm.revisit_at || null
-      }));
-      setShowNew(false);
-      setNewForm({ title: '', description: '', category: '', collection_name: '', tagsText: '', priority: 'normal', stage: 'saved', problem_statement: '', target_audience: '', proposed_solution: '', business_opportunity: '', revisit_at: '' });
-      setNotice('Idea created.');
-      await loadList();
-      setSelectedId(res.idea.id);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function saveIdeaSubmit(event) {
     event.preventDefault();
@@ -228,77 +171,30 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
     event.target.value = '';
   }
 
-  const m = overview?.metrics;
-
   return (
     <section className="md10-wrap" aria-label="Idea Vault workspace">
       {error && <p className="feedback error" role="alert">{error}</p>}
       {notice && <p className="feedback notice" role="status">{notice}</p>}
 
-      {m && (
-        <div className="md10-metrics" aria-label="Idea Vault metrics">
-          <div className="md10-metric"><span>Total ideas</span><strong>{m.total}</strong></div>
-          <div className="md10-metric"><span>Saved</span><strong>{m.saved}</strong></div>
-          <div className="md10-metric"><span>Researching</span><strong>{m.researching}</strong></div>
-          <div className="md10-metric"><span>On hold</span><strong>{m.on_hold}</strong></div>
-          <div className="md10-metric"><span>Ready</span><strong>{m.ready}</strong></div>
-          <div className="md10-metric"><span>Converted</span><strong>{m.converted}</strong></div>
-          <div className="md10-metric"><span>Due reminders</span><strong>{m.due_reminders}</strong></div>
-        </div>
-      )}
-
       <div className="md10-toolbar">
-        <button type="button" className="button primary" disabled={readOnly || busy} onClick={() => setShowNew(v => !v)}>
-          {showNew ? 'Close New Idea Form' : 'New Idea'}
+        <button type="button" className="button primary" disabled={readOnly || busy} onClick={() => setShowNew(v => !v)} aria-expanded={showNew}>
+          {showNew ? 'Close idea chat' : 'New idea'}
         </button>
-        <span className="su-muted">Showing {ideas.length} of {total} ideas</span>
       </div>
 
-      {showNew && (
-        <form className="md10-panel" onSubmit={createIdeaSubmit}>
-          <h3>Capture New Idea</h3>
-          <div className="md10-grid-2">
-            <div className="md10-field"><label htmlFor="new-idea-title">Title</label><input id="new-idea-title" required value={newForm.title} onChange={e => setNewForm({ ...newForm, title: e.target.value })} /></div>
-            <div className="md10-field"><label htmlFor="new-idea-cat">Category</label><input id="new-idea-cat" value={newForm.category} onChange={e => setNewForm({ ...newForm, category: e.target.value })} /></div>
-            <div className="md10-field"><label htmlFor="new-idea-col">Collection</label><input id="new-idea-col" value={newForm.collection_name} onChange={e => setNewForm({ ...newForm, collection_name: e.target.value })} /></div>
-            <div className="md10-field"><label htmlFor="new-idea-tags">Tags (comma separated)</label><input id="new-idea-tags" value={newForm.tagsText} onChange={e => setNewForm({ ...newForm, tagsText: e.target.value })} /></div>
-            <div className="md10-field">
-              <label htmlFor="new-idea-prio">Priority</label>
-              <select id="new-idea-prio" value={newForm.priority} onChange={e => setNewForm({ ...newForm, priority: e.target.value })}>
-                {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
-              </select>
-            </div>
-            <div className="md10-field"><label htmlFor="new-idea-revisit">Revisit Date</label><input id="new-idea-revisit" type="date" value={newForm.revisit_at} onChange={e => setNewForm({ ...newForm, revisit_at: e.target.value })} /></div>
-          </div>
-          <div className="md10-field"><label htmlFor="new-idea-desc">Description</label><textarea id="new-idea-desc" rows={2} value={newForm.description} onChange={e => setNewForm({ ...newForm, description: e.target.value })} /></div>
-          <div className="md10-grid-2">
-            <div className="md10-field"><label htmlFor="new-idea-prob">Problem Statement</label><textarea id="new-idea-prob" rows={2} value={newForm.problem_statement} onChange={e => setNewForm({ ...newForm, problem_statement: e.target.value })} /></div>
-            <div className="md10-field"><label htmlFor="new-idea-sol">Proposed Solution</label><textarea id="new-idea-sol" rows={2} value={newForm.proposed_solution} onChange={e => setNewForm({ ...newForm, proposed_solution: e.target.value })} /></div>
-          </div>
-          <button type="submit" className="button primary" disabled={busy || readOnly}>Save Idea</button>
-        </form>
-      )}
-
-      <div className="md10-filters" role="search" aria-label="Filter ideas">
-        <input aria-label="Search ideas" placeholder="Search ideas..." value={filters.search} onChange={e => { setPage(1); setFilters({ ...filters, search: e.target.value }); }} />
-        <select aria-label="Filter by stage" value={filters.stage} onChange={e => { setPage(1); setFilters({ ...filters, stage: e.target.value }); }}>
-          <option value="all">All stages</option>
-          {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select aria-label="Filter by priority" value={filters.priority} onChange={e => { setPage(1); setFilters({ ...filters, priority: e.target.value }); }}>
-          <option value="all">All priorities</option>
-          {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
-        </select>
-        <input aria-label="Filter by category" placeholder="Category..." value={filters.category} onChange={e => { setPage(1); setFilters({ ...filters, category: e.target.value }); }} />
-        <input aria-label="Filter by collection" placeholder="Collection..." value={filters.collection} onChange={e => { setPage(1); setFilters({ ...filters, collection: e.target.value }); }} />
-        <input aria-label="Filter by tag" placeholder="Tag..." value={filters.tag} onChange={e => { setPage(1); setFilters({ ...filters, tag: e.target.value }); }} />
-      </div>
-
+      {showNew && <IdeaChat onSaved={async idea => {
+        setPage(1);
+        setSelectedId(idea.id);
+        setTab('core');
+        setShowNew(false);
+        setNotice('Idea folder saved.');
+        if(page===1) await loadList();
+      }}/>}
       <div className="md10-layout">
         <div className="md10-panel">
-          <h3>Ideas</h3>
+          <h3>Idea folders</h3>
           {ideas.length === 0 ? (
-            <p className="su-muted">No ideas match your current filters.</p>
+            <p className="su-muted">No idea folders yet.</p>
           ) : (
             <div className="md10-list">
               {ideas.map(item => (
@@ -319,11 +215,11 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
               ))}
             </div>
           )}
-          <div className="md10-toolbar">
+          {total>15&&<div className="md10-toolbar">
             <button type="button" className="button secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Prev</button>
             <span>Page {page}</span>
-            <button type="button" className="button secondary" disabled={ideas.length < 15} onClick={() => setPage(p => p + 1)}>Next</button>
-          </div>
+            <button type="button" className="button secondary" disabled={page*15 >= total} onClick={() => setPage(p => p + 1)}>Next</button>
+          </div>}
         </div>
 
         <div className="md10-panel">

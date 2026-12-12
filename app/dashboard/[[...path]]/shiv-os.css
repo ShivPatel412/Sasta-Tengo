@@ -151,3 +151,13 @@
 .shiv-edit input[type=checkbox] {min-height:0}
 .shiv-edit form>div {display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 @media(max-width:540px){.shiv-calendar-grid{gap:3px}.shiv-panel .shiv-calendar-day{padding:3px;min-height:58px}.shiv-calendar-tags>span{font-size:0;min-height:4px;padding:0}.shiv-page-heading{align-items:start}}
+
+
+.shiv-profile-menu{position:relative;min-width:0}
+.shiv-profile-menu summary{list-style:none;min-height:44px;padding:5px 8px}
+.shiv-profile-menu summary::-webkit-details-marker{display:none}
+.shiv-profile-popover{position:absolute;z-index:20;inset:calc(100% + 8px) 0 auto auto;width:200px;display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 12px 32px #0002}
+.shiv-profile-popover :is(a,button,.master-theme-control){display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:38px;color:var(--ink);background:transparent;border:0;border-radius:6px;text-align:left;font:inherit}
+.shiv-profile-popover :is(a,button):hover{background:var(--elevated)}
+.shiv-profile-popover .master-theme-control select{margin-left:auto}
+@media(max-width:600px){.shiv-profile-menu summary strong{display:none}}

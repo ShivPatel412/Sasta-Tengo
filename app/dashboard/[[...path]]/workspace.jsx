@@ -14,7 +14,6 @@ import './workspace.css';
 import './glass.css';
 import './master.css';
 import './master-design.css';
-import MasterThemeControl from '../master-theme';
 import './master-themes.css';
 import {AddContactDialog} from './crm-foundation';
 import ShivShell from './shiv-shell';
@@ -24,7 +23,7 @@ import ShivToday from './shiv-today';
 
 
 import MasterNotificationPreferences from './master-notification-preferences';
-import MasterNotifications,{MasterNotificationProvider} from './master-notifications';
+import {MasterNotificationProvider} from './master-notifications';
 import MasterOverview,{MasterWidgetSettings} from './master-overview';
 
 import './project-approvals.css';
@@ -213,10 +212,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
         <div className="sidebar-bottom"><div className="owner-card"><span className="owner-avatar">SP</span><div><strong>{session.user?.name||'Shiv Patel'}</strong></div><button title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17}/></button></div></div>
       </aside>}
     <div className="workspace-body">
-    {master?<ShivShell section={section} user={session.user} readOnly={readOnly||busy} onLogout={logout} onCreate={()=>startNew('projects')}>
-      {ready&&session.user&&<MasterNotifications bell refresh={refresh} readOnly={readOnly}/>}
-      <MasterThemeControl/>
-    </ShivShell>:<div className="workspace-topbar">
+    {master?<ShivShell section={section} user={session.user} readOnly={readOnly} onLogout={logout} notificationsReady={ready}/>:<div className="workspace-topbar">
       <div><span>Workspace</span><ChevronRight size={13}/><strong>{title}</strong></div>
       <div className="workspace-topbar-actions"><nav className="dashboard-switcher" aria-label="Dashboard switcher"><a href="https://dashboard.shivpatel.in">Control room</a><Link href="/dashboard" aria-current="page">Dashboard</Link></nav>
         <a className="website-preview-link" href="/" target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={14} aria-hidden="true"/></a>

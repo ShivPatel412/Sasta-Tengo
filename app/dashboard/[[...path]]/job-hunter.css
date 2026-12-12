@@ -185,3 +185,14 @@
   .jobs-workspace.master-workspace .workspace-sidebar nav a{min-height:40px}
   .jobs-workspace.master-workspace .master-menu-close{top:20px;right:20px;background:var(--canvas);border-color:var(--jh-line);color:var(--jh-ink)}
 }
+
+
+.jh-summary .jh-stat{cursor:pointer;color:var(--jh-ink);background:transparent;border:1px solid var(--jh-line);border-radius:10px;padding:10px 14px;text-align:left;font:inherit}
+.jh-summary .jh-stat[aria-pressed=true]{border-color:var(--jh-accent);background:var(--jh-selected,var(--jh-surface))}
+.jh-summary .jh-stat:disabled{cursor:wait}
+.jh-summary{gap:8px}
+.job-hunter-dashboard .jh-tabs{gap:6px;padding-bottom:4px}
+.job-hunter-dashboard .jh-tabs button{border:1px solid transparent;border-radius:8px;padding:6px 10px;min-height:38px}
+.job-hunter-dashboard .jh-tabs button[aria-selected=true]{background:var(--jh-selected,var(--jh-surface));border-color:var(--jh-accent)}
+.jh-dialog textarea{width:100%;resize:vertical;font:inherit}
+.jh-header-actions{flex-wrap:wrap;justify-content:flex-end}

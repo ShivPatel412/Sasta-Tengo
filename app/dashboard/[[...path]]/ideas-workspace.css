@@ -239,3 +239,11 @@
   line-height: 1.45;
   color: var(--su-muted, inherit);
 }
+
+.idea-chat{margin-block:12px}
+.idea-chat-form{display:grid;gap:8px;margin-block:12px}
+.idea-chat-form textarea{width:100%;resize:vertical}
+.idea-chat-thread{list-style:none;padding:0;display:grid;gap:12px;max-height:45vh;overflow:auto}
+.idea-chat-thread li{border:1px solid var(--line);padding:12px;border-radius:10px;overflow-wrap:anywhere}
+.idea-chat-thread p{white-space:pre-wrap;margin:4px 0 0}
+.idea-chat summary{cursor:pointer}
