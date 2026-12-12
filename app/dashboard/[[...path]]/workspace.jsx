@@ -259,7 +259,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&session.user&&automationWorkspace&&<AutomationWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&section==='projects'&&!recordId&&<ProjectsWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&section==='experiences'&&!recordId&&<ExperienceWorkspace refresh={refresh} readOnly={readOnly}/>}
-      {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
+      {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} showLive={v7&&recordId==='live'} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
       {loaded&&ready&&approvals&&<ProjectApprovals readOnly={readOnly} local={local}/>}
       {loaded&&ready&&section==='settings'&&session.user&&<><MasterSettingsPanel refresh={refresh} readOnly={readOnly}/><WorkspaceSettings user={session.user} readOnly={readOnly}/></>}

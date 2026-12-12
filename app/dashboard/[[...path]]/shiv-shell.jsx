@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import MasterThemeControl from '../master-theme';
 import MasterNotifications from './master-notifications';
-import {Bell,Bot,Briefcase,CalendarDays,ChevronLeft,ChevronRight,FilmStrip,Folder,Layers3,LayoutDashboard,List,LogOut,Workflow,X} from './dashboard-icons';
+import {Bell,Bot,Briefcase,CalendarDays,ChevronLeft,ChevronRight,FileText,FilmStrip,Folder,Layers3,LayoutDashboard,List,LogOut,Workflow,X} from './dashboard-icons';
 
 const groups = [
   ['Today',[['Overview','overview']]],
@@ -13,11 +13,12 @@ const groups = [
   ['Server',[['Server Control','server']]],
   ['AI Lab',[['Model Lab','models'],['Knowledge Base','knowledge'],['Prompt Library','prompts']]],
   ['Studio',[['Gaming Studio','funny-reels'],['Gaming V7','gaming-v7']]],
-  ['More',[['Job Hunter','jobs'],['Notebook','ideas']]]
+  ['Job Hunter',[['Job Hunter','jobs']]],
+  ['Notebook',[['Notebook','ideas']]]
 ];
 const href = route => ({overview:'/dashboard',approvals:'/dashboard/projects/github',types:'/dashboard/projects/types'})[route] ?? '/dashboard/'+route;
 
-const moduleIcons=[LayoutDashboard,CalendarDays,Layers3,Folder,Workflow,Bot,FilmStrip,List];
+const moduleIcons=[LayoutDashboard,CalendarDays,Layers3,Folder,Workflow,Bot,FilmStrip,Briefcase,FileText];
 const sidebarPreference='shiv-os-sidebar-collapsed';
 
 function Profile({user,onLogout,onNotifications}) {
@@ -27,8 +28,8 @@ function Profile({user,onLogout,onNotifications}) {
   return <details ref={menu} className="shiv-profile-menu"
     onBlur={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))menu.current.open=false;}}
     onKeyDown={event=>{if(event.key==='Escape'&&menu.current.open){menu.current.open=false;trigger.current.focus();}}}>
-    <summary ref={trigger} className="shiv-profile-link" aria-label="My profile">
-      <span className="shiv-initials" aria-hidden="true">{initials}</span><strong>{user.name||'My profile'}</strong>
+    <summary ref={trigger} className="shiv-profile-link" aria-label="My profile" title={user.name||'My profile'}>
+      <span className="shiv-initials" aria-hidden="true">{initials}</span>
     </summary>
     <div className="shiv-profile-popover">
       <Link href="/dashboard/settings" onClick={()=>{menu.current.open=false;}}>Settings</Link>
@@ -40,7 +41,8 @@ function Profile({user,onLogout,onNotifications}) {
 }
 
 export default function ShivShell({section,user,onLogout,readOnly,notificationsReady}) {
-  const group = section==='projects'?groups[3]:section==='settings'?groups.at(-1):groups.find(([,items])=>items.some(([,route])=>route===section)) ?? groups[0];
+  const group = section==='projects'?groups[3]:groups.find(([,items])=>items.some(([,route])=>route===section));
+  const relatedPages=group?.[1].filter(([,route])=>route!==section)??[];
   const [collapsed,setCollapsed]=useState(false);
   const mobile=useRef(null),mobileButton=useRef(null),notificationButton=useRef(null);
   useEffect(()=>{
@@ -55,7 +57,7 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
     return groups.map(([label,[[,route]]],index)=>{
       const Icon=moduleIcons[index]||Briefcase;
       return <Link key={label} href={href(route)} title={label} aria-label={label}
-        aria-current={label===group[0]?'page':undefined} onClick={()=>mobile.current?.close()}>
+        aria-current={label===group?.[0]?'page':undefined} onClick={()=>mobile.current?.close()}>
         <Icon size={19} aria-hidden="true"/><span className="shiv-rail-label">{label}</span>
       </Link>;
     });
@@ -75,10 +77,9 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
     <header className="shiv-header">
       <div className="shiv-header-row">
         <button ref={mobileButton} className="shiv-mobile-toggle" type="button" aria-label="Open main menu" aria-haspopup="dialog" onClick={()=>mobile.current.showModal()}><List size={21} aria-hidden="true"/></button>
-        <nav className="shiv-secondary" aria-label={group[0]+' pages'}>{group[1].map(([label,route])=><Link key={route} href={href(route)} aria-current={route===section?'page':undefined}>{label}</Link>)}</nav>
+        {relatedPages.length>0&&<nav className="shiv-secondary" aria-label={group[0]+' pages'}>{relatedPages.map(([label,route])=><Link key={route} href={href(route)}>{label}</Link>)}</nav>}
         <div className="shiv-actions">
           {notificationsReady&&user&&<MasterNotifications bell buttonRef={notificationButton} readOnly={readOnly}/>}
-          <Link href="/dashboard/server" className="shiv-server-link" aria-label="Server health"><i aria-hidden="true"/> Server</Link>
           {user&&<button type="button" className="shiv-logout" aria-label="Log out" title="Log out" onClick={onLogout}><LogOut size={18} aria-hidden="true"/></button>}
           <Profile user={user} onLogout={onLogout} onNotifications={()=>notificationButton.current?.click()}/>
         </div>

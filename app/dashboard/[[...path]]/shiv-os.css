@@ -33,7 +33,6 @@
 .shiv-sidebar[data-collapsed=true] :is(.shiv-nav a,.shiv-sidebar-toggle,.shiv-profile-link) {justify-content:center;padding-inline:0}
 .shiv-sidebar-footer {display:grid; gap:6px; margin-top:auto}
 .shiv-profile-link {padding:5px 4px; background:var(--elevated)}
-.shiv-profile-link strong {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .shiv-profile-link .shiv-initials {width:32px; height:32px; font-size:12px}
 .shiv-sidebar-toggle:hover,.shiv-nav a:not([aria-current]):hover {background:var(--elevated)}
 .shiv-secondary {flex-wrap:wrap; min-width:0}
@@ -41,11 +40,9 @@
 .shiv-os :is(.shiv-nav,.shiv-secondary) a[aria-current=page] {background:var(--nav-selected); color:var(--nav-text)}
 .shiv-os .shiv-secondary a:not([aria-current]):hover {background:var(--surface); color:var(--ink)}
 .shiv-actions {display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; margin-left:auto}
-.shiv-actions :is(.shiv-create,.shiv-server-link,.shiv-logout),.shiv-mobile-toggle,.shiv-mobile-heading button {display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 9px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font-size:12px; font-weight:750; cursor:pointer}
-.shiv-actions .shiv-create {background:var(--nav-selected); color:var(--nav-text)}
-.shiv-actions .shiv-create:disabled {opacity:.53; cursor:default}
+.shiv-actions .shiv-logout,.shiv-mobile-toggle,.shiv-mobile-heading button {display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 9px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font-size:12px; font-weight:750; cursor:pointer}
 .shiv-actions .master-theme-control select {min-height:38px; max-width:84px}
-.shiv-server-link i,.shiv-health i {width:7px; height:7px; border-radius:50%; background:var(--shiv-sage)}
+.shiv-health i {width:7px; height:7px; border-radius:50%; background:var(--shiv-sage)}
 .shiv-mobile-toggle {display:none}
 .shiv-mobile-menu {inset:0 auto 0 0; margin:0; width:min(264px,calc(100% - 24px)); max-height:100dvh; height:100dvh; padding:12px; border:0; background:var(--surface); color:var(--ink)}
 .shiv-mobile-menu[open] {display:flex; flex-direction:column; gap:16px}
@@ -59,7 +56,7 @@
 .shiv-hero-copy p {margin:0; color:var(--muted); font-size:14px}
 .shiv-hero-copy .shiv-hero-date {font-weight:750}
 .shiv-health {display:inline-flex; align-items:center; gap:7px; margin-top:20px; padding:7px 11px; border-radius:30px; background:var(--elevated); color:var(--ink); font-size:12px; font-weight:700}
-.shiv-server-link i,.shiv-health[data-state=unknown] i {background:var(--muted)}
+.shiv-health[data-state=unknown] i {background:var(--muted)}
 .shiv-health:is([data-state=degraded],[data-state=unhealthy]) i {background:var(--shiv-amber)}
 .shiv-focus {min-width:168px; display:grid; gap:6px; padding:15px 18px; border-radius:17px; background:var(--elevated); box-shadow:var(--shiv-shadow)}
 .shiv-focus span,.shiv-focus small {font-size:12px; color:var(--muted)}
@@ -112,7 +109,6 @@
 .shiv-focus progress::-webkit-progress-bar {background:var(--line)}
 .shiv-focus progress::-webkit-progress-value {background:var(--shiv-sage); border-radius:8px}
 .shiv-focus progress::-moz-progress-bar {background:var(--shiv-sage); border-radius:8px}
-@media(max-width:860px){.shiv-os .shiv-actions .shiv-server-link{display:none}}
 @media(max-width:540px){.shiv-actions :is(.shiv-create,.shiv-logout) span{display:none}}
 .shiv-planner,.shiv-money {display:grid;gap:16px;font-family:Manrope,system-ui,sans-serif}
 .shiv-page-heading {display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;padding:5px 0}
@@ -154,10 +150,9 @@
 
 
 .shiv-profile-menu{position:relative;min-width:0}
-.shiv-profile-menu summary{list-style:none;min-height:44px;padding:5px 8px}
+.shiv-profile-menu summary{list-style:none;min-height:44px;min-width:44px;justify-content:center;padding:5px}
 .shiv-profile-menu summary::-webkit-details-marker{display:none}
 .shiv-profile-popover{position:absolute;z-index:20;inset:calc(100% + 8px) 0 auto auto;width:200px;display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 12px 32px #0002}
 .shiv-profile-popover :is(a,button,.master-theme-control){display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:38px;color:var(--ink);background:transparent;border:0;border-radius:6px;text-align:left;font:inherit}
 .shiv-profile-popover :is(a,button):hover{background:var(--elevated)}
 .shiv-profile-popover .master-theme-control select{margin-left:auto}
-@media(max-width:600px){.shiv-profile-menu summary strong{display:none}}

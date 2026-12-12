@@ -263,3 +263,5 @@
   .gaming-intake-controls{grid-template-columns:minmax(0,1fr) 44px}
   .gaming-intake-controls input{grid-column:1/-1}
 }
+
+.gaming-overview-links{display:flex;flex-wrap:wrap;gap:8px}

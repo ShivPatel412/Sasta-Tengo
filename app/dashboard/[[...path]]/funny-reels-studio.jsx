@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import Link from 'next/link';
 import {RefreshCw,Settings} from 'lucide-react';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {gamingSnapshot} from '../../../lib/gaming-studio.mjs';
@@ -19,7 +20,7 @@ const v7Tabs=['Execution','Framing review','Logs'];
 const checkedTime=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'});
 const executionTabs=['Job Queue','Live Execution'];
 const logTabs=['Run History','System Logs'];
-export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=false}) {
+export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=false,showLive=false}) {
   const tabs=v7?v7Tabs:studioTabs;
   const [tab,setTab]=useState(tabs[0]),[data,setData]=useState(null),[error,setError]=useState('');
   const [reload,setReload]=useState(0),[now,setNow]=useState(null),[selected,setSelected]=useState(null);
@@ -28,7 +29,7 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
   const [refreshing,setRefreshing]=useState(false),[publishing,setPublishing]=useState(null);
   const [reelCategory,setReelCategory]=useState('Draft');
   const [captionMode,setCaptionMode]=useState('automatic');
-  const [executionTab,setExecutionTab]=useState(executionTabs[0]),[logTab,setLogTab]=useState(logTabs[0]);
+  const [executionTab,setExecutionTab]=useState(showLive?executionTabs[1]:executionTabs[0]),[logTab,setLogTab]=useState(logTabs[0]);
   const [activity,setActivity]=useState([]);
   const [liveSelection,setLiveSelection]=useState(null);
   const jobs=data?.jobs??[];
@@ -114,7 +115,7 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
           <div className="gaming-intake-controls">
           <input id="gaming-source" type="url" required maxLength={500} value={url} disabled={controlsDisabled}
             placeholder="https://www.youtube.com/watch?v=…" onChange={event=>{setUrl(event.target.value);setRequestId(null);}}/>
-          <button disabled={busy||readOnly||!rights||!url.trim()}>{busy?'Submitting…':startAvailable?'Start Processing':'Add to Queue'}</button>
+          <button disabled={controlsDisabled||!rights||!url.trim()}>{busy?'Submitting…':startAvailable?'Start Processing':'Add to Queue'}</button>
           <button type="button" className="gaming-settings-button" popoverTarget="gaming-processing-settings"
             aria-label="Processing settings" title="Processing settings"><Settings size={16} aria-hidden="true"/></button>
           </div>
@@ -136,7 +137,14 @@ export default function FunnyReelsStudio({readOnly,intakeReadOnly=readOnly,v7=fa
     {tab==='Execution'&&executionTab==='Live Execution'&&<LiveExecution job={live} unresolved={unresolved} onSelect={setLiveSelection} loaded={Boolean(data)} online={online} now={now}
       events={activity} disabled={controlsDisabled} onAction={act} onHistory={()=>{setLogTab(logTabs[0]);setSelected(jobs[0]?.id??null);setTab('Logs');}}/>}
     {tab==='Overview'&&<>
-      <section className="gaming-card gaming-overview-stats"><h2>Overview</h2><dl className="gaming-v71-grid">
+      <section className="gaming-card gaming-overview-stats">
+        <div className="gaming-row">
+          <h2>Overview</h2>
+          <div className="gaming-overview-links">
+            <Link className="button primary" href="/dashboard/gaming-v7">Add a video</Link>
+            <Link className="button secondary" href="/dashboard/gaming-v7/live">Live execution</Link>
+          </div>
+        </div><dl className="gaming-v71-grid">
         {Object.entries({active:'Active jobs',completed:'Completed jobs',held:'Failed or held',highlights:'Highlights',rendered:'Rendered',approved:'Quality approved'})
           .map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data?.counts[key]??'Unavailable'}</dd></div>)}
         <div><dt>Instagram delivery</dt><dd>Disabled</dd></div><div><dt>YouTube delivery</dt><dd>Disabled</dd></div>

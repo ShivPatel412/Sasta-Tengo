@@ -13,6 +13,7 @@ export default async function DashboardPage({ params }) {
   if (path[0]==='projects'&&['github','types'].includes(path[1])) {
     return <Dashboard key={path.join('/')} section={path[1]==='github'?'approvals':'types'} master={isMasterDashboard()} local={isLocalMaster()} />;
   }
-  if (path.length===2&&!['projects','experiences','contacts','appointments','forms','jobs'].includes(path[0])) notFound();
+  const liveExecution = path[0]==='gaming-v7'&&path[1]==='live';
+  if (path.length===2&&!liveExecution&&!['projects','experiences','contacts','appointments','forms','jobs'].includes(path[0])) notFound();
   return <Dashboard key={path.join('/')} section={path[0] || 'overview'} recordId={path[1]} master={isMasterDashboard()} local={isLocalMaster()} />;
 }
