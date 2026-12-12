@@ -87,15 +87,8 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
           </section>
         )}
 
-        <Card
-          title="Private Development Workspaces"
-          description="Separate private engineering lifecycle (planning, active dev, testing, on hold, completed, archived), phases, milestones, architecture docs, and tracked task time from published public portfolio projects."
-        >
+        <Card title="Private workspaces">
           <div className="md04-toolbar" style={{ marginBottom: 12 }}>
-            <div className="md04-badges">
-              <Status tone="info">Public portfolio entries remain isolated from private lifecycle changes</Status>
-              <Link className="text-link" href="/dashboard/projects/github">Open GitHub Sync Approvals</Link>
-            </div>
             <Button
               variant="primary"
               disabled={readOnly}
@@ -193,7 +186,7 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
         </Card>
 
         {overview?.recent_events?.length > 0 && (
-          <Card title="Recent Private Project Events" description="Chronological audit trail of workspace, phase, milestone, and documentation revisions.">
+          <Card title="Project activity">
             <div className="md04-grid">
               {overview.recent_events.slice(0, 6).map(ev => (
                 <div className="md04-box" key={ev.id}>
@@ -606,7 +599,7 @@ function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOn
           <section className="md04-box">
             <h3>GitHub Importer Drafts & Revision Sync</h3>
             {detail.github_drafts.length === 0 ? (
-              <p className="su-muted">No matching automation drafts in queue. Existing n8n workflows remain disabled/untriggered.</p>
+              <p className="su-muted">No matching automation drafts.</p>
             ) : detail.github_drafts.map(d => (
               <div key={d.id} className="md04-toolbar">
                 <div>

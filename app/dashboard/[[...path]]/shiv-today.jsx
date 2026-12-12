@@ -55,7 +55,7 @@ export default function ShivToday({user,refresh,children}){
       <div className="shiv-hero-copy">
         <p className="shiv-hero-date">{shivDate.format(now)}</p>
         <h1 id="shiv-greeting">{greetingAt(now)}, {user?.name?.trim().split(/\s+/)[0]||'Shiv'}.</h1>
-        <p>{selected===today?'Your day at a glance.':'Your schedule and tasks for '+shivDate.format(displayDay(selected))+'.'}</p>
+        {selected!==today&&<p>{shivDate.format(displayDay(selected))}</p>}
         <Link href="/dashboard/server" className="shiv-health" data-state={status??'unknown'}><i aria-hidden="true"/>{status==='healthy'?'Server healthy':status==='degraded'?'Server degraded':status==='unhealthy'?'Server unhealthy':'Health unavailable'}</Link>
       </div>
       <div className="shiv-orbit" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>

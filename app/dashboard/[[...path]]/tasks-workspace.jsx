@@ -323,7 +323,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         {notice && <p className="feedback notice" role="status">{notice}</p>}
 
         {['list', 'kanban', 'calendar'].includes(view) && (
-          <Card title="Search, filter & presets" description="Filter across task titles, linked projects, CRM leads, dependencies, and date ranges.">
+          <Card title="Filters">
             <form
               className="md03-filters"
               onSubmit={e => {
@@ -463,7 +463,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         {loading && <State kind="loading">Loading task workspace…</State>}
 
         {!loading && view === 'list' && (
-          <Card title={`Tasks (${count})`} description="Detailed task list with checklists, dependencies, links, and focus timers.">
+          <Card title={`Tasks (${count})`}>
             {tasks.length === 0 ? (
               <State kind="empty">No tasks match the current filters.</State>
             ) : (
@@ -519,7 +519,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         )}
 
         {!loading && view === 'kanban' && (
-          <Card title={`Kanban Pipeline (${tasks.length})`} description="Drag cards or use keyboard step buttons / stage dropdown. Blocked dependencies prevent moving directly to Done.">
+          <Card title={`Kanban Pipeline (${tasks.length})`} description="Blocked tasks can’t move to Done.">
             {truncated && <p className="feedback error" role="status">Showing first 500 matching tasks. Narrow filters to view specific items.</p>}
             <div className="md03-kanban">
               {STAGES.map(([stageKey, stageLabel], idx) => {
@@ -636,7 +636,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         )}
 
         {!loading && view === 'analytics' && analytics && (
-          <Card title="Productivity Analytics (30 days)" description="Database-backed completion trends, distribution, time tracked vs estimated, and workload.">
+          <Card title="Productivity Analytics (30 days)">
             <div className="md03-analytics-grid">
               <div className="md03-subbox">
                 <h3>Status Distribution</h3>
@@ -678,7 +678,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         )}
 
         {!loading && view === 'reminders' && reminders && (
-          <Card title="Due & Overdue Task Reminders" description="Safe-mode notification integration. Real external email delivery remains disabled.">
+          <Card title="Due & Overdue Task Reminders" description="External email is disabled.">
             <div className="md03-meta-row" style={{ marginBottom: 12 }}>
               <Status tone="warning">Auto-scheduler: Disabled</Status>
               <Status tone={reminders.real_delivery_enabled ? 'info' : 'neutral'}>

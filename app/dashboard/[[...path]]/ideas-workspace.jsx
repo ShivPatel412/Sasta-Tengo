@@ -328,7 +328,7 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
 
         <div className="md10-panel">
           {!detail || !editForm ? (
-            <p className="su-muted">Select an idea or capture a new concept to inspect research, AI threads, and roadmaps.</p>
+            <p className="su-muted">Select an idea or create one.</p>
           ) : (
             <>
               <div className="md10-toolbar">

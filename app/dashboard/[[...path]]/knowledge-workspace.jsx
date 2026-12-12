@@ -380,7 +380,7 @@ export default function KnowledgeBaseWorkspace({ refresh, readOnly }) {
 
             <div className="md11-panel">
               {!detail || !editDoc ? (
-                <p className="su-muted">Select a document to view sanitized Markdown, links, or version history.</p>
+                <p className="su-muted">Select a document.</p>
               ) : (
                 <>
                   <div className="md11-toolbar">

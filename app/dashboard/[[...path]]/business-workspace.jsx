@@ -193,7 +193,7 @@ export default function BusinessWorkspace({ refresh, readOnly }) {
 
         <div className="md10-panel">
           {!detail ? (
-            <p className="su-muted">Select a business workspace to track financials, offerings, goals, or CRM clients.</p>
+            <p className="su-muted">Select a business workspace.</p>
           ) : (
             <>
               <h3>{detail.business.name}</h3>

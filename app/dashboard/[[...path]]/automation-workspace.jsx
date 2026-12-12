@@ -186,7 +186,7 @@ export default function AutomationWorkspace({ refresh, readOnly }) {
 
       {tab === 'n8n-history' && (
         <div className="md10-list">
-          <p className="su-muted">Read-only recent n8n execution snapshot, not complete historical coverage. No execution payloads or retry actions.</p>
+          <p className="su-muted">Recent read-only n8n snapshot.</p>
           <div className="md10-filters" role="search">
             <input aria-label="Search n8n history" placeholder="Search name or execution ID" value={recentFilter.search} onChange={e=>setRecentFilter({...recentFilter,search:e.target.value})}/>
             <select aria-label="Filter n8n status" value={recentFilter.status} onChange={e=>setRecentFilter({...recentFilter,status:e.target.value})}>

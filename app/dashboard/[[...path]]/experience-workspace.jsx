@@ -78,7 +78,7 @@ export default function ExperienceWorkspace({ refresh = 0, readOnly = false }) {
           </section>
         )}
 
-        <Card title="Career Management, Skills, Achievements & Export" description="Chronological career timeline, structured achievements/certifications/references, portfolio preview controls, and CSV/JSON exports preserving public experience contracts.">
+        <Card title="Career overview">
           <div className="md05-toolbar" style={{ marginBottom: 12 }}>
             <div className="md05-tabs" role="tablist">
               {[

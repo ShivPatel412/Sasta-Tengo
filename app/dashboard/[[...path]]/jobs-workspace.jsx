@@ -147,7 +147,7 @@ export default function JobsWorkspace({ refresh = 0, readOnly = false }) {
         {loading && !data && <State kind="loading">Loading Job Hunter workspace…</State>}
 
         {data && ['list', 'kanban'].includes(view) && (
-          <Card title="Search & Filter Applications" description="Track manual and sourced job applications cleanly. Real email/application sending stays disabled.">
+          <Card title="Filters" description="Email and application sending are disabled.">
             <form className="md08-filters" onSubmit={e => { e.preventDefault(); setFilters(c => ({ ...c, search: searchInput.trim() })); }}>
               <label className="md08-field">
                 Search
@@ -207,7 +207,7 @@ export default function JobsWorkspace({ refresh = 0, readOnly = false }) {
         )}
 
         {data && view === 'kanban' && (
-          <Card title="Application Tracker Kanban (8 Stages)" description="Drag cards or use stage selector / step buttons to persist transitions cleanly.">
+          <Card title="Application board" description="Drag cards or use stage selector / step buttons to persist transitions cleanly.">
             <div className="md08-kanban">
               {STAGES.map(([stKey, stLabel], idx) => {
                 const colJobs = data.jobs.filter(j => j.stage === stKey);
@@ -282,7 +282,7 @@ export default function JobsWorkspace({ refresh = 0, readOnly = false }) {
 
         {data && view === 'analytics' && (
           <div className="md08-grid">
-            <Card title="Application Analytics" description="Database-backed pipeline distribution, response rate, and interview outcomes.">
+            <Card title="Application Analytics">
               <div className="md08-metric" style={{ marginBottom: 8 }}><span>Response Rate</span><strong>{data.analytics.response_rate_pct !== null ? `${data.analytics.response_rate_pct}%` : 'Unavailable (no applications submitted)'}</strong></div>
               {Object.entries(data.analytics.stage_distribution).map(([st, cnt]) => (
                 <div className="md08-toolbar" key={st}><span>{STAGE_LABELS[st] || st}</span><strong>{cnt}</strong></div>

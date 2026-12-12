@@ -870,7 +870,6 @@ export default function SalesLeads({
     <DesignSurface>
       <Card
         title="Sales pipeline"
-        description="Manage project opportunities, contact associations, and conversion progress."
       >
         <div className="sales-actions">
           <Button

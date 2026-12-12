@@ -19,7 +19,6 @@ import './master-themes.css';
 import {AddContactDialog} from './crm-foundation';
 import ShivShell from './shiv-shell';
 import ShivToday from './shiv-today';
-import './shiv-os.css';
 
 
 
@@ -30,6 +29,8 @@ import MasterOverview,{MasterWidgetSettings} from './master-overview';
 
 import './project-approvals.css';
 import './job-hunter.css';
+import './shiv-os.css';
+import './shiv-modules.css';
 
 const ManagementPanels=dynamic(()=>import('./management-panels'));
 const AppearanceSettings=dynamic(()=>import('./appearance-settings'));
@@ -235,7 +236,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {readOnly&&loaded&&ready&&<div className="review-banner"><ShieldCheck size={18} aria-hidden="true"/><strong>Review mode · Editing disabled</strong></div>}
       {activeError&&!draft&&<p className="feedback error" role="alert">{activeError}</p>}{notice&&!draft&&<p className="feedback notice" role="status">{notice}</p>}
       {(!loaded||!ready)&&<div className="workspace-loading" role="status" aria-busy="true"><div className="master-loading-bars" aria-hidden="true"><i/><i/><i/></div><span>Loading…</span></div>}
-      {loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
+      {!master&&loaded&&ready&&projectSection&&<nav className="project-section-tabs" aria-label="Project sections"><Link href="/dashboard/projects" aria-current={section==='projects'?'page':undefined}>Projects</Link><Link href="/dashboard/projects/types" aria-current={section==='types'?'page':undefined}>Types</Link><Link href="/dashboard/projects/github" aria-current={section==='approvals'?'page':undefined}>GitHub Sync</Link></nav>}
       {ready&&session.user&&section==='calendar'&&<ShivCalendar user={session.user}/>}
       {ready&&session.user&&section==='money'&&<ShivMoney user={session.user}/>}
       {master&&ready&&session.user&&section==='overview'&&<ShivToday user={session.user} refresh={refresh}><MasterOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly} stats={stats}/></ShivToday>}
