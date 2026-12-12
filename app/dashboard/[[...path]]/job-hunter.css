@@ -44,11 +44,15 @@
 .jh-search{display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--jh-muted)}
 .jh-search input{width:100%;min-width:0;height:40px;border:0;background:transparent;color:var(--jh-ink);font-size:14px}
 .jh-search input::placeholder{color:var(--jh-muted)}
-.jh-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.jh-filter-panel{margin-top:10px;font-size:13px}
+.jh-filter-panel summary{width:max-content;cursor:pointer;color:var(--jh-accent);padding-block:6px}
+.jh-filter-panel form>.jh-button{margin-top:10px}
+.jh-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .jh-filters label{min-width:0;color:var(--jh-muted);font-size:12px}
 .jh-filters label>span{display:block;margin-bottom:4px}
 .job-hunter-dashboard select{max-width:100%;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--jh-card);color:var(--jh-ink);font-size:13px}
-.jh-filters select{width:100%;min-width:0}
+.jh-filters :is(input,select){width:100%;min-width:0}
+.jh-filters input{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--jh-card);color:var(--jh-ink);font-size:13px}
 .jh-results-label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 12px;color:var(--jh-muted);font-size:12px;border-bottom:1px solid var(--jh-line)}
 .jh-results-label button{border:0;background:transparent;color:var(--jh-accent);text-decoration:underline;min-height:32px}
 .jh-job-list{padding:8px;display:grid;gap:4px}

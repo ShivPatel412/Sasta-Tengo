@@ -44,3 +44,16 @@ test('idea chat validates generated notes and reports missing configuration', as
   };
   assert.deepEqual(await ideaChat(messages,true,{env,send}),notes);
 });
+
+test('location and role match separate columns and combine with score, source and job group', async () => {
+  const url = new URL(jobsQuery({location:'  India ',role:' Developer ',source:'rss',match:'moderate',group:'review'}),'https://example.invalid');
+  assert.deepEqual(Object.fromEntries(url.searchParams), {page:'1',limit:'6',source:'rss',location:'India',role:'Developer',group:'review',score_min:'60',score_max:'79'});
+  const local = createLocalJobHunter({run:async (sql,values) => {
+    assert.match(sql,/strpos\(lower\(coalesce\(j\.location,/);
+    assert.match(sql,/strpos\(lower\(j\.title\)/);
+    assert.match(sql,/s\.score>=\$5 AND s\.score<=\$6/);
+    assert.deepEqual(values,['rss',JOB_GROUPS.review,'India','Developer',60,79,6,6]);
+    return [{jobs:[],total:8}];
+  }});
+  assert.equal((await local.list({page:2,limit:6,location:'India',role:'Developer',source:'rss',statuses:JOB_GROUPS.review,sMin:60,sMax:79})).total,8);
+});

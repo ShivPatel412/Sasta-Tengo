@@ -42,13 +42,15 @@ export async function GET(request) {
     const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
     const limit = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '20', 10) || 20));
     const search = url.searchParams.get('search') || '';
+    const location = url.searchParams.get('location') || '';
+    const role = url.searchParams.get('role') || '';
     const source = url.searchParams.get('source') || '';
     const group = url.searchParams.get('group') || '';
     const status = url.searchParams.get('status') || '';
     const score_min = url.searchParams.get('score_min') ? Number(url.searchParams.get('score_min')) : undefined;
     const score_max = url.searchParams.get('score_max') ? Number(url.searchParams.get('score_max')) : undefined;
 
-    const data = await getDashboardJobs({ page, limit, search, source, status, group, score_min, score_max });
+    const data = await getDashboardJobs({ page, limit, search, location, role, source, status, group, score_min, score_max });
     return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
   });
 }

@@ -8,7 +8,9 @@ import './job-hunter.css';
 
 const tabs=['Overview','Match analysis','Documents','Activity'];
 const preparationLabels={score:'Analyze match',resume:'Prepare CV',application:'Prepare application draft',interview:'Prepare interview questions'};
-const sourceLabel=value=>({remoteok:'Remote OK',weworkremotely:'We Work Remotely',rss:'RSS feeds',linkedin:'LinkedIn',indeed:'Indeed',wellfound:'Wellfound',greenhouse:'Greenhouse',lever:'Lever',manual:'Manual'}[value]||'Not reported');
+const sourceLabels={remoteok:'Remote OK',weworkremotely:'We Work Remotely',rss:'RSS feeds',linkedin:'LinkedIn',indeed:'Indeed',wellfound:'Wellfound',greenhouse:'Greenhouse',lever:'Lever',manual:'Manual'};
+const sourceLabel=value=>sourceLabels[value]||'Not reported';
+const emptyFilters={location:'',role:'',source:'',match:''};
 const statusLabel=value=>({discovered:'New',approved:'Saved for review'}[value]||jobLabel(value));
 function DraftFields({value,onChange,path='Draft'}) {
   if(typeof value==='boolean')return <span className="jh-subtle">{value?'Confirmation required':'No confirmation required'}</span>;
@@ -27,7 +29,7 @@ function Empty({title,children}) {return <div className="jh-empty"><Briefcase si
 export default function JobHunterDashboard({readOnly,refresh,jobId}) {
   const [stats,setStats]=useState(null),[jobs,setJobs]=useState([]),[total,setTotal]=useState(0);
   const [page,setPage]=useState(1),[search,setSearch]=useState(''),[query,setQuery]=useState('');
-  const [group,setGroup]=useState('');
+  const [group,setGroup]=useState(''),[filters,setFilters]=useState(emptyFilters);
   const [selectedId,setSelectedId]=useState(jobId||null),[details,setDetails]=useState(null),[tab,setTab]=useState('Overview');
   const [loading,setLoading]=useState(true),[detailLoading,setDetailLoading]=useState(false),[configured,setConfigured]=useState(null);
   const [listError,setListError]=useState(''),[detailError,setDetailError]=useState(''),[statsError,setStatsError]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -35,12 +37,13 @@ export default function JobHunterDashboard({readOnly,refresh,jobId}) {
   const [applyOpen,setApplyOpen]=useState(false),[appliedDate,setAppliedDate]=useState(()=>localDateInput());
   const [editing,setEditing]=useState(null),[draftInput,setDraftInput]=useState('');
   const [expanded,setExpanded]=useState(null),[progress,setProgress]=useState('');
-  const importedId=useRef(null),actionLock=useRef(false),detailRef=useRef(null),applyRef=useRef(null),applyTrigger=useRef(null),importRef=useRef(null);
+  const filterForm=useRef(null),importedId=useRef(null),actionLock=useRef(false),detailRef=useRef(null),applyRef=useRef(null),applyTrigger=useRef(null),importRef=useRef(null);
   const selected=details?.id===selectedId?details:jobs.find(j=>j.id===selectedId);
   const score=jobScore(selected),writable=!readOnly && configured===true;
   const pageCount=Math.max(1,Math.ceil(total/JOB_PAGE_SIZE));
   const canPrepare=writable&&!busy&&!detailLoading&&Boolean(details)&&!detailError;
   const next=nextJobStep(details);
+  const filterCount=Object.values(filters).filter(Boolean).length;
 
   useEffect(()=>{if(search===query)return;const timer=setTimeout(()=>{setQuery(search);setPage(1);},300);return()=>clearTimeout(timer);},[search,query]);
   useEffect(()=>{
@@ -50,14 +53,14 @@ export default function JobHunterDashboard({readOnly,refresh,jobId}) {
   },[refresh,revision]);
   useEffect(()=>{
     const controller=new AbortController();setLoading(true);setListError('');
-    api(jobsQuery({page,search:query,group}),{signal:controller.signal}).then(data=>{
+    api(jobsQuery({page,search:query,group,...filters}),{signal:controller.signal}).then(data=>{
       if(controller.signal.aborted)return;
       setConfigured(data.configured!==false);setJobs(data.jobs||[]);setTotal(data.total||0);
       if(page>1 && page>Math.max(1,Math.ceil((data.total||0)/JOB_PAGE_SIZE))){setPage(Math.max(1,Math.ceil((data.total||0)/JOB_PAGE_SIZE)));return;}
-      setSelectedId(current=>data.jobs?.some(j=>j.id===current)?current:!group&&(jobId===current||importedId.current===current)?current:data.jobs?.[0]?.id||null);
+      setSelectedId(current=>data.jobs?.some(j=>j.id===current)?current:current&&!group&&!query&&!filterCount&&(jobId===current||importedId.current===current)?current:data.jobs?.[0]?.id||null);
     }).catch(e=>{if(!controller.signal.aborted){setListError(e.message);setJobs([]);setTotal(0);setConfigured(null);setSelectedId(null);}}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[page,query,group,refresh,revision,jobId]);
+  },[page,query,group,filters,filterCount,refresh,revision,jobId]);
   useEffect(()=>{
     setDetails(null);setDetailError('');setExpanded(null);
     if(!selectedId){setDetailLoading(false);return;}
@@ -95,6 +98,24 @@ export default function JobHunterDashboard({readOnly,refresh,jobId}) {
     if(busy||editing&&!discardEdits())return;
     if(group!==value){setGroup(value);setSelectedId(null);setTab('Overview');setPage(1);}
   }
+  function applyFilters(event){
+    event.preventDefault();
+    if(busy||editing&&!discardEdits())return;
+    const data=new FormData(event.currentTarget);
+    setFilters({
+      location:data.get('location').trim(),
+      role:data.get('role').trim(),
+      source:data.get('source'),
+      match:data.get('match')
+    });
+    setPage(1);
+  }
+  function clearFilters(){
+    if(busy||editing&&!discardEdits())return;
+    filterForm.current?.reset();
+    setFilters(emptyFilters);
+    setPage(1);
+  }
   async function importLink(event){
     event.preventDefault();
     if(!writable||actionLock.current)return;
@@ -104,6 +125,7 @@ export default function JobHunterDashboard({readOnly,refresh,jobId}) {
       const result=await api('jobs',jsonRequest('POST',{action:'import_link',...input}));
       if(result.needs_details){setImportDetails(true);return;}
       importRef.current.close();
+      filterForm.current?.reset();setFilters(emptyFilters);
       setGroup('');setSearch('');setQuery('');setPage(1);setTab('Overview');
       importedId.current=result.job_id;setSelectedId(result.job_id);setNotice(result.message);setRevision(n=>n+1);
     }catch(e){setImportError(e.message);}
@@ -134,10 +156,27 @@ export default function JobHunterDashboard({readOnly,refresh,jobId}) {
     {error&&<div className="jh-feedback error" role="alert">{error}<button aria-label="Dismiss error" onClick={()=>setError('')}><X size={16}/></button></div>}
     <div className="jh-workspace">
       <section className="jh-list-panel" id="jh-listings" tabIndex={-1} aria-label="Job listings">
-        <div className="jh-list-toolbar"><label className="jh-search"><Search size={16}/><span className="sr-only">Search jobs</span><input value={search} disabled={busy||!!editing} onChange={e=>setSearch(e.target.value)} placeholder="Search jobs" type="search"/></label></div>
-        <div className="jh-results-label">{loading?'Loading…':`${total} ${total===1?'job':'jobs'}`}</div>
+        <div className="jh-list-toolbar"><label className="jh-search"><Search size={16}/><span className="sr-only">Search jobs</span><input value={search} disabled={busy||!!editing} onChange={e=>setSearch(e.target.value)} placeholder="Search jobs" type="search"/></label>
+          <details className="jh-filter-panel">
+            <summary>Filters{filterCount>0?` (${filterCount})`:''}</summary>
+            <form ref={filterForm} onSubmit={applyFilters}>
+              <div className="jh-filters">
+                <label><span>Location</span><input name="location" placeholder="e.g. India or remote" maxLength={250}/></label>
+                <label><span>Role</span><input name="role" placeholder="e.g. Frontend engineer" maxLength={250}/></label>
+                <label><span>Match score</span><select name="match">
+                  <option value="">Any score</option><option value="high">80–100</option><option value="moderate">60–79</option><option value="low">0–59</option>
+                </select></label>
+                <label><span>Source</span><select name="source"><option value="">All sources</option>
+                  {Object.entries(sourceLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}
+                </select></label>
+              </div>
+              <button className="jh-button" disabled={busy}>Apply filters</button>
+            </form>
+          </details>
+        </div>
+        <div className="jh-results-label" aria-live="polite">{loading?'Loading…':`${total} ${total===1?'job':'jobs'}`}{filterCount>0&&<button type="button" disabled={busy} onClick={clearFilters}>Clear filters</button>}</div>
         <div className="jh-job-list" aria-busy={loading}>
-          {loading?<div className="jh-skeletons" role="status" aria-label="Loading jobs">{[1,2,3,4].map(n=><div className="jh-skeleton" key={n}><i/><i/><i/></div>)}</div>:listError?<div className="jh-empty" role="alert"><h3>Jobs couldn’t load</h3><p>{listError}</p><button className="jh-button" onClick={()=>setRevision(n=>n+1)}>Try again</button></div>:jobs.length===0?<Empty title={query||group?'No matching jobs':'No jobs yet'}/>:jobs.map(job=><button type="button" className={`jh-job ${selectedId===job.id?'active':''}`} key={job.id} aria-pressed={selectedId===job.id} onClick={()=>choose(job)}><div className="jh-job-top"><CompanyMark company={job.company}/><span className="jh-job-title"><strong>{job.title}</strong><span>{job.company||'Company not reported'}</span></span><ChevronRight size={16}/></div><div className="jh-job-meta"><span><MapPin size={16}/>{job.location||'Location not reported'}</span><span>{sourceLabel(job.source)}</span></div><div className="jh-job-bottom"><Score job={job}/><span className="jh-status">{statusLabel(job.status)}</span></div></button>)}
+          {loading?<div className="jh-skeletons" role="status" aria-label="Loading jobs">{[1,2,3,4].map(n=><div className="jh-skeleton" key={n}><i/><i/><i/></div>)}</div>:listError?<div className="jh-empty" role="alert"><h3>Jobs couldn’t load</h3><p>{listError}</p><button className="jh-button" onClick={()=>setRevision(n=>n+1)}>Try again</button></div>:jobs.length===0?<Empty title={query||group||filterCount?'No matching jobs':'No jobs yet'}/>:jobs.map(job=><button type="button" className={`jh-job ${selectedId===job.id?'active':''}`} key={job.id} aria-pressed={selectedId===job.id} onClick={()=>choose(job)}><div className="jh-job-top"><CompanyMark company={job.company}/><span className="jh-job-title"><strong>{job.title}</strong><span>{job.company||'Company not reported'}</span></span><ChevronRight size={16}/></div><div className="jh-job-meta"><span><MapPin size={16}/>{job.location||'Location not reported'}</span><span>{sourceLabel(job.source)}</span></div><div className="jh-job-bottom"><Score job={job}/><span className="jh-status">{statusLabel(job.status)}</span></div></button>)}
         </div>
         <nav className="jh-pagination" aria-label="Job pages"><span>{total?`${(page-1)*JOB_PAGE_SIZE+1}–${Math.min(page*JOB_PAGE_SIZE,total)} of ${total}`:'0 opportunities'}</span><div><button aria-label="Previous page" disabled={loading||busy||page<=1} onClick={()=>{if(!editing||discardEdits())setPage(p=>p-1);}}><ChevronLeft size={16}/></button><span>Page {page} of {pageCount}</span><button aria-label="Next page" disabled={loading||busy||page>=pageCount} onClick={()=>{if(!editing||discardEdits())setPage(p=>p+1);}}><ChevronRight size={16}/></button></div></nav>
       </section>
