@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import MasterThemeControl from '../master-theme';
 import MasterNotifications from './master-notifications';
-import {Bell,Bot,Briefcase,CalendarDays,ChevronLeft,ChevronRight,FileText,FilmStrip,Folder,Layers3,LayoutDashboard,List,LogOut,Workflow,X} from './dashboard-icons';
+import {Bell,Bot,Briefcase,CalendarDays,ChevronLeft,ChevronRight,FileText,FilmStrip,Folder,Layers3,LayoutDashboard,List,LogOut,Search,Workflow,X} from './dashboard-icons';
 
 const groups = [
   ['Today',[['Overview','overview']]],
@@ -32,10 +32,14 @@ function Profile({user,onLogout,onNotifications}) {
       <span className="shiv-initials" aria-hidden="true">{initials}</span>
     </summary>
     <div className="shiv-profile-popover">
+      <div className="shiv-profile-identity">
+        <span className="shiv-initials" aria-hidden="true">{initials}</span>
+        <strong>{user.name||'My profile'}</strong>
+      </div>
       <Link href="/dashboard/settings" onClick={()=>{menu.current.open=false;}}>Settings</Link>
       <MasterThemeControl/>
       <button type="button" onClick={()=>{menu.current.open=false;onNotifications();}}><Bell size={16} aria-hidden="true"/> Notifications</button>
-      <button type="button" onClick={onLogout}><LogOut size={16} aria-hidden="true"/> Log out</button>
+      <button className="shiv-profile-signout" type="button" onClick={onLogout}><LogOut size={16} aria-hidden="true"/> Log out</button>
     </div>
   </details>;
 }
@@ -44,6 +48,27 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
   const activeGroup=groups.find(([,items])=>items.some(([,route])=>route===section))?.[0];
   const [openGroup,setOpenGroup]=useState(activeGroup);
   const [collapsed,setCollapsed]=useState(false);
+  const [pageSearch,setPageSearch]=useState('');
+  const searchDialog=useRef(null),searchReturn=useRef(null);
+  const matchingPages=groups.flatMap(([module,items])=>items.map(([name,route])=>({module,name,route})))
+    .filter(({module,name})=>`${module} ${name}`.toLowerCase().includes(pageSearch.trim().toLowerCase()));
+  function openSearch() {
+    const dialog=searchDialog.current;
+    if(!dialog||dialog.open)return;
+    searchReturn.current=document.activeElement;
+    setPageSearch('');
+    dialog.showModal();
+  }
+  useEffect(()=>{
+    function shortcut(event) {
+      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+        event.preventDefault();
+        openSearch();
+      }
+    }
+    window.addEventListener('keydown',shortcut);
+    return ()=>window.removeEventListener('keydown',shortcut);
+  },[]);
   const mobile=useRef(null),mobileButton=useRef(null),notificationButton=useRef(null);
   useEffect(()=>{
     try{setCollapsed(localStorage.getItem(sidebarPreference)==='true');}catch{}
@@ -85,6 +110,9 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
   return <>
     <aside className="shiv-sidebar" data-collapsed={collapsed}>
       {brand}
+      <button type="button" className="shiv-page-search" aria-label="Search dashboard pages" onClick={openSearch}>
+        <Search size={17} aria-hidden="true"/><span className="shiv-rail-label">Find a page</span><kbd className="shiv-rail-label">Ctrl K</kbd>
+      </button>
       <nav id="shiv-main-menu" className="shiv-nav" aria-label="Shiv OS modules">{links('desktop')}</nav>
       <div className="shiv-sidebar-footer">
         <button type="button" className="shiv-sidebar-toggle" aria-expanded={!collapsed} aria-controls="shiv-main-menu"
@@ -97,12 +125,24 @@ export default function ShivShell({section,user,onLogout,readOnly,notificationsR
       <div className="shiv-header-row">
         <button ref={mobileButton} className="shiv-mobile-toggle" type="button" aria-label="Open main menu" aria-haspopup="dialog" onClick={()=>mobile.current.showModal()}><List size={21} aria-hidden="true"/></button>
         <div className="shiv-actions">
+          <button type="button" className="shiv-mobile-search" aria-label="Search dashboard pages" onClick={openSearch}><Search size={18} aria-hidden="true"/></button>
           {notificationsReady&&user&&<MasterNotifications bell buttonRef={notificationButton} readOnly={readOnly}/>}
           {user&&<button type="button" className="shiv-logout" aria-label="Log out" title="Log out" onClick={onLogout}><LogOut size={18} aria-hidden="true"/></button>}
           <Profile user={user} onLogout={onLogout} onNotifications={()=>notificationButton.current?.click()}/>
         </div>
       </div>
     </header>
+    <dialog ref={searchDialog} className="shiv-search-dialog" aria-label="Find a dashboard page"
+      onClose={()=>searchReturn.current?.focus()}>
+      <div className="shiv-mobile-heading">
+        <input aria-label="Find a dashboard page" type="search" placeholder="Find a page…" autoFocus
+          value={pageSearch} onChange={event=>setPageSearch(event.target.value)}/>
+        <button type="button" aria-label="Close page search" onClick={()=>searchDialog.current.close()}><X size={18} aria-hidden="true"/></button>
+      </div>
+      {matchingPages.length?<ul>{matchingPages.map(({module,name,route})=><li key={route}>
+        <Link href={href(route)} onClick={()=>searchDialog.current.close()}><span>{name}</span>{name!==module&&<small>{module}</small>}</Link>
+      </li>)}</ul>:<p role="status">No matching pages.</p>}
+    </dialog>
     <dialog ref={mobile} className="shiv-mobile-menu" aria-label="Main menu" onClose={()=>mobileButton.current?.focus()}>
       <div className="shiv-mobile-heading">{brand}<button type="button" aria-label="Close main menu" onClick={()=>mobile.current.close()}><X size={20} aria-hidden="true"/></button></div>
       <nav className="shiv-nav" aria-label="Shiv OS mobile modules">{links('mobile')}</nav>

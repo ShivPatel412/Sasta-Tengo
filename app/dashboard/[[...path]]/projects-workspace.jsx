@@ -5,6 +5,7 @@ import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs'
 import { dateLabel, safeLink } from '../../../lib/dashboard.mjs';
 import { Button, Card, DesignSurface, State, Status } from '../ui/primitives';
 import './projects-workspace.css';
+import './workspace-panels.css';
 
 const LIFECYCLES = [
   ['planning', 'Planning'],
@@ -180,10 +181,19 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
   );
 }
 
+function ProjectProgress({tasks}) {
+  if(!tasks.length)return <span className="su-muted">No linked tasks yet</span>;
+  const complete=tasks.filter(task=>task.status==='done').length;
+  return <div>
+    <div className="sw-meter-label"><span>{complete} of {tasks.length} tasks complete</span><strong>{Math.round(complete/tasks.length*100)}%</strong></div>
+    <progress aria-label="Project task progress" value={complete} max={tasks.length}/>
+  </div>;
+}
+
 function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOnly, onClose, onSaved }) {
   const dialogRef = useRef(null);
   const isNew = !initial.id;
-  const [tab, setTab] = useState('details');
+  const [tab, setTab] = useState(isNew?'details':'overview');
   const [detail, setDetail] = useState(null);
   const [form, setForm] = useState(() => ({
     project_id: initial.project_id || '',
@@ -350,15 +360,24 @@ function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOn
 
   return (
     <dialog ref={dialogRef} className="md04-dialog" aria-labelledby="md04-dialog-title" onCancel={e => { e.preventDefault(); onClose(); }}>
-      <div className="md04-toolbar">
-        <h2 id="md04-dialog-title">{isNew ? 'Create Project Workspace' : `Workspace #${initial.id}: ${form.title}`}</h2>
-        <Button variant="secondary" onClick={onClose}>Close</Button>
+      <div className="sw-project-header">
+        <div className="md04-toolbar">
+          <h2 id="md04-dialog-title">{isNew ? 'Create Project Workspace' : detail?.data.title||initial.title}</h2>
+          <Button variant="secondary" onClick={onClose}>Close</Button>
+        </div>
+        {!isNew&&<div className="sw-project-progress">
+          <Status tone={lifecycleTone(detail?.data.lifecycle_state||initial.lifecycle_state)}>
+            {LIFECYCLES.find(([key])=>key===(detail?.data.lifecycle_state||initial.lifecycle_state))?.[1]||'Unknown'}
+          </Status>
+          {detail&&<ProjectProgress tasks={detail.tasks}/>}
+        </div>}
       </div>
       {error && <p className="feedback error" role="alert">{error}</p>}
 
       {!isNew && (
         <div className="md04-tabs" role="tablist">
           {[
+            ['overview', 'Overview'],
             ['details', 'Workspace & Docs'],
             ['roadmap', 'Phases, Milestones & Tasks'],
             ['github_media', 'GitHub, Media & Readiness'],
@@ -370,6 +389,30 @@ function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOn
           ))}
         </div>
       )}
+
+      {tab==='overview'&&(detail?<div className="sw-project-overview">
+        <section className="md04-box">
+          <h3>About the project</h3>
+          <p>{detail.data.description||'No description added.'}</p>
+          {detail.data.goals&&<><h4>Goals</h4><p>{detail.data.goals}</p></>}
+          <h4>Milestones</h4>
+          {detail.milestones.length===0?<p className="su-muted">No milestones yet.</p>:
+            <ul className="sw-detail-list">{detail.milestones.map(m=><li key={m.id}><strong>{m.title}</strong>
+              <Status tone={m.status==='achieved'?'success':'neutral'}>{m.status.replaceAll('_',' ')}</Status></li>)}</ul>}
+          <Button variant="secondary" onClick={()=>setTab('roadmap')}>View phases and tasks</Button>
+        </section>
+        <section className="md04-box">
+          <h3>Project information</h3>
+          <dl className="sw-project-info">
+            {detail.data.category&&<div><dt>Category</dt><dd>{detail.data.category}</dd></div>}
+            <div><dt>Priority</dt><dd>{detail.data.priority}</dd></div>
+            <div><dt>Phases</dt><dd>{detail.phases.length}</dd></div>
+            {detail.data.updated_at&&<div><dt>Updated</dt><dd>{dateLabel(detail.data.updated_at)}</dd></div>}
+          </dl>
+          {safeLink(detail.data.repository_url)&&<a href={detail.data.repository_url} target="_blank" rel="noopener noreferrer">Open repository</a>}
+          <Button variant="secondary" onClick={()=>setTab('details')}>Workspace details</Button>
+        </section>
+      </div>:!error&&<State kind="loading">Loading project overview…</State>)}
 
       {tab === 'details' && (
         <form onSubmit={saveWorkspace}>

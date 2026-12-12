@@ -1,4 +1,5 @@
 'use client';
+import StorageWorkspace from './storage-workspace';
 import { useEffect, useState, useCallback } from 'react';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
 import './ideas-workspace.css';
@@ -132,7 +133,8 @@ export default function ServerWorkspace({ refresh, readOnly }) {
       <div className="md10-tabs" role="tablist" aria-label="Server diagnostics sections">
         {[
           ['services', `Services (${overview.services.length})`],
-          ['host', 'CPU, RAM, GPU & Drives'],
+          ['host', 'CPU, RAM & GPU'],
+          ['storage', 'Storage & files'],
           ['containers', `Containers (${overview.collector.fresh ? overview.docker_containers.length : 'Unavailable'})`],
           ['logs', `Redacted Logs (${logs.length})`],
           ['backups', `Backups (${overview.backups.length})`],
@@ -167,17 +169,11 @@ export default function ServerWorkspace({ refresh, readOnly }) {
             </div>
             <small>{overview.cpu.scope_note}</small>
           </div>
-          <div className="md10-panel">
-            <h4>Filesystems (C:, D:, E:, WSL reported independently)</h4>
-            {overview.storage_volumes.length === 0 ? <p className="su-muted">No filesystem volumes reported by collector.</p> : overview.storage_volumes.map(v => (
-              <div key={v.mount} className="md10-subitem">
-                <strong>{v.mount}</strong>
-                <small>Free: {v.free_gb ?? 'N/A'} GB / Total: {v.total_gb ?? 'N/A'} GB ({v.scope})</small>
-              </div>
-            ))}
-          </div>
+
         </div>
       )}
+
+      {tab==='storage'&&<StorageWorkspace volumes={overview.storage_volumes} fresh={overview.collector.fresh}/>}
 
       {tab === 'containers' && (
         <div className="md10-list">

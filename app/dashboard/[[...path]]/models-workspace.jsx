@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { adminApi as api, jsonRequest, streamAdminGeneration } from '../../../lib/dashboard-client.mjs';
+import ModelUsage from './model-usage';
 import './ideas-workspace.css';
 
 const AVAILABILITY = ['installed', 'available_remotely', 'unavailable', 'unknown'];
@@ -210,6 +211,7 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
           ['registry', `Models (${data.models.length})`],
           ['runtimes', `Runtimes (${data.runtimes.length})`],
           ['playground', 'Playground'],
+          ['usage', 'Usage analytics'],
           ['compare', `Compare Runs (${data.runs.length})`],
           ['evals', `Benchmarks & Evals (${data.benchmarks.length + data.evaluations.length})`]
         ].map(([k, label]) => (
@@ -218,6 +220,8 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
           </button>
         ))}
       </div>
+
+      {tab==='usage'&&<ModelUsage runs={data.runs}/>}
 
       {tab === 'registry' && (
         <div className="md10-list">
