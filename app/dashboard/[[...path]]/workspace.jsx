@@ -20,7 +20,6 @@ import {AddContactDialog} from './crm-foundation';
 import ShivShell from './shiv-shell';
 import ShivToday from './shiv-today';
 import './shiv-os.css';
-import CommandPalette from './command-palette';
 
 
 
@@ -215,7 +214,6 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       </aside>}
     <div className="workspace-body">
     {master?<ShivShell section={section} user={session.user} readOnly={readOnly||busy} onLogout={logout} onCreate={()=>startNew('projects')}>
-      <CommandPalette enabled={ready&&Boolean(session.user)&&!draft}/>
       {ready&&session.user&&<MasterNotifications bell refresh={refresh} readOnly={readOnly}/>}
       <MasterThemeControl/>
     </ShivShell>:<div className="workspace-topbar">
