@@ -6,6 +6,7 @@ import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs'
 import './ideas-workspace.css';
 import IdeaChat from './idea-chat';
 import IdeaOverview from './idea-overview';
+import IdeaCanvas from './idea-canvas';
 import './notebook.css';
 
 const STAGES = ['saved', 'researching', 'on_hold', 'ready', 'converted', 'archived'];
@@ -217,7 +218,7 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
             <ul>
               {ideas.map(item => <li key={item.id}>
                 <button type="button" className="notebook-folder" aria-pressed={selectedId === item.id}
-                  onClick={() => { setSelectedId(item.id); setTab('workspace'); setShowNew(false); setError(''); setNotice(''); }}>
+                  onClick={() => { setSelectedId(item.id); setTab(current => current === 'canvas' ? current : 'workspace'); setShowNew(false); setError(''); setNotice(''); }}>
                   <Folder /><span>{item.title}</span>
                 </button>
               </li>)}
@@ -263,6 +264,7 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
               <nav className="notebook-tabs" ref={tabsRef} aria-label="Idea sections">
                 {[
                   ['workspace', 'Workspace'],
+                  ['canvas', 'Canvas'],
                   ['core', 'Idea details'],
                   ['research', 'Research'],
                   ['business', 'Business'],
@@ -273,6 +275,8 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
               </nav>
               <div className={tab === 'workspace' ? undefined : 'notebook-panel notebook-editor'}>
               {tab === 'workspace' && <IdeaOverview detail={detail} onOpen={openSection} />}
+
+              {tab === 'canvas' && <IdeaCanvas idea={detail.idea} roadmap={detail.roadmap} onOpenPlan={() => openSection('roadmap')} />}
 
               {(tab === 'core' || tab === 'research' || tab === 'business') && (
                 <form onSubmit={saveIdeaSubmit} className="md10-list">

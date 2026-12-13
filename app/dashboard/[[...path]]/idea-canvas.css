@@ -1,0 +1,51 @@
+
+.idea-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(192px, 248px);
+  gap: 12px;
+  min-width: 0;
+  align-items: start;
+}
+.idea-canvas-viewer, .idea-canvas-details {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--nb-rule, var(--su-line, #dcded6));
+  border-radius: 12px;
+  background: var(--nb-surface, var(--su-surface, Canvas));
+}
+.idea-canvas :is(h3,p,ul) { margin: 0; }
+.idea-canvas h3 { font-size: .95rem; font-weight: 600; }
+.idea-canvas-title { font-weight: 600; overflow-wrap: anywhere; }
+.idea-canvas iframe { width: 100%; height: clamp(440px, 68vh, 720px); border: 0; border-radius: 8px; }
+.idea-canvas-note { color: var(--nb-muted, var(--su-muted, inherit)); font-size: .8rem; }
+.idea-canvas progress {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--nb-rule, var(--su-line, #dcded6));
+}
+.idea-canvas progress::-webkit-progress-bar { background: var(--nb-rule, var(--su-line, #dcded6)); }
+.idea-canvas progress::-webkit-progress-value { background: var(--nb-accent, var(--su-accent, #38614d)); border-radius: 8px; }
+.idea-canvas progress::-moz-progress-bar { background: var(--nb-accent, var(--su-accent, #38614d)); border-radius: 8px; }
+.idea-canvas-steps { list-style: none; padding: 0; font-size: .84rem; }
+.idea-canvas-steps li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--nb-rule, var(--su-line, #dcded6));
+  overflow-wrap: anywhere;
+}
+.idea-canvas-steps [data-status] { color: var(--nb-muted, var(--su-muted, inherit)); font-size: .75rem; }
+.idea-canvas-steps [data-status='completed'] { color: var(--nb-accent, var(--su-accent, #38614d)); }
+.idea-canvas-steps summary { font-size: .8rem; cursor: pointer; }
+.idea-canvas-steps details p { margin-top: 4px; white-space: pre-wrap; }
+.idea-canvas-details > button { justify-self: start; }
+@media (max-width: 1100px) {
+  .idea-canvas { grid-template-columns: minmax(0, 1fr); }
+  .idea-canvas-details { grid-row: 1; }
+}
