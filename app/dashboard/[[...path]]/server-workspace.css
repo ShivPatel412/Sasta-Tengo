@@ -14,6 +14,7 @@
 }
 .server-hardware-toolbar { justify-content: space-between; }
 .server-hardware-toolbar > div { font-size: .83rem; }
+.server-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .server-feed::before {
   content: '';
   display: inline-block;

@@ -13,6 +13,7 @@ const statusLabels = {
 };
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', timeStyle: 'medium' });
+const REFRESH_INTERVAL_MS = 15000;
 const reading = (value, unit = '') => Number.isFinite(value) ? [number.format(value), unit].filter(Boolean).join(' ') : 'Unavailable';
 const pct = (used, total) => Number.isFinite(used) && total > 0 && used >= 0 && used <= total ? used / total * 100 : null;
 const ratio = (used, total, unit) => pct(used, total) === null ? 'Unavailable' : reading(used, unit) + ' / ' + reading(total, unit);
@@ -41,6 +42,30 @@ function Trend({ label, samples, field }) {
 
 function Facts({ items }) {
   return <dl className="server-facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
+
+function TelemetryClock({ sampledAt }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    function tick() {
+      if (!document.hidden) setNow(Date.now());
+    }
+    const interval = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+
+  const sampled = Date.parse(sampledAt);
+  const age = Number.isFinite(sampled) ? Math.max(0, Math.floor((now - sampled) / 1000)) : null;
+  const elapsed = age >= 60 ? Math.floor(age / 60) + 'm ' + age % 60 + 's' : age + 's';
+  return <>
+    <span>Current time <time className="server-clock" dateTime={new Date(now).toISOString()}>{time.format(now)} IST</time></span>
+    {age !== null && <span title={time.format(sampled) + ' IST'}>Sample age <strong className="server-clock">{elapsed}</strong></span>}
+  </>;
 }
 
 export default function ServerWorkspace({ refresh, readOnly }) {
@@ -76,7 +101,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
       }
     }
     load();
-    const interval = setInterval(load, 20000);
+    const interval = setInterval(load, REFRESH_INTERVAL_MS);
     document.addEventListener('visibilitychange', load);
     return () => {
       controller.abort();
@@ -108,7 +133,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
     <header className="server-hardware-toolbar">
       <div>
         <strong className="server-feed" data-live={Boolean(live)}>{live ? 'Collector online' : 'Collector data delayed'}</strong>
-        {collector.updated_at && <span>Sampled {time.format(new Date(collector.updated_at))} IST</span>}
+        <TelemetryClock sampledAt={collector.updated_at} />
         <span>Read-only monitoring</span>
       </div>
       <button className="button secondary" type="button" disabled={readOnly || busy} onClick={captureNow}>{busy ? 'Capturing…' : 'Capture Health Snapshot'}</button>
