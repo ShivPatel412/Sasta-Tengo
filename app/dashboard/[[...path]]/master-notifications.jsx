@@ -1,20 +1,27 @@
 'use client';
-import {createContext,useContext,useEffect,useId,useRef,useState} from 'react';
+import {createContext,useCallback,useContext,useEffect,useId,useRef,useState} from 'react';
 import Link from 'next/link';
 import {Bell} from './dashboard-icons';
 import {adminApi,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {DesignSurface,Card,Status,State,Button} from '../ui/primitives';
 import './master-notifications.css';
 const NotificationContext=createContext(null);
-export function MasterNotificationProvider({enabled,refresh=0,children}){
+export const useNotificationRefresh=()=>useContext(NotificationContext).reload;
+export function MasterNotificationProvider({enabled,children}){
  const [data,setData]=useState(null),[error,setError]=useState(''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false);
  useEffect(()=>{
   if(!enabled){setData(null);return;}
   const c=new AbortController();setError('');
   adminApi('master-notifications',{signal:c.signal}).then(v=>{if(!c.signal.aborted)setData(v);}).catch(()=>{if(!c.signal.aborted)setError('Notifications unavailable.');});
   return()=>c.abort();
- },[enabled,refresh,revision]);
- const reload=()=>setRevision(n=>n+1);
+ },[enabled,revision]);
+ const reload=useCallback(()=>setRevision(n=>n+1),[]);
+ useEffect(()=>{
+  if(!enabled)return;
+  const timer=setInterval(()=>{if(document.visibilityState==='visible')reload();},60000);
+  return ()=>clearInterval(timer);
+ },[enabled,reload]);
+
  async function mark(keys){setBusy(true);setError('');try{await adminApi('master-notifications',jsonRequest('POST',{keys}));reload();}catch(e){setError(e.message);}finally{setBusy(false);}}
  return <NotificationContext.Provider value={{data,error,busy,reload,mark}}>{children}</NotificationContext.Provider>;
 }

@@ -54,22 +54,23 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
     let active = true;
     setLoading(true);
     setError('');
-    Promise.all([
-      api('project-workspace/overview'),
-      api('project-workspace')
-    ]).then(([ov, list]) => {
-      if (!active) return;
-      setOverview(ov);
-      setWorkspaces(list.data || []);
-      setPublicProjects(list.public_projects || []);
-      setAvailableTasks(list.available_tasks || []);
-    }).catch(e => {
-      if (active) setError(e.message);
-    }).finally(() => {
-      if (active) setLoading(false);
+    api('project-workspace').then(list=>{
+      if(!active)return;
+      setWorkspaces(list.data||[]);
+      setPublicProjects(list.public_projects||[]);
+      setAvailableTasks(list.available_tasks||[]);
+    }).catch(error=>{
+      if(active)setError(error.message);
+    }).finally(()=>{
+      if(active)setLoading(false);
     });
-    return () => { active = false; };
-  }, [refresh, revision]);
+    api('project-workspace/overview').then(result=>{
+      if(active)setOverview(result);
+    }).catch(()=>{
+      if(active)setOverview(null);
+    });
+    return ()=>{active=false;};
+  },[refresh,revision]);
 
   return (
     <DesignSurface>

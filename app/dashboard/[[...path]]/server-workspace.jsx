@@ -21,7 +21,7 @@ const metric = (value, unit) => Number.isFinite(value) ? `${value.toFixed(2)} ${
 
 export default function ServerWorkspace({ refresh, readOnly }) {
   const [overview, setOverview] = useState(null);
-  const [logs, setLogs] = useState([]);
+  const [logs, setLogs] = useState(null),[logError,setLogError]=useState(''),[logRevision,setLogRevision]=useState(0);
   const [tab, setTab] = useState('services'); // services | host | containers | logs | backups | ops
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -33,15 +33,25 @@ export default function ServerWorkspace({ refresh, readOnly }) {
   const loadAll = useCallback(async () => {
     setError('');
     try {
-      const [ov, lg] = await Promise.all([api('server/overview'), api('server/logs')]);
-      setOverview(ov);
-      setLogs(lg.data || []);
+      setOverview(await api('server/overview'));
     } catch (e) {
       setError(e.message);
     }
   }, []);
 
   useEffect(() => { loadAll(); }, [loadAll, refresh]);
+  useEffect(()=>{
+    if(tab!=='logs')return;
+    const controller=new AbortController();
+    setLogError('');
+    api('server/logs',{signal:controller.signal}).then(result=>{
+      if(!controller.signal.aborted)setLogs(result.data||[]);
+    }).catch(error=>{
+      if(!controller.signal.aborted)setLogError(error.message);
+    });
+    return ()=>controller.abort();
+  },[tab,refresh,logRevision]);
+
 
   async function captureNow() {
     if (readOnly) return;
@@ -50,6 +60,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
       const res = await api('server/capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       setNotice(`Captured read-only health snapshot (${res.status}, ${res.alerts.length} alert(s)).`);
       await loadAll();
+      setLogRevision(n=>n+1);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -136,7 +147,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
           ['host', 'CPU, RAM & GPU'],
           ['storage', 'Storage & files'],
           ['containers', `Containers (${overview.collector.fresh ? overview.docker_containers.length : 'Unavailable'})`],
-          ['logs', `Redacted Logs (${logs.length})`],
+          ['logs', `Redacted Logs (${logs?.length??'—'})`],
           ['backups', `Backups (${overview.backups.length})`],
           ['ops', 'Controlled Ops Audit']
         ].map(([k, l]) => (
@@ -191,13 +202,14 @@ export default function ServerWorkspace({ refresh, readOnly }) {
 
       {tab === 'logs' && (
         <div className="md10-list">
-          {logs.map((l, idx) => (
+          {logError?<p role="alert">{logError}</p>:!logs&&<p role="status">Loading logs…</p>}
+          {logs?.map((l, idx) => (
             <div key={idx} className="md10-subitem">
               <div className="md10-toolbar"><strong>{l.source}</strong><span className="md10-badge">{l.level}</span></div>
               <pre className="md10-pre">{l.message}</pre>
             </div>
           ))}
-          {logs.length === 0 && <p className="su-muted">No health logs recorded yet.</p>}
+          {logs?.length === 0 && <p className="su-muted">No health logs recorded yet.</p>}
         </div>
       )}
 

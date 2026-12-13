@@ -786,9 +786,10 @@ export function LeadDetail({
 
 export default function SalesLeads({
   refresh,
-  readOnly
+  readOnly,
+  onReady
 }) {
-  const [search,setSearch] = useState('');
+  const [search,setSearch] = useState(''),[query,setQuery] = useState('');
   const [stage,setStage] = useState('');
   const [priority,setPriority] = useState('');
   const [page,setPage] = useState(1);
@@ -804,42 +805,24 @@ export default function SalesLeads({
   const [detailId,setDetailId] = useState(null);
 
   useEffect(()=>{
-    const controller = new AbortController();
+    if(search===query)return;
+    const timer=setTimeout(()=>{setQuery(search);setPage(1);},250);
+    return ()=>clearTimeout(timer);
+  },[search,query]);
 
+  useEffect(()=>{
+    const controller=new AbortController();
     setLoading(true);
     setError('');
-
-    const timer = setTimeout(async()=>{
-      try {
-        const params = new URLSearchParams({
-          search,stage,priority,
-          page:String(page)
-        });
-
-        const result = await adminApi(
-          `sales-leads?${params}`,
-          {signal:controller.signal}
-        );
-
-        if(!controller.signal.aborted)
-          setData(result);
-      } catch(e) {
-        if(!controller.signal.aborted)
-          setError(e.message);
-      } finally {
-        if(!controller.signal.aborted)
-          setLoading(false);
-      }
-    },250);
-
-    return ()=>{
-      clearTimeout(timer);
-      controller.abort();
-    };
-  },[
-    search,stage,priority,page,
-    refresh,revision
-  ]);
+    const params=new URLSearchParams({search:query,stage,priority,page:String(page)});
+    adminApi(`sales-leads?${params}`,{signal:controller.signal})
+      .then(result=>{if(!controller.signal.aborted)setData(result);})
+      .catch(error=>{if(!controller.signal.aborted)setError(error.message);})
+      .finally(()=>{
+        if(!controller.signal.aborted){setLoading(false);onReady?.(true);}
+      });
+    return ()=>controller.abort();
+  },[query,stage,priority,page,refresh,revision,onReady]);
 
   useEffect(()=>{
     const controller = new AbortController();
@@ -951,7 +934,6 @@ export default function SalesLeads({
             maxLength={120}
             onChange={event=>{
               setSearch(event.target.value);
-              setPage(1);
             }}
             placeholder="Title, category, contact name or email"
           />

@@ -1,5 +1,4 @@
 'use client';
-import SalesLeads from './sales-leads';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
@@ -23,7 +22,7 @@ import ShivToday from './shiv-today';
 
 
 import MasterNotificationPreferences from './master-notification-preferences';
-import {MasterNotificationProvider} from './master-notifications';
+import {useNotificationRefresh} from './master-notifications';
 import MasterOverview,{MasterWidgetSettings} from './master-overview';
 
 import './project-approvals.css';
@@ -31,6 +30,7 @@ import './job-hunter.css';
 import './shiv-os.css';
 import './shiv-modules.css';
 
+const SalesLeads=dynamic(()=>import('./sales-leads'));
 const ManagementPanels=dynamic(()=>import('./management-panels'));
 const AppearanceSettings=dynamic(()=>import('./appearance-settings'));
 const ProjectApprovals=dynamic(()=>import('./project-approvals'));
@@ -98,12 +98,14 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const sections=websiteSections;
   const approvals=section==='approvals';
   const router=useRouter();
-  const [addingContact,setAddingContact]=useState(false);
+  const [addingContact,setAddingContact]=useState(false),[crmListReady,setCrmListReady]=useState(false);
+  const refreshNotifications=useNotificationRefresh();
   const {appearance,setAppearance,commitAppearance,session,ready,error:preferencesError,refreshSession,clear}=useDashboardPreferences();
   const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(1);
   const [draft,setDraft]=useState(null),[detail,setDetail]=useState(null),[editorSection,setEditorSection]=useState(null),[dirty,setDirty]=useState(false),[categories,setCategories]=useState([]);
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
   const [stats,setStats]=useState(null),[refresh,setRefresh]=useState(0);
+  useEffect(()=>{if(refresh>0)refreshNotifications();},[refresh,refreshNotifications]);
   const [search,setSearch]=useState(''),[searchInput,setSearchInput]=useState(''),[filter,setFilter]=useState(''),[kind,setKind]=useState('');
   useEffect(()=>{if(section==='appointments'&&new URLSearchParams(location.search).get('kind')==='bookings')setKind('bookings');},[section]);
   const [credentials,setCredentials]=useState({email:'',password:''});
@@ -203,8 +205,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
     try{await api('logout',{method:'POST'});clear();window.location.assign('/dashboard/login');}
     catch(error){setError(error.message);}
   }
-  return <MasterNotificationProvider enabled={master&&ready&&Boolean(session.user)} refresh={refresh}>
-    <div className={`workspace glass-workspace${master?' master-workspace shiv-os':''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>
+  return <div className={`workspace glass-workspace${master?' master-workspace shiv-os':''}${jobs?' jobs-workspace':''}`} style={appearanceVariables(appearance)}>
     {master?<a className="master-skip" href="#workspace-content">Skip to content</a>:
       <aside className="workspace-sidebar" aria-label="Workspace navigation">
         <Link className="workspace-brand" href="/dashboard"><span className="brand-monogram">s<span/></span><span>SHIV</span></Link>
@@ -237,8 +238,8 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {master&&ready&&session.user&&section==='overview'&&<ShivToday user={session.user} refresh={refresh}><MasterOverview refresh={refresh} onCreate={()=>startNew('projects')} readOnly={readOnly} stats={stats}/></ShivToday>}
       {!master&&loaded&&ready&&section==='overview'&&stats&&<Overview stats={stats}/>}
       {master&&loaded&&ready&&section==='settings'&&<><MasterWidgetSettings/><MasterNotificationPreferences readOnly={readOnly}/></>}
-      {loaded&&ready&&session.user&&!recordId&&['forms','crm'].includes(section)&&<SalesLeads refresh={refresh} readOnly={readOnly}/>}
-      {loaded&&ready&&session.user&&!recordId&&section==='crm'&&<>
+      {loaded&&ready&&session.user&&!recordId&&['forms','crm'].includes(section)&&<SalesLeads refresh={refresh} readOnly={readOnly} onReady={setCrmListReady}/>}
+      {loaded&&ready&&session.user&&!recordId&&section==='crm'&&crmListReady&&<>
         <CrmRemindersPanel refresh={refresh} readOnly={readOnly}/>
         <CrmAdvancedSearchPanel refresh={refresh}/>
         <CrmAnalyticsPanel refresh={refresh}/>
@@ -247,7 +248,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
         <CrmWhatsappPanel refresh={refresh} readOnly={readOnly}/>
       </>}
       {loaded&&ready&&session.user&&!recordId&&section==='appointments'&&<AppointmentsWorkspace refresh={refresh} readOnly={readOnly}/>}
-      {loaded&&ready&&management&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
+      {loaded&&ready&&management&&(section!=='crm'||crmListReady)&&<ManagementPanels source={section==='forms'?(recordId||''):undefined} section={section} readOnly={readOnly} refresh={refresh}/>}
       {loaded&&ready&&session.user&&tasksWorkspace&&<TasksWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&ideasWorkspace&&<IdeaVaultWorkspace refresh={refresh} readOnly={readOnly}/>}
       {loaded&&ready&&session.user&&knowledgeWorkspace&&<KnowledgeBaseWorkspace refresh={refresh} readOnly={readOnly}/>}
@@ -270,5 +271,5 @@ export default function Dashboard({section,recordId,master=false,local=false}){
     </main></div>
     {addingContact&&<AddContactDialog onClose={()=>setAddingContact(false)} onSaved={({id})=>{setAddingContact(false);router.push('/dashboard/contacts/'+id);}}/>}
     {draft&&editorSection&&<RecordEditor key={editorSection+(draft.id||'new')} section={editorSection} draft={draft} detail={detail} onField={onField} onSave={save} onClose={closeEditor} onUpload={upload} onNewType={newType} onImport={importProject} categories={categories} readOnly={readOnly} onProfileSaved={()=>{setDraft(null);setRefresh(n=>n+1);}} uploadsEnabled={session.uploadsEnabled} busy={busy} error={error} notice={notice} dirty={dirty}/>}
-  </div></MasterNotificationProvider>;
+  </div>;
 }

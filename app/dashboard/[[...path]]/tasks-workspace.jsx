@@ -108,7 +108,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
   const reload = () => setRevision(n => n + 1);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const qs = new URLSearchParams({
       view,
       page: String(page),
@@ -128,31 +128,38 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
 
     setLoading(true);
     setError('');
-    Promise.all([
-      api('tasks-v2/overview'),
-      api(`tasks-v2?${qs.toString()}`),
-      api('tasks-v2/saved-filters'),
-      api('tasks-v2/link-targets'),
-      view === 'analytics' ? api('tasks-v2/analytics?days=30') : Promise.resolve(null),
-      view === 'reminders' ? api('tasks-v2/reminders') : Promise.resolve(null)
-    ]).then(([ov, list, sf, tg, an, rem]) => {
-      if (!active) return;
-      setOverview(ov);
-      setTasks(list.data || []);
-      setCount(Number(list.count || 0));
-      setTotalPages(Number(list.totalPages || 1));
-      setTruncated(Boolean(list.truncated));
-      setSavedFilters(sf.data || []);
-      setTargets(tg || { projects: [], leads: [], tasks: [] });
-      if (an) setAnalytics(an);
-      if (rem) setReminders(rem);
-    }).catch(e => {
-      if (active) setError(e.message);
-    }).finally(() => {
-      if (active) setLoading(false);
+    const analyticsPath=view==='analytics'?'tasks-v2/analytics?days=30':view==='reminders'?'tasks-v2/reminders':null;
+    api(analyticsPath??`tasks-v2?${qs.toString()}`,{signal:controller.signal}).then(result=>{
+      if(controller.signal.aborted)return;
+      if(view==='analytics'){setAnalytics(result);return;}
+      if(view==='reminders'){setReminders(result);return;}
+      setTasks(result.data||[]);
+      setCount(Number(result.count||0));
+      setTotalPages(Number(result.totalPages||1));
+      setTruncated(Boolean(result.truncated));
+    }).catch(error=>{
+      if(!controller.signal.aborted)setError(error.message);
+    }).finally(()=>{
+      if(!controller.signal.aborted)setLoading(false);
     });
-    return () => { active = false; };
-  }, [view, page, filters, refresh, revision]);
+    return ()=>controller.abort();
+  },[view,page,filters,refresh,revision]);
+
+  const [supportError,setSupportError]=useState('');
+  useEffect(()=>{
+    const controller=new AbortController();
+    setSupportError('');
+    const options={signal:controller.signal};
+    const load=(path,apply)=>{
+      api(path,options).then(result=>{if(!controller.signal.aborted)apply(result);})
+        .catch(()=>{if(!controller.signal.aborted)setSupportError('Some task tools could not load.');});
+    };
+    load('tasks-v2/overview',setOverview);
+    load('tasks-v2/saved-filters',result=>setSavedFilters(result.data||[]));
+    load('tasks-v2/link-targets',result=>setTargets(result));
+    return ()=>controller.abort();
+  },[refresh,revision]);
+
 
   async function moveTask(task, nextStatus) {
     if (readOnly || busy || task.status === nextStatus) return;
@@ -320,6 +327,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
 
         {error && <p className="feedback error" role="alert">{error}</p>}
         {notice && <p className="feedback notice" role="status">{notice}</p>}
+        {supportError&&<p className="su-muted" role="status">{supportError}</p>}
 
         {['list', 'table', 'kanban', 'calendar'].includes(view) && (
           <div className="sw-task-tools">
