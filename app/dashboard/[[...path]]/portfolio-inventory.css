@@ -1,0 +1,15 @@
+.portfolio-inventory-summary{margin-bottom:16px}
+.portfolio-inventory-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:0 0 10px}
+.portfolio-inventory-metrics>div{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.portfolio-inventory-metrics dt{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.portfolio-inventory-metrics dd{margin:5px 0 0;font-size:clamp(1.25rem,2vw,1.65rem);font-weight:750;font-variant-numeric:tabular-nums}
+.portfolio-pending{padding:18px}
+.portfolio-pending>h2{margin-top:0}
+.portfolio-pending ul{list-style:none;margin:0;padding:0}
+.portfolio-pending li{border-top:1px solid var(--line);padding:11px 0}
+.portfolio-pending li p{margin:5px 0;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.portfolio-pending li header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.portfolio-pending li header>a{overflow-wrap:anywhere;min-width:0}
+.portfolio-pending details{margin-top:8px}
+.portfolio-pending summary{cursor:pointer;width:max-content;font-weight:650}
+.portfolio-pending .approval-card{margin:10px 0}
