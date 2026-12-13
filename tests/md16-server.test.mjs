@@ -123,7 +123,7 @@ test('P3-19C independent telemetry preserves latency and rejects stale samples',
     wsl: { cpu_percent: 13, cores_percent: [5, 21], ram_used_mib: 2048, ram_total_mib: 8192 },
     volumes: [{ mount: '/mnt/c', scope: 'Windows drive', health: 'healthy', used_gb: 75, total_gb: 100, free_gb: 25 }],
     tunnel: { status: 'running' },
-    gpu: { fan_percent: 70, graphics_clock_mhz: 1200, used_mib: 3422, total_mib: 10240, temp_c: 40.1, power_w: 38.88, power_limit_w: 370 },
+    gpu: { fan_percent: 70, fans: [{number:1,rpm:1627},{number:2,rpm:1773}], graphics_clock_mhz: 1200, used_mib: 3422, total_mib: 10240, temp_c: 40.1, power_w: 38.88, power_limit_w: 370 },
     tls: { checked_at: now, verified: true, days_remaining: 359.43 }
   }};
   const read = snap => getServerOverview(1,{pg:true,run:async()=>[],readSnapshot:async()=>snap,healthFn:async()=>({alerts:[]})});
@@ -131,6 +131,7 @@ test('P3-19C independent telemetry preserves latency and rejects stale samples',
   assert.equal(fresh.databases.mysql.latency_ms,62.04);
   assert.equal(fresh.gpu.temp_c,40.1);
   assert.equal(fresh.gpu.fan_percent,70);
+  assert.deepEqual(fresh.gpu.fans.map(fan=>fan.rpm),[1627,1773]);
   assert.equal(fresh.cpu.windows_host_percent,31);
   assert.deepEqual(fresh.cpu.wsl_cores_percent,[5,21]);
   assert.equal(fresh.ram.windows_used_mib,8192);
@@ -144,6 +145,7 @@ test('P3-19C independent telemetry preserves latency and rejects stale samples',
   assert.equal(stale.gpu.available,false);
   assert.equal(stale.tunnel.status,'unknown');
   assert.equal(stale.gpu.fan_percent,null);
+  assert.deepEqual(stale.gpu.fans,[]);
   assert.equal(stale.cpu.windows_host_percent,null);
   assert.equal(stale.storage_fresh,false);
   assert.equal(stale.storage_volumes[0].free_gb,25);
@@ -153,11 +155,12 @@ test('P3-19C independent telemetry preserves latency and rejects stale samples',
 test('P3-19C snapshot sanitizer drops unexpected host data', async () => {
   const {cleanServerHealth} = await import('../lib/control-feed.mjs');
   const now = Date.now();
-  const clean = cleanServerHealth({sampled_at:new Date(now).toISOString(),password:'secret',mysql:{status:'available',latency_ms:12,password:'secret'},gpu:{temp_c:999,power_w:40,fan_percent:101},wsl:{cores_percent:[23,-1,200],ram_used_mib:900,ram_total_mib:800},volumes:[{mount:'/mnt/c',used_gb:75,health:'healthy'},{mount:'/mnt/d',health:'unexpected'},{mount:'/',health:'healthy'},{mount:'/private'}]},now);
+  const clean = cleanServerHealth({sampled_at:new Date(now).toISOString(),password:'secret',mysql:{status:'available',latency_ms:12,password:'secret'},gpu:{temp_c:999,power_w:40,fan_percent:101,fans:[{number:2,rpm:1500,secret:"secret"},{number:1,rpm:0},{number:9,rpm:1200},{number:3,rpm:-10}]},wsl:{cores_percent:[23,-1,200],ram_used_mib:900,ram_total_mib:800},volumes:[{mount:'/mnt/c',used_gb:75,health:'healthy'},{mount:'/mnt/d',health:'unexpected'},{mount:'/',health:'healthy'},{mount:'/private'}]},now);
   assert.equal(clean.mysql.latency_ms,12);
   assert.equal(clean.gpu.temp_c,null);
   assert.equal(clean.gpu.power_w,40);
   assert.equal(clean.gpu.fan_percent,null);
+  assert.deepEqual(clean.gpu.fans,[{number:1,rpm:0},{number:2,rpm:1500}]);
   assert.deepEqual(clean.wsl.cores_percent,[23,null,null]);
   assert.equal(clean.wsl.ram_used_mib,null);
   assert.deepEqual(clean.volumes.map(v=>[v.mount,v.health]),[['/mnt/c','healthy'],['/mnt/d',null],['/',null]]);

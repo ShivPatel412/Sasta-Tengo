@@ -165,6 +165,7 @@ export default function ServerWorkspace({ refresh, readOnly }) {
         <Meter label="VRAM usage" value={pct(gpu.used_mib, gpu.total_mib)} detail={ratio(gpu.used_mib, gpu.total_mib, 'MiB')} />
         <Meter label="Fan speed" value={gpu.fan_percent} />
         <Facts items={[
+          ...(gpu.fans?.length ? gpu.fans.map(fan => ['GPU fan ' + fan.number, reading(fan.rpm, 'RPM')]) : [['GPU fan RPM', 'Unavailable']]),
           ['Temperature', reading(gpu.temp_c, '°C')],
           ['Power draw', reading(gpu.power_w, 'W')],
           ['Power limit', reading(gpu.power_limit_w, 'W')],

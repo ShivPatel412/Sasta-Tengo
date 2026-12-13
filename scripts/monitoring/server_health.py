@@ -1,4 +1,5 @@
 """Read-only, bounded host telemetry for the existing Shiv collector."""
+import base64
 import csv
 import datetime as dt
 import json
@@ -11,6 +12,7 @@ import subprocess
 import time
 
 GPU = "/usr/lib/wsl/lib/nvidia-smi"
+POWERSHELL = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
 TLS = Path("/home/patelsastatengo/docker/monitoring/tls/latest.json")
 
 
@@ -60,8 +62,46 @@ def number(value):
         return None
 
 
+def gpu_fan_rpm():
+    read_sensors = r'''
+$ErrorActionPreference = 'Stop'
+$assembly = [Reflection.Assembly]::LoadFrom('C:\Program Files (x86)\FanControl\FanControl.IPC.dll')
+$client = $assembly.GetType('FanControl.IPC.IPCFactory').GetMethod('GetSensorClient').Invoke($null, @())
+$request = [Activator]::CreateInstance($assembly.GetType('GetAllSensorsRequest'))
+$sensors = $client.GetAllSensors($request, $null, [DateTime]::UtcNow.AddSeconds(2), [Threading.CancellationToken]::None).Sensors
+$fans = @(
+    foreach ($sensor in $sensors) {
+        if ($sensor.Type.ToString() -eq 'Rpm' -and $sensor.HasValue -and
+            $sensor.Identifier -match '^NVApiWrapper/[^/]+/fan/([0-9]+)$' -and
+            [float]::IsFinite($sensor.Value) -and $sensor.Value -ge 0 -and $sensor.Value -le 20000) {
+            @{ number = [int]$Matches[1] + 1; rpm = [int][Math]::Round($sensor.Value) }
+        }
+    }
+)
+ConvertTo-Json -InputObject $fans -Compress
+'''
+    encoded = base64.b64encode(read_sensors.encode("utf-16-le")).decode("ascii")
+    launcher = r'''
+$ErrorActionPreference = 'Stop'
+$pwsh = Get-Item "$env:ProgramFiles\PowerShell\7\pwsh.exe" -ErrorAction SilentlyContinue
+if (!$pwsh) {
+    $pwsh = Get-ChildItem "$env:ProgramFiles\WindowsApps\OpenAI.CodexPrimaryRuntime.*_x64__*\dependencies\native\powershell\pwsh.exe" -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
+if (!$pwsh) { exit 1 }
+& $pwsh.FullName -NoProfile -NonInteractive -EncodedCommand ''' + " " + encoded
+    try:
+        result = run([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", launcher], 4)
+        return json.loads(result.stdout) if result.returncode == 0 else []
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
 def gpu_health():
     result = basic_gpu_health()
+    if not result:
+        return result
+    result["fans"] = gpu_fan_rpm()
     try:
         fields = "name,fan.speed,clocks.current.graphics,clocks.current.memory,utilization.memory"
         extra = run([GPU, f"--query-gpu={fields}", "--format=csv,noheader,nounits"])
@@ -128,7 +168,7 @@ def windows_health():
         "ram_used_mib=($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1024}"
         " | ConvertTo-Json -Compress"
     )
-    result = run(["/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+    result = run([POWERSHELL,
                   "-NoProfile", "-NonInteractive", "-Command", script], 8)
     return json.loads(result.stdout) if result.returncode == 0 else {}
 
