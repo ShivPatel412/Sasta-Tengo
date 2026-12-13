@@ -46,7 +46,7 @@ export default function IdeaChat({onSaved}) {
       <a className="button secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
     </div>
     {available===null && <p role="status">Checking chat availability…</p>}
-    {available===false && <p className="su-muted">Chat inside Studio needs an OpenAI connection. You can bring a ChatGPT conversation into an idea folder below.</p>}
+    {available===false && <p className="su-muted">Import a conversation to save it as an idea folder. In-app chat requires an OpenAI connection.</p>}
     {available && <>
       {messages.length>0 && <ol className="idea-chat-thread" aria-label="Conversation">
         {messages.map(({role,content},index)=><li key={index}><strong>{role==='user'?'You':'Assistant'}</strong><p>{content}</p></li>)}
@@ -62,7 +62,7 @@ export default function IdeaChat({onSaved}) {
         </div>
       </form>
     </>}
-    <details open={available===false||undefined}>
+    {available!==null && <details open={available===false||undefined}>
       <summary>Import a ChatGPT conversation</summary>
       <form className="idea-chat-form" onSubmit={e=>{
         e.preventDefault();
@@ -73,7 +73,7 @@ export default function IdeaChat({onSaved}) {
         <label className="md10-field">Notes<textarea name="notes" rows={2} maxLength={20000}/></label>
         <button className="button primary" disabled={busy}>Save idea folder</button>
       </form>
-    </details>
+    </details>}
     {busy&&<p role="status">Working on your idea…</p>}
     {error&&<p className="feedback error" role="alert">{error}</p>}
   </section>;
