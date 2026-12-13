@@ -9,7 +9,7 @@ const statusLabels = {
   available: 'Available', unavailable: 'Unavailable', running: 'Running', stopped: 'Stopped',
   failed: 'Failed', containers_running: 'Containers running', containers_stopped: 'Containers stopped',
   containers_not_all_running: 'Partially running', reported_online: 'Reported online',
-  healthy: 'Healthy', unhealthy: 'Unhealthy', exited: 'Exited'
+  healthy: 'Healthy', warning: 'Warning', unhealthy: 'Unhealthy', exited: 'Exited'
 };
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', timeStyle: 'medium' });
@@ -184,9 +184,18 @@ export default function ServerWorkspace({ refresh, readOnly }) {
         <h3>Storage</h3>
         {!overview.storage_fresh && overview.storage_volumes.length > 0 && <p>Last available capacity readings</p>}
         {overview.storage_volumes.some(volume => volume.total_gb > 0) ?
-          overview.storage_volumes.filter(volume => volume.total_gb > 0).map(volume => <Meter key={volume.mount}
-            label={volume.scope + ' · ' + volume.mount} value={pct(volume.used_gb, volume.total_gb)}
-            detail={ratio(volume.used_gb, volume.total_gb, 'GB') + ' used · ' + reading(volume.free_gb, 'GB') + ' free'} />) :
+          overview.storage_volumes.filter(volume => volume.total_gb > 0).map(volume => {
+            const drive = /^\/mnt\/([a-z])$/.exec(volume.mount);
+            const health = statusLabels[volume.health];
+            return <div key={volume.mount} className="server-volume">
+              <Meter label={drive ? 'Windows drive ' + drive[1].toUpperCase() + ':' : volume.scope + ' · ' + volume.mount}
+                value={pct(volume.used_gb, volume.total_gb)}
+                detail={ratio(volume.used_gb, volume.total_gb, 'GB') + ' used · ' + reading(volume.free_gb, 'GB') + ' free'} />
+              {drive && <small className="server-drive-health" data-health={volume.health || 'unknown'}>
+                {live && overview.storage_fresh ? 'Drive health' : 'Last reported drive health'} · <strong>{health || 'Unavailable'}</strong>
+              </small>}
+            </div>;
+          }) :
           <p>Volume readings unavailable</p>}
         <a href="https://cloud.shivpatel.in" target="_blank" rel="noopener noreferrer">Open Nextcloud ↗</a>
       </section>

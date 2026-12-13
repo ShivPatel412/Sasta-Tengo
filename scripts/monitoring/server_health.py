@@ -115,7 +115,14 @@ def windows_health():
         "$ErrorActionPreference='Stop'; "
         "$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; "
         "$os = Get-CimInstance Win32_OperatingSystem; "
-        "@{model=$cpu.Name.Trim();cpu_percent=$cpu.LoadPercentage;"
+        "$driveHealth=@{}; "
+        "try { "
+        "$disks=@{}; Get-Disk | ForEach-Object { $disks[[int]$_.Number]=$_ }; "
+        "Get-Partition | Where-Object { [string]$_.DriveLetter -match '^[A-Z]$' } | ForEach-Object { "
+        "$disk=$disks[[int]$_.DiskNumber]; "
+        "if ($disk) { $driveHealth[[string]$_.DriveLetter]=[string]$disk.HealthStatus } "
+        "} } catch { $driveHealth=@{} }; "
+        "@{model=$cpu.Name.Trim();cpu_percent=$cpu.LoadPercentage;drive_health=$driveHealth;"
         "clock_mhz=$cpu.CurrentClockSpeed;logical_cores=$cpu.NumberOfLogicalProcessors;"
         "ram_total_mib=$os.TotalVisibleMemorySize / 1024;"
         "ram_used_mib=($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1024}"
@@ -162,6 +169,13 @@ def collect_server_health():
             result[name] = probe()
         except (OSError, ValueError, subprocess.SubprocessError):
             result[name] = {"status": "unknown"} if name in ("mysql", "tunnel") else {}
+    drive_health = result["windows"].pop("drive_health", {})
+    for volume in result.get("volumes") or []:
+        match = re.fullmatch(r"/mnt/([a-z])", volume["mount"])
+        if match:
+            health = drive_health.get(match[1].upper())
+            if health in ("Healthy", "Warning", "Unhealthy", "Unknown"):
+                volume["health"] = health.lower()
     return result
 
 

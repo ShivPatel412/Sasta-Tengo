@@ -44,6 +44,9 @@
 .server-card h3, .server-card p, .server-facts, .server-facts dd { margin: 0; }
 .server-card h3 { font-size: 1.1rem; }
 .server-card p, .server-card small, .server-facts dt { font-size: .8rem; }
+.server-volume { display: grid; gap: 4px; }
+.server-drive-health[data-health='healthy'] { color: var(--server-accent); }
+.server-drive-health[data-health='warning'], .server-drive-health[data-health='unhealthy'] { font-weight: 600; }
 .server-meter { display: grid; gap: 5px; font-size: .86rem; }
 .server-meter > div, .server-trend > div:first-child { display: flex; justify-content: space-between; gap: 8px; }
 .server-meter strong, .server-facts dd { font-variant-numeric: tabular-nums; }
