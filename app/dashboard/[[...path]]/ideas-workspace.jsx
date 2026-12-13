@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
 import './ideas-workspace.css';
+import IdeaCanvas from './idea-canvas';
 
 const STAGES = ['saved', 'researching', 'on_hold', 'ready', 'converted', 'archived'];
 const PRIORITIES = ['low', 'normal', 'high'];
@@ -327,7 +328,7 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
         </div>
 
         <div className="md10-panel">
-          {!detail || !editForm ? (
+          {!detail || !editForm || detail.idea.id !== selectedId ? (
             <p className="su-muted">Select an idea or capture a new concept to inspect research, AI threads, and roadmaps.</p>
           ) : (
             <>
@@ -353,6 +354,7 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
 
               <div className="md10-tabs" role="tablist" aria-label="Idea sections">
                 {[
+                  ['canvas', 'Canvas'],
                   ['core', 'Core & Lifecycle'],
                   ['research', 'Research & Tech'],
                   ['business', 'Business Model'],
@@ -372,6 +374,8 @@ export default function IdeaVaultWorkspace({ refresh, readOnly }) {
                   </button>
                 ))}
               </div>
+
+              {tab === 'canvas' && <IdeaCanvas idea={detail.idea} roadmap={detail.roadmap} onOpenPlan={() => setTab('roadmap')} />}
 
               {(tab === 'core' || tab === 'research' || tab === 'business') && (
                 <form onSubmit={saveIdeaSubmit} className="md10-list">
