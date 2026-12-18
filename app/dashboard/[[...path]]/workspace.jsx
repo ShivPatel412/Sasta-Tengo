@@ -58,8 +58,9 @@ const BusinessWorkspace=dynamic(()=>import('./business-workspace'));
 const RoadmapWorkspace=dynamic(()=>import('./roadmap-workspace'));
 const ServerWorkspace=dynamic(()=>import('./server-workspace'));
 const AutomationWorkspace=dynamic(()=>import('./automation-workspace'));
+const DesktopAutomation=dynamic(()=>import('./desktop-automation'));
 
-const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase,ideas:Layers3,knowledge:FileText,models:Layers3,prompts:FileText,business:Briefcase,roadmap:Layers3,server:Layers3,automations:Settings};
+const icons={forms:FileText,tasks:Layers3,crm:Inbox,overview:LayoutDashboard,contacts:Inbox,appointments:FileText,projects:Folder,experiences:Briefcase,types:Layers3,settings:Settings,approvals:ShieldCheck,'funny-reels':FilmStrip,'gaming-v7':FilmStrip,jobs:Briefcase,desktop:ShieldCheck,ideas:Layers3,knowledge:FileText,models:Layers3,prompts:FileText,business:Briefcase,roadmap:Layers3,server:Layers3,automations:Settings};
 function Login({credentials,setCredentials,busy,error,onSubmit,appearance,master}){
   return <main className={`workspace-login glass-login${master?' master-login':''}`} style={appearanceVariables(appearance)}>
     <section className="login-form-side">
@@ -84,6 +85,7 @@ export default function Dashboard({section,recordId,master=false,local=false}){
   const v7=section==='gaming-v7';
   const funnyReels=section==='funny-reels'||v7;
   const jobs=section==='jobs';
+  const desktopWorkspace=section==='desktop';
   const management=['crm','forms'].includes(section);
   const tasksWorkspace=section==='tasks';
   const ideasWorkspace=section==='ideas';
@@ -262,11 +264,12 @@ export default function Dashboard({section,recordId,master=false,local=false}){
       {loaded&&ready&&session.user&&section==='experiences'&&!recordId&&<ExperienceWorkspace refresh={refresh} readOnly={readOnly} onDelete={remove}/>}
       {loaded&&ready&&funnyReels&&<FunnyReelsStudio v7={v7} showLive={v7&&recordId==='live'} readOnly={readOnly} intakeReadOnly={readOnly&&!session.gamingIntakeEnabled}/>}
       {loaded&&ready&&jobs&&<JobHunterDashboard readOnly={readOnly} refresh={refresh} jobId={recordId} user={session.user}/>}
+      {loaded&&ready&&desktopWorkspace&&<DesktopAutomation readOnly={readOnly}/>}
       {loaded&&ready&&approvals&&<ProjectApprovals readOnly={readOnly} local={local}/>}
       {loaded&&ready&&section==='settings'&&session.user&&<><MasterSettingsPanel refresh={refresh} readOnly={readOnly}/><WorkspaceSettings user={session.user} readOnly={readOnly}/></>}
       {loaded&&ready&&section==='settings'&&<AppearanceSettings value={appearance} onChange={value=>{setAppearance(value);setNotice('');setError('');}} onSave={saveAppearance} busy={busy} readOnly={readOnly}/>}
 
-      {loaded&&ready&&section!=='overview'&&!(section==='experiences'&&!recordId)&&!personalWorkspace&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!management&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&!businessWorkspace&&!roadmapWorkspace&&!serverWorkspace&&!automationWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
+      {loaded&&ready&&section!=='overview'&&!(section==='experiences'&&!recordId)&&!personalWorkspace&&section!=='settings'&&section!=='appointments'&&!approvals&&!funnyReels&&!jobs&&!desktopWorkspace&&!management&&!tasksWorkspace&&!ideasWorkspace&&!knowledgeWorkspace&&!modelsWorkspace&&!promptsWorkspace&&!businessWorkspace&&!roadmapWorkspace&&!serverWorkspace&&!automationWorkspace&&(!error||rows.length>0)&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
       {loaded&&ready&&section==='appointments'&&recordId&&!error&&rows.length>0&&<Collection section={section} rows={rows} total={total} page={page} setPage={setPage} searchInput={searchInput} setSearchInput={setSearchInput} onSearch={e=>{e.preventDefault();setPage(1);setSearch(searchInput.trim());}} filter={filter} setFilter={value=>{setPage(1);setFilter(value);}} kind={kind} setKind={value=>{setPage(1);setKind(value);}} loaded={loaded} busy={busy} readOnly={readOnly} onOpen={openRecord} onDelete={remove}/>}
     </main></div>
     {addingContact&&<AddContactDialog onClose={()=>setAddingContact(false)} onSaved={({id})=>{setAddingContact(false);router.push('/dashboard/contacts/'+id);}}/>}

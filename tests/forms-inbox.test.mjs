@@ -36,10 +36,10 @@ test('dashboard sidebar uses the approved grouped order without removing shared 
   assert.deepEqual(dashboardGroups,[
     ['Workspace',['overview','forms','tasks']],
     ['Portfolio',['projects','experiences']],
-    ['Automation',['funny-reels','gaming-v7','jobs']],
+    ['Automation',['funny-reels','gaming-v7','jobs','desktop']],
   ]);
   assert.deepEqual(dashboardGroups.flatMap(([,keys])=>keys).map(key=>sections[key].label),[
-    'Overview','Forms','Tasks','Projects','Experience','Gaming Studio','Gaming Reel V7','Job Hunter',
+    'Overview','Forms','Tasks','Projects','Experience','Gaming Studio','Gaming Reel V7','Job Hunter','Desktop Automation',
   ]);
   assert.ok(sections.types&&sections.crm&&sections.contacts&&sections.appointments);
 });

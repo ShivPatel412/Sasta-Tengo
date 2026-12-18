@@ -10,7 +10,7 @@ const groups = [
   ['Calendar',[['Calendar','calendar'],['Appointments','appointments']]],
   ['Workspace',[['Tasks','tasks'],['CRM','crm'],['Contacts','contacts'],['Forms','forms']]],
   ['Portfolio',[['Projects','projects'],['Experience','experiences'],['Project types','types'],['GitHub imports','approvals']]],
-  ['Server',[['Server Control','server']]],
+  ['Server',[['Server Control','server'],['Desktop Automation','desktop']]],
   ['AI Lab',[['Model Lab','models'],['Knowledge Base','knowledge'],['Prompt Library','prompts']]],
   ['Studio',[['Gaming Studio','funny-reels'],['Gaming V7','gaming-v7']]],
   ['Job Hunter',[['Job Hunter','jobs']]],
