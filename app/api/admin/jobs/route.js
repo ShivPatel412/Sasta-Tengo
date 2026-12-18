@@ -1,5 +1,6 @@
-import { admin, sameOrigin } from '../../../../lib/auth.mjs';
+import { admin, rateLimit, sameOrigin } from '../../../../lib/auth.mjs';
 import { assertWritable, body, handle, HttpError } from '../../../../lib/db.mjs';
+import { jobFromLink } from '../../../../lib/job-hunter-link.mjs';
 import {prepareJob} from '../../../../lib/job-hunter-actions.mjs';
 import {
   getDashboardJobs,
@@ -8,7 +9,8 @@ import {
   updateJobStatus,
   updateJobDraft,
   getDashboardTasks,
-  queueJobTask
+  queueJobTask,
+  storeDiscoveredJobs
 } from '../../../../lib/job-hunter.mjs';
 
 export const runtime = 'nodejs';
@@ -40,12 +42,15 @@ export async function GET(request) {
     const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
     const limit = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '20', 10) || 20));
     const search = url.searchParams.get('search') || '';
+    const location = url.searchParams.get('location') || '';
+    const role = url.searchParams.get('role') || '';
     const source = url.searchParams.get('source') || '';
+    const group = url.searchParams.get('group') || '';
     const status = url.searchParams.get('status') || '';
     const score_min = url.searchParams.get('score_min') ? Number(url.searchParams.get('score_min')) : undefined;
     const score_max = url.searchParams.get('score_max') ? Number(url.searchParams.get('score_max')) : undefined;
 
-    const data = await getDashboardJobs({ page, limit, search, source, status, score_min, score_max });
+    const data = await getDashboardJobs({ page, limit, search, location, role, source, status, group, score_min, score_max });
     return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
   });
 }
@@ -77,9 +82,23 @@ export async function PATCH(request) {
 
 export async function POST(request) {
   return handle(async () => {
-    await admin(); sameOrigin(request); assertWritable();
-    const data = await body(request, 16000);
+    const owner = await admin(); sameOrigin(request); assertWritable();
+    const data = await body(request, 80000);
     const { action, job_id, skill, message, reason } = data;
+
+    if (action === 'import_link') {
+      await rateLimit(request, 'job-hunter-link-import', String(owner.id));
+      const job = await jobFromLink(data);
+      if (!job) return Response.json({needs_details: true});
+      const result = await storeDiscoveredJobs([job], {includeExisting: true});
+      const id = result.inserted_jobs[0]?.id || result.existing_id;
+      if (!id) throw new HttpError(503, 'Job Hunter could not confirm the saved job.');
+      if (!result.inserted) return Response.json({job_id: id, message: 'This job is already in your list.'});
+      let message = 'Job added and match analysis saved.';
+      try { await prepareJob({job_id:id,skill:'score'}); }
+      catch { message = 'Job added. Match analysis could not be confirmed. Refresh the job or use Analyze match.'; }
+      return Response.json({job_id: id, message});
+    }
 
     if(action==='analyze_job' || action==='generate_draft') {
       return Response.json(await prepareJob({job_id,skill:action==='analyze_job'?'score':skill}),{headers:{'Cache-Control':'no-store'}});

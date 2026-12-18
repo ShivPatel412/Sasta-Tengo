@@ -5,6 +5,7 @@ import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs'
 import { dateLabel, safeLink } from '../../../lib/dashboard.mjs';
 import { Button, Card, DesignSurface, State, Status } from '../ui/primitives';
 import './projects-workspace.css';
+import './workspace-panels.css';
 
 const LIFECYCLES = [
   ['planning', 'Planning'],
@@ -41,8 +42,6 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
   const [workspaces, setWorkspaces] = useState([]);
   const [publicProjects, setPublicProjects] = useState([]);
   const [availableTasks, setAvailableTasks] = useState([]);
-  const [filters, setFilters] = useState({ search: '', lifecycle: 'all', priority: 'all', scope: 'all' });
-  const [searchInput, setSearchInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -53,25 +52,25 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
 
   useEffect(() => {
     let active = true;
-    const qs = new URLSearchParams(filters);
     setLoading(true);
     setError('');
-    Promise.all([
-      api('project-workspace/overview'),
-      api(`project-workspace?${qs.toString()}`)
-    ]).then(([ov, list]) => {
-      if (!active) return;
-      setOverview(ov);
-      setWorkspaces(list.data || []);
-      setPublicProjects(list.public_projects || []);
-      setAvailableTasks(list.available_tasks || []);
-    }).catch(e => {
-      if (active) setError(e.message);
-    }).finally(() => {
-      if (active) setLoading(false);
+    api('project-workspace').then(list=>{
+      if(!active)return;
+      setWorkspaces(list.data||[]);
+      setPublicProjects(list.public_projects||[]);
+      setAvailableTasks(list.available_tasks||[]);
+    }).catch(error=>{
+      if(active)setError(error.message);
+    }).finally(()=>{
+      if(active)setLoading(false);
     });
-    return () => { active = false; };
-  }, [filters, refresh, revision]);
+    api('project-workspace/overview').then(result=>{
+      if(active)setOverview(result);
+    }).catch(()=>{
+      if(active)setOverview(null);
+    });
+    return ()=>{active=false;};
+  },[refresh,revision]);
 
   return (
     <DesignSurface>
@@ -87,15 +86,8 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
           </section>
         )}
 
-        <Card
-          title="Private Development Workspaces"
-          description="Separate private engineering lifecycle (planning, active dev, testing, on hold, completed, archived), phases, milestones, architecture docs, and tracked task time from published public portfolio projects."
-        >
+        <Card title="Private workspaces">
           <div className="md04-toolbar" style={{ marginBottom: 12 }}>
-            <div className="md04-badges">
-              <Status tone="info">Public portfolio entries remain isolated from private lifecycle changes</Status>
-              <Link className="text-link" href="/dashboard/projects/github">Open GitHub Sync Approvals</Link>
-            </div>
             <Button
               variant="primary"
               disabled={readOnly}
@@ -118,41 +110,6 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
               New Project Workspace
             </Button>
           </div>
-
-          <form
-            className="md04-filters"
-            onSubmit={e => { e.preventDefault(); setFilters(c => ({ ...c, search: searchInput.trim() })); }}
-          >
-            <label className="md04-field">
-              Search
-              <input value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Title, category, repo..." />
-            </label>
-            <label className="md04-field">
-              Private lifecycle
-              <select value={filters.lifecycle} onChange={e => setFilters(c => ({ ...c, lifecycle: e.target.value }))}>
-                <option value="all">All states</option>
-                {LIFECYCLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
-            </label>
-            <label className="md04-field">
-              Priority
-              <select value={filters.priority} onChange={e => setFilters(c => ({ ...c, priority: e.target.value }))}>
-                <option value="all">All priorities</option>
-                <option value="high">High</option>
-                <option value="normal">Normal</option>
-                <option value="low">Low</option>
-              </select>
-            </label>
-            <label className="md04-field">
-              Scope
-              <select value={filters.scope} onChange={e => setFilters(c => ({ ...c, scope: e.target.value }))}>
-                <option value="all">All workspaces</option>
-                <option value="private">Private dev only</option>
-                <option value="published">Linked to portfolio record</option>
-              </select>
-            </label>
-            <Button type="submit" variant="secondary">Apply</Button>
-          </form>
 
           {error && <p className="feedback error" role="alert" style={{ marginTop: 10 }}>{error}</p>}
           {notice && <p className="feedback notice" role="status" style={{ marginTop: 10 }}>{notice}</p>}
@@ -193,7 +150,7 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
         </Card>
 
         {overview?.recent_events?.length > 0 && (
-          <Card title="Recent Private Project Events" description="Chronological audit trail of workspace, phase, milestone, and documentation revisions.">
+          <Card title="Project activity">
             <div className="md04-grid">
               {overview.recent_events.slice(0, 6).map(ev => (
                 <div className="md04-box" key={ev.id}>
@@ -225,10 +182,19 @@ export default function ProjectsWorkspace({ refresh = 0, readOnly = false }) {
   );
 }
 
+function ProjectProgress({tasks}) {
+  if(!tasks.length)return <span className="su-muted">No linked tasks yet</span>;
+  const complete=tasks.filter(task=>task.status==='done').length;
+  return <div>
+    <div className="sw-meter-label"><span>{complete} of {tasks.length} tasks complete</span><strong>{Math.round(complete/tasks.length*100)}%</strong></div>
+    <progress aria-label="Project task progress" value={complete} max={tasks.length}/>
+  </div>;
+}
+
 function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOnly, onClose, onSaved }) {
   const dialogRef = useRef(null);
   const isNew = !initial.id;
-  const [tab, setTab] = useState('details');
+  const [tab, setTab] = useState(isNew?'details':'overview');
   const [detail, setDetail] = useState(null);
   const [form, setForm] = useState(() => ({
     project_id: initial.project_id || '',
@@ -395,15 +361,24 @@ function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOn
 
   return (
     <dialog ref={dialogRef} className="md04-dialog" aria-labelledby="md04-dialog-title" onCancel={e => { e.preventDefault(); onClose(); }}>
-      <div className="md04-toolbar">
-        <h2 id="md04-dialog-title">{isNew ? 'Create Project Workspace' : `Workspace #${initial.id}: ${form.title}`}</h2>
-        <Button variant="secondary" onClick={onClose}>Close</Button>
+      <div className="sw-project-header">
+        <div className="md04-toolbar">
+          <h2 id="md04-dialog-title">{isNew ? 'Create Project Workspace' : detail?.data.title||initial.title}</h2>
+          <Button variant="secondary" onClick={onClose}>Close</Button>
+        </div>
+        {!isNew&&<div className="sw-project-progress">
+          <Status tone={lifecycleTone(detail?.data.lifecycle_state||initial.lifecycle_state)}>
+            {LIFECYCLES.find(([key])=>key===(detail?.data.lifecycle_state||initial.lifecycle_state))?.[1]||'Unknown'}
+          </Status>
+          {detail&&<ProjectProgress tasks={detail.tasks}/>}
+        </div>}
       </div>
       {error && <p className="feedback error" role="alert">{error}</p>}
 
       {!isNew && (
         <div className="md04-tabs" role="tablist">
           {[
+            ['overview', 'Overview'],
             ['details', 'Workspace & Docs'],
             ['roadmap', 'Phases, Milestones & Tasks'],
             ['github_media', 'GitHub, Media & Readiness'],
@@ -415,6 +390,30 @@ function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOn
           ))}
         </div>
       )}
+
+      {tab==='overview'&&(detail?<div className="sw-project-overview">
+        <section className="md04-box">
+          <h3>About the project</h3>
+          <p>{detail.data.description||'No description added.'}</p>
+          {detail.data.goals&&<><h4>Goals</h4><p>{detail.data.goals}</p></>}
+          <h4>Milestones</h4>
+          {detail.milestones.length===0?<p className="su-muted">No milestones yet.</p>:
+            <ul className="sw-detail-list">{detail.milestones.map(m=><li key={m.id}><strong>{m.title}</strong>
+              <Status tone={m.status==='achieved'?'success':'neutral'}>{m.status.replaceAll('_',' ')}</Status></li>)}</ul>}
+          <Button variant="secondary" onClick={()=>setTab('roadmap')}>View phases and tasks</Button>
+        </section>
+        <section className="md04-box">
+          <h3>Project information</h3>
+          <dl className="sw-project-info">
+            {detail.data.category&&<div><dt>Category</dt><dd>{detail.data.category}</dd></div>}
+            <div><dt>Priority</dt><dd>{detail.data.priority}</dd></div>
+            <div><dt>Phases</dt><dd>{detail.phases.length}</dd></div>
+            {detail.data.updated_at&&<div><dt>Updated</dt><dd>{dateLabel(detail.data.updated_at)}</dd></div>}
+          </dl>
+          {safeLink(detail.data.repository_url)&&<a href={detail.data.repository_url} target="_blank" rel="noopener noreferrer">Open repository</a>}
+          <Button variant="secondary" onClick={()=>setTab('details')}>Workspace details</Button>
+        </section>
+      </div>:!error&&<State kind="loading">Loading project overview…</State>)}
 
       {tab === 'details' && (
         <form onSubmit={saveWorkspace}>
@@ -606,7 +605,7 @@ function WorkspaceDetailDialog({ initial, publicProjects, availableTasks, readOn
           <section className="md04-box">
             <h3>GitHub Importer Drafts & Revision Sync</h3>
             {detail.github_drafts.length === 0 ? (
-              <p className="su-muted">No matching automation drafts in queue. Existing n8n workflows remain disabled/untriggered.</p>
+              <p className="su-muted">No matching automation drafts.</p>
             ) : detail.github_drafts.map(d => (
               <div key={d.id} className="md04-toolbar">
                 <div>

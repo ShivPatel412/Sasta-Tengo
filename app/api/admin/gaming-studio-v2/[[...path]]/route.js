@@ -1,5 +1,6 @@
 import { admin, rateLimit, sameOrigin } from '../../../../../lib/auth.mjs';
 import { assertWritable, body, handle, HttpError, query } from '../../../../../lib/db.mjs';
+import { dialectSql } from '../../../../../lib/dialect-sql.mjs';
 import { controlSnapshot } from '../../../../../lib/control-room.mjs';
 import { gamingSubmissions } from '../../../../../lib/gaming-intake.mjs';
 import {
@@ -28,8 +29,8 @@ export async function GET(request, context) {
     const [snapshot, submissions, stagedSources, reviews, mediaInventory] = await Promise.all([
       controlSnapshot().catch(() => null),
       gamingSubmissions(owner.id),
-      query('SELECT id, video_id, source_url, source_type, game_title, notes, dispatch_status, created_at FROM next_gaming_sources WHERE owner_id = ? ORDER BY id DESC LIMIT 100', [owner.id]),
-      query('SELECT * FROM next_gaming_reel_reviews WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 200', [owner.id]),
+      query(dialectSql('SELECT id, video_id, source_url, source_type, game_title, notes, dispatch_status, created_at FROM next_gaming_sources WHERE owner_id = ? ORDER BY id DESC LIMIT 100', 'SELECT id, video_id, source_url, source_type, game_title, notes, dispatch_status, created_at FROM next_gaming_sources WHERE owner_id = $1 ORDER BY id DESC LIMIT 100'), [owner.id]),
+      query(dialectSql('SELECT * FROM next_gaming_reel_reviews WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 200', 'SELECT * FROM next_gaming_reel_reviews WHERE owner_id = $1 ORDER BY updated_at DESC LIMIT 200'), [owner.id]),
       safeMediaInventory()
     ]);
 

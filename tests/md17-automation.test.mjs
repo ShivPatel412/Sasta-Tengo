@@ -53,3 +53,32 @@ test('MD-17 overview distinguishes tracked dashboard executions from collector s
   assert.equal(res.n8n_collector.total_snapshot_workflows, 1);
   assert.match(res.scope_notice, /distinct from n8n/i);
 });
+
+test('P3-19D complete inventory, nested paths and safe execution history', async () => {
+  const {collectorAutomationData} = await import('../lib/md17-automation.mjs');
+  const now = new Date().toISOString();
+  const workflows = Array.from({length:237},(_,i)=>({id:'wf-'+i,name:'Workflow '+i,active:i<22,folder_id:'child'}));
+  const snapshot = {source_updated_at:{n8n:now},n8n:{workflows,folders:[{id:'root',name:'Gaming V7'},{id:'child',name:'Workers',parent_id:'root'}],executions:[{id:1,workflow_id:'wf-1',status:'success',started_at:now,stopped_at:now,payload:'secret'},{id:2,workflow_id:'wf-2',status:'crashed'},{id:3,workflow_id:'wf-3',status:'running'},{id:4,workflow_id:'outside',status:'success'}],today:{total:3,success:1,errors:1,running:1}}};
+  const result=collectorAutomationData(snapshot);
+  assert.equal(result.workflows.length,237);
+  assert.equal(result.active,22);
+  assert.equal(result.inactive,215);
+  assert.equal(result.workflows[0].folder,'Personal / Gaming V7 / Workers');
+  assert.deepEqual(result.executions.map(e=>e.status),['succeeded','failed','running']);
+  assert.equal(JSON.stringify(result).includes('secret'),false);
+  assert.equal(result.fresh,true);
+  assert.equal(collectorAutomationData({...snapshot,source_updated_at:{n8n:'2000-01-01'}}).fresh,false);
+  const overview=await getAutomationCenterData(1,new URL('http://local/api/admin/automation-center'),{run:async()=>[],readSnapshot:async()=>snapshot});
+  assert.equal(overview.workflows.length,237);
+  assert.equal(overview.n8n_collector.recent_executions.length,3);
+  assert.equal(overview.production_dispatch_enabled,false);
+});
+test('P3-19D malformed folders and duplicate IDs do not inflate inventory', async()=>{
+  const {collectorAutomationData}=await import('../lib/md17-automation.mjs');
+  const result=collectorAutomationData({n8n:{folders:[{id:'a',name:'Loop',parent_id:'a'}],workflows:[{id:'x',name:'X',folder_id:'a',active:true},{id:'x',name:'X',folder_id:'a',active:false},{id:'y',name:'Y'}]}});
+  assert.equal(result.workflows.length,2);
+  assert.equal(result.inactive,1);
+  assert.equal(result.unknown,1);
+  assert.match(result.workflows[0].folder,/Unresolved/);
+  assert.equal(result.fresh,false);
+});

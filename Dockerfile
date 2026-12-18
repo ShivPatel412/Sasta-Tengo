@@ -18,6 +18,13 @@ ENV LOCAL_PREVIEW=0
 
 RUN pnpm build
 
+# Collector integration tests require Python. Keep it out of the application runtime.
+FROM builder AS qa
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 \
+    && rm -rf /var/lib/apt/lists/*
+CMD ["npm", "test"]
+
 FROM node:22-bookworm-slim AS runner
 
 ARG SOURCE_REVISION=unknown

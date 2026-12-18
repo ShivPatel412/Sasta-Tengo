@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {adminApi as api,jsonRequest} from '../../../lib/dashboard-client.mjs';
 import {ArrowRight,Check,ExternalLink,RefreshCw,X} from './dashboard-icons';
+import {InventoryMetrics,useProjectInventory} from './project-inventory';
 import {dateLabel,safeLink} from '../../../lib/dashboard.mjs';
 
 function Draft({row,categories,readOnly,onChanged,local}){
@@ -26,7 +27,14 @@ function Draft({row,categories,readOnly,onChanged,local}){
 }
 export default function ProjectApprovals({readOnly,local=false}){
   const [rows,setRows]=useState([]),[categories,setCategories]=useState([]),[worker,setWorker]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
+  const [inventoryRevision,setInventoryRevision]=useState(0);
+  const {inventory,loading:inventoryLoading,error:inventoryError}=useProjectInventory(inventoryRevision);
   const loadVersion=useRef(0);
+  const pending=inventory?.pending??[];
+  const pendingNames=new Set(pending.map(repo=>repo.repository.toLowerCase()));
+  const draftByRepo=new Map(rows.map(row=>[row.repository.toLowerCase(),row]));
+  const drawDraft=row=><Draft key={row.id+row.revision+row.updated_at} row={row}
+    categories={categories} readOnly={readOnly} onChanged={onReviewed} local={local}/>;
   async function load(){
     const version=++loadVersion.current;
     const results=await Promise.allSettled([api('project-drafts'),api('categories'),...(local?[api('project-worker')]:[])]);
@@ -38,9 +46,51 @@ export default function ProjectApprovals({readOnly,local=false}){
   }
   async function onReviewed(row,action){
     if(action!=='save')setRows(current=>current.filter(draft=>draft.id!==row.id||draft.revision!==row.revision));
+    if(action!=='save')setInventoryRevision(n=>n+1);
     await load();
   }
   useEffect(()=>{load();},[]);
-  async function scan(action='scan'){setBusy(true);setError('');try{await api('project-worker',jsonRequest('POST',{action}));await load();}catch(e){setError(e.message);}finally{setBusy(false);}}
-  return <div className="project-approvals"><section className="workspace-panel"><div className="panel-heading"><div><h2>GitHub imports</h2></div><a href={local?'https://n8n.shivpatel.in/workflow/ShivProjectGemini01':'https://n8n.shivpatel.in/workflow/znWH2q245LqTt8kK'} target="_blank" rel="noopener noreferrer">Open n8n<ExternalLink size={16}/></a></div>{worker?.image_generation_blocked&&<div className="connection-notice"><div><strong>AI covers are waiting for Gemini quota</strong><p>Enable image generation in Gemini, then retry.</p><button className="button secondary" disabled={busy||worker?.running} onClick={()=>scan('retry-covers')}>Retry AI covers</button></div></div>}{local&&<p role="status" className="panel-footnote">{worker?.running?'Preparing drafts…':worker?.message||'Checking worker…'}{worker?.finished_at?' · '+dateLabel(worker.finished_at,true):''}</p>}<div className="approval-actions">{local&&<button className="button primary" onClick={()=>scan()} disabled={busy||worker?.running||!worker?.configured}>Check GitHub now<ArrowRight size={18}/></button>}<button className="button secondary" onClick={load} disabled={busy}><RefreshCw size={18}/>Refresh queue</button></div>{!local&&<p className="panel-footnote">Imports with completed covers publish automatically.</p>}</section>{error&&<p role="alert" className="feedback error">{error}</p>}{loaded&&!rows.length&&<section className="workspace-panel master-empty"><h2>No pending drafts</h2></section>}{rows.map(row=><Draft key={row.id+row.revision+row.updated_at} row={row} categories={categories} readOnly={readOnly} onChanged={onReviewed} local={local}/>)}</div>;
+  async function scan(action='scan'){setBusy(true);setError('');try{await api('project-worker',jsonRequest('POST',{action}));await load();setInventoryRevision(n=>n+1);}catch(e){setError(e.message);}finally{setBusy(false);}}
+  return <div className="project-approvals">
+    <InventoryMetrics inventory={inventory} loading={inventoryLoading} keys={['githubRepos','added','pending']}/>
+    <section className="workspace-panel">
+      <div className="panel-heading">
+        <div><h2>GitHub imports</h2></div>
+        <a href={local?'https://n8n.shivpatel.in/workflow/ShivProjectGemini01':'https://n8n.shivpatel.in/workflow/znWH2q245LqTt8kK'}
+          target="_blank" rel="noopener noreferrer">Open n8n<ExternalLink size={16}/></a>
+      </div>
+      {worker?.image_generation_blocked&&<div className="connection-notice"><div>
+        <strong>AI covers are waiting for Gemini quota</strong><p>Enable image generation in Gemini, then retry.</p>
+        <button className="button secondary" disabled={busy||worker?.running} onClick={()=>scan('retry-covers')}>Retry AI covers</button>
+      </div></div>}
+      {local&&<p role="status" className="panel-footnote">{worker?.running?'Preparing drafts…':worker?.message||'Checking worker…'}
+        {worker?.finished_at?' · '+dateLabel(worker.finished_at,true):''}</p>}
+      <div className="approval-actions">
+        {local&&<button className="button primary" onClick={()=>scan()} disabled={busy||worker?.running||!worker?.configured}>Check GitHub now<ArrowRight size={18}/></button>}
+        <button className="button secondary" onClick={()=>{load();setInventoryRevision(n=>n+1);}} disabled={busy}><RefreshCw size={18}/>Refresh queue</button>
+      </div>
+    </section>
+    {error&&<p role="alert" className="feedback error">{error}</p>}
+    <section className="workspace-panel portfolio-pending">
+      <h2>Pending to add to Projects</h2>
+      <p className="panel-footnote">Owned public repositories. Forks, archived and disabled repositories are excluded from the pending list.</p>
+      {inventoryLoading&&!inventory&&<p role="status">Loading GitHub repositories…</p>}
+      {(inventoryError||inventory?.githubError)&&<p role="status">{inventoryError||inventory.githubError}</p>}
+      {inventory&&!inventory.githubError&&!pending.length&&<p>No eligible GitHub repositories are pending.</p>}
+      <ul>{pending.map(repo=>{
+        const draft=draftByRepo.get(repo.repository.toLowerCase());
+        return <li key={repo.repository}>
+          <header><a href={repo.github_url} target="_blank" rel="noopener noreferrer">{repo.repository}</a>
+            <span className="badge">{repo.draftStatus==='pending'?'Pending draft':repo.draftStatus==='rejected'?'Draft rejected':'No active draft'}</span></header>
+          {repo.description&&<p>{repo.description}</p>}
+          {draft&&<details><summary>Review draft</summary>{drawDraft(draft)}</details>}
+        </li>;
+      })}</ul>
+    </section>
+    {(!inventoryLoading||inventory)&&rows.some(row=>!pendingNames.has(row.repository.toLowerCase()))&&<section className="workspace-panel portfolio-pending">
+      <h2>Other pending drafts</h2>
+      {rows.filter(row=>!pendingNames.has(row.repository.toLowerCase())).map(drawDraft)}
+    </section>}
+    {loaded&&!rows.length&&<p className="panel-footnote">No drafts awaiting review.</p>}
+  </div>;
 }

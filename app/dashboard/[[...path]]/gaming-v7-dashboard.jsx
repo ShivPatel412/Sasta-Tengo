@@ -89,7 +89,7 @@ export default function GamingV7Dashboard() {
                     ))}
                   </div>
                 </Card>
-                <Card title={`V7 & V7.1 Jobs (${data.production_jobs.length + data.jobs.length})`} description="Job IDs, statuses, stages, frame progress, and failure indicators.">
+                <Card title={`V7 & V7.1 Jobs (${data.production_jobs.length + data.jobs.length})`}>
                   {data.production_jobs.length === 0 && data.jobs.length === 0 ? (
                     <State kind="empty">No active or recent V7 jobs reported in collector feed.</State>
                   ) : (
@@ -121,7 +121,7 @@ export default function GamingV7Dashboard() {
             )}
 
             {subTab === 'candidates' && (
-              <Card title={`Ranked Reel Candidates (${data.candidates.length})`} description="Framing dossier candidates with confidence scores, quality scores, sampled previews, and HOLD explanations.">
+              <Card title={`Ranked Reel Candidates (${data.candidates.length})`}>
                 {data.candidates.length === 0 ? (
                   <State kind="empty">No framing dossier candidates loaded.</State>
                 ) : (
@@ -149,7 +149,7 @@ export default function GamingV7Dashboard() {
             )}
 
             {subTab === 'qa' && (
-              <Card title="Quality Assurance & Protected Video Preview" description="Machine QA status, video geometry, FPS, caption mode, and signed private reel previews. Missing metrics stay Unavailable.">
+              <Card title="Protected preview & QA" description="Machine QA status, video geometry, FPS, caption mode, and signed private reel previews. Missing metrics stay Unavailable.">
                 {data.qa.items.length === 0 ? (
                   <State kind="empty">No QA receipts or rendered private reels available.</State>
                 ) : (
@@ -174,7 +174,7 @@ export default function GamingV7Dashboard() {
 
             {subTab === 'checkpoints' && (
               <div className="md07-grid">
-                <Card title={`Checkpoints & Verification (${data.checkpoints.length})`} description="Pipeline recovery checkpoints (R2–R6) and framing audit events.">
+                <Card title={`Checkpoints & Verification (${data.checkpoints.length})`}>
                   {data.checkpoints.length === 0 ? <State kind="empty">No checkpoints reported.</State> : data.checkpoints.map(cp => (
                     <div key={cp.code} className="md07-toolbar" style={{ padding: '6px 0', borderBottom: '1px solid var(--su-line)' }}>
                       <span><strong>{cp.label}</strong></span>

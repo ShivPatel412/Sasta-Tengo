@@ -381,7 +381,7 @@ export default function PromptsWorkspace({ refresh, readOnly }) {
 
         <div className="md10-panel">
           {!detail || !editForm ? (
-            <p className="su-muted">Select a prompt template to edit, substitute variables safely, restore revisions, or evaluate outputs.</p>
+            <p className="su-muted">Select a prompt.</p>
           ) : (
             <>
               <div className="md10-toolbar">

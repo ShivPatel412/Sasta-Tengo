@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { adminApi as api, jsonRequest, streamAdminGeneration } from '../../../lib/dashboard-client.mjs';
+import ModelUsage from './model-usage';
 import './ideas-workspace.css';
 
 const AVAILABILITY = ['installed', 'available_remotely', 'unavailable', 'unknown'];
@@ -26,25 +27,37 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
   const [evalForm, setEvalForm] = useState({ model_id: '', criteria: '', dataset_label: 'synthetic-eval', input_text: '', expected_answer: '', actual_output: '', score: '4', human_review_notes: '', reviewer_status: 'pending' });
   const [compareIds, setCompareIds] = useState([]);
 
-  const loadAll = useCallback(async () => {
+  const listVersion=useRef(0);
+  const loadList=useCallback(async ()=>{
+    const version=++listVersion.current;
     setError('');
-    try {
-      const qs = new URLSearchParams({ search, availability: availFilter });
-      const [ov, list] = await Promise.all([api('models/overview'), api(`models?${qs.toString()}`)]);
-      setOverview(ov);
+    try{
+      const qs=new URLSearchParams({search,availability:availFilter});
+      const list=await api(`models?${qs}`);
+      if(version!==listVersion.current)return;
       setData(list);
-      if (!playForm.model_id && list.models?.length) {
-        const firstId = list.models[0].id;
-        setPlayForm(p => ({ ...p, model_id: firstId }));
-        setBenchForm(b => ({ ...b, model_id: firstId }));
-        setEvalForm(ev => ({ ...ev, model_id: firstId }));
+      if(list.models?.length){
+        const firstId=list.models[0].id;
+        setPlayForm(form=>form.model_id?form:{...form,model_id:firstId});
+        setBenchForm(form=>form.model_id?form:{...form,model_id:firstId});
+        setEvalForm(form=>form.model_id?form:{...form,model_id:firstId});
       }
-    } catch (e) {
-      setError(e.message);
+    }catch(error){
+      if(version===listVersion.current)setError(error.message);
     }
-  }, [search, availFilter, playForm.model_id]);
+  },[search,availFilter]);
 
-  useEffect(() => { loadAll(); }, [loadAll, refresh]);
+  const loadOverview=useCallback(async ()=>{
+    try{setOverview(await api('models/overview'));}
+    catch{setOverview(null);}
+  },[]);
+  const loadAll=()=>Promise.all([loadList(),loadOverview()]);
+
+  useEffect(()=>{
+    void loadList();
+    return ()=>{listVersion.current++;};
+  },[loadList,refresh]);
+  useEffect(()=>{void loadOverview();},[loadOverview,refresh]);
 
   async function addRuntime(event) {
     event.preventDefault();
@@ -210,6 +223,7 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
           ['registry', `Models (${data.models.length})`],
           ['runtimes', `Runtimes (${data.runtimes.length})`],
           ['playground', 'Playground'],
+          ['usage', 'Usage analytics'],
           ['compare', `Compare Runs (${data.runs.length})`],
           ['evals', `Benchmarks & Evals (${data.benchmarks.length + data.evaluations.length})`]
         ].map(([k, label]) => (
@@ -218,6 +232,8 @@ export default function ModelsWorkspace({ refresh, readOnly }) {
           </button>
         ))}
       </div>
+
+      {tab==='usage'&&<ModelUsage runs={data.runs}/>}
 
       {tab === 'registry' && (
         <div className="md10-list">

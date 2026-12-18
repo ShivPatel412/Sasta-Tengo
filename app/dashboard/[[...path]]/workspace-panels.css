@@ -1,0 +1,48 @@
+.sw-panel{padding:18px;border:1px solid var(--line,var(--su-line));border-radius:14px;background:var(--surface,var(--su-surface));min-width:0}
+.sw-panel :is(h3,h4){margin:0 0 7px;font-size:1rem}
+.sw-panel p,.sw-stat>span,.sw-meter-label,.sw-chart-key{color:var(--muted,var(--su-muted));font-size:.86rem}
+.sw-usage,.sw-task-tools{display:grid;gap:12px}
+.sw-usage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sw-usage-toolbar p{margin:0}
+.sw-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.sw-stat{display:grid;gap:8px;align-content:start}
+.sw-stat>strong{font-size:clamp(1.25rem,2.5vw,1.8rem);font-variant-numeric:tabular-nums}
+.sw-meter-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-block:5px;overflow-wrap:anywhere}
+.sw-meter-label strong{flex:none;font-size:.86rem;color:var(--ink,var(--su-ink))}
+:is(.sw-panel,.sw-project-header,.sw-task-progress) progress{display:block;width:100%;height:8px;accent-color:var(--accent-ink,#456554)}
+.sw-segments{display:inline-flex;gap:3px;flex-wrap:wrap;background:var(--tint,var(--canvas));border-radius:9px;padding:3px}
+.sw-segments button{padding:7px 10px;border:1px solid transparent;background:transparent;color:inherit;border-radius:7px;cursor:pointer}
+.sw-segments button[aria-pressed=true]{border-color:var(--line,var(--su-line));background:var(--elevated,var(--su-surface));font-weight:700}
+.sw-analysis-grid,.sw-project-overview{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px}
+.sw-chart-scroll,.sw-table-scroll{overflow-x:auto;min-width:0}
+.sw-chart-key{display:flex;gap:12px}
+.sw-chart-key span::before{content:'';display:inline-block;width:8px;height:8px;margin-inline-end:5px;border-radius:50%;background:var(--accent-ink,#456554)}
+.sw-chart-key span+span::before{background:var(--shiv-amber,#b67e45)}
+.sw-bars{display:grid;min-height:155px;gap:5px;padding-block:10px}
+.sw-bar{display:grid;grid-template-rows:120px auto;gap:5px;text-align:center;font-size:.75rem}
+.sw-bar-stack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line,var(--su-line))}
+.sw-bar-stack i{width:65%;max-width:24px;background:var(--shiv-amber,#b67e45)}
+.sw-bar-stack i+i{background:var(--accent-ink,#456554)}
+.sw-model-bar{margin-top:14px}
+.sw-table{border-collapse:collapse;width:100%;text-align:left;font-size:.86rem}
+.sw-table :is(td,th){padding:10px 8px;border-bottom:1px solid var(--line,var(--su-line))}
+.sw-task-tools{margin:10px 0}
+.sw-search{display:flex;align-items:center;gap:8px;padding:4px 7px 4px 12px;border:1px solid var(--line,var(--su-line));border-radius:10px;background:var(--surface,var(--su-surface));max-width:440px}
+.sw-search input{min-width:0;flex:1;color:inherit;background:transparent;border:0;padding:7px 0;font:inherit}
+.sw-filters summary{cursor:pointer;width:max-content;padding:7px 0;color:var(--accent-ink,var(--su-ink));font-size:.86rem}
+.sw-task-tools details[open]{padding:0 12px 12px;border:1px solid var(--line,var(--su-line));border-radius:12px}
+.md03-kanban-col header .sw-column-add{margin-left:auto;border:0;background:transparent;color:inherit;min-width:36px;min-height:36px;border-radius:8px;cursor:pointer}
+.sw-column-add:hover{background:var(--elevated,var(--su-surface))}
+.sw-column-count,.sw-task-description,.sw-task-progress{color:var(--muted,var(--su-muted));font-size:.8rem}
+.sw-task-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0}
+.sw-task-progress{display:flex;align-items:center;gap:7px}
+.sw-task-progress span{flex:none}
+.sw-project-header{padding:12px 15px;margin-bottom:12px;border:1px solid var(--line,var(--su-line));border-radius:12px;background:var(--surface,var(--su-surface))}
+.sw-project-progress{display:grid;gap:8px;justify-items:start}
+.sw-project-progress>div{width:100%}
+.sw-project-overview p{white-space:pre-wrap;overflow-wrap:anywhere}
+.sw-detail-list{padding:0;list-style:none;margin:0 0 10px}
+.sw-detail-list li,.sw-project-info>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,var(--su-line))}
+.sw-project-info dd{margin:0;overflow-wrap:anywhere}
+.sw-project-overview section>a{display:block;margin:0 0 10px}
+@media(max-width:720px){.sw-analysis-grid,.sw-project-overview{grid-template-columns:minmax(0,1fr)}}

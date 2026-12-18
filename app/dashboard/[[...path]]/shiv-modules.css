@@ -1,0 +1,88 @@
+/* The dashboard's authenticated shell supplies the shared module palette. */
+.shiv-os .shiv-ui:not([data-theme]) {
+  --su-canvas:var(--canvas);
+  --su-surface:var(--surface);
+  --su-ink:var(--ink);
+  --su-muted:var(--muted);
+  --su-line:var(--line);
+  --su-accent:var(--nav-selected);
+  --su-on-accent:var(--nav-text);
+  --su-accent-soft:var(--elevated);
+  --su-shadow:var(--shiv-shadow);
+  --su-hover:0 6px 18px #00000012;
+  --su-r-sm:11px;
+  --su-r-md:15px;
+  --su-r-lg:21px;
+  --su-font:Manrope,system-ui,sans-serif;
+  background:transparent;
+}
+.shiv-os :is(.workspace-heading,.project-section-tabs) {
+  padding-inline:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.shiv-os .workspace-heading {margin-bottom:14px}
+.shiv-os :is(.workspace-heading h1,.jh-heading h1,.shiv-page-heading h1) {
+  color:var(--ink);
+  font:800 clamp(32px,4.7vw,52px)/1.1 Manrope,system-ui,sans-serif;
+  letter-spacing:-.065em;
+}
+.shiv-os :is(.workspace-heading .heading-actions,.project-section-tabs) {gap:6px}
+.shiv-os .workspace-main :is(.workspace-panel,.su-card,.md04-card,.md08-card,.md10-panel,.md11-panel,.project-card) {
+  border-color:transparent;
+  border-radius:21px;
+  background:var(--surface);
+  box-shadow:var(--shiv-shadow);
+}
+.shiv-os .workspace-main :is(.su-card,.workspace-panel) :is(.su-card,.workspace-panel) {
+  border-color:var(--line);
+  box-shadow:none;
+}
+.shiv-os .workspace-main :is(.md03-metric,.md04-metric,.md05-metric,.md06-metric,.md07-metric,.md08-metric,.md10-metric,.md11-metric,.appt-metric,.metric-card) {
+  border-color:transparent;
+  border-radius:15px;
+  background:var(--elevated);
+  box-shadow:none;
+}
+.shiv-os .workspace-main :is(.md03-metric,.md04-metric,.md05-metric,.md06-metric,.md07-metric,.md08-metric,.md10-metric,.md11-metric,.appt-metric) strong {
+  font-family:Manrope,system-ui,sans-serif;
+  letter-spacing:-.04em;
+}
+.shiv-os .workspace-main :is(.workspace-panel,.su-card,.shiv-panel) h2 {
+  font-family:Manrope,system-ui,sans-serif;
+  letter-spacing:-.04em;
+}
+.shiv-os .workspace-main :is([role=tablist],.project-section-tabs) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px;
+  border-color:transparent;
+  box-shadow:none;
+}
+.shiv-os .workspace-main :is([role=tablist],.project-section-tabs) :is(button,a) {
+  border:1px solid transparent;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--ink);
+}
+.shiv-os .workspace-main :is([role=tablist],.project-section-tabs) :is([aria-selected=true],[aria-current=page]) {
+  background:var(--nav-selected);
+  color:var(--nav-text);
+}
+.shiv-os .workspace-main :is(.table-scroll,.table-wrap,.su-table-wrap,.collection-panel) {min-width:0;max-width:100%}
+.shiv-os .workspace-main .su-table-wrap {border:0}
+.shiv-os .workspace-main .su-table th {background:var(--elevated)}
+.shiv-os .workspace-main .su-table :is(th,td) {padding:9px 12px}
+.shiv-os .workspace-main .su-table tbody tr:not(:last-child) :is(th,td) {border-bottom-color:var(--line)}
+.shiv-os .workspace-main .button.primary {background:var(--nav-selected);color:var(--nav-text);border-color:var(--nav-selected)}
+.shiv-os .workspace-main :is(.button,.su-button) {text-wrap:balance}
+.shiv-os .workspace-main .project-section-tabs a:focus-visible,.shiv-os .workspace-main [role=tab]:focus-visible {
+  outline:2px solid var(--accent-ink);
+  outline-offset:2px;
+}
+@media(max-width:600px){
+  .shiv-os .workspace-main :is(.workspace-panel,.su-card,.md10-panel,.md11-panel) {padding:13px}
+  .shiv-os .workspace-heading .heading-actions {flex-wrap:wrap}
+}

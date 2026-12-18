@@ -1,239 +1,214 @@
+
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+
+import { useEffect, useState } from 'react';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
-import './ideas-workspace.css';
+import './server-workspace.css';
+
+const statusLabels = {
+  available: 'Available', unavailable: 'Unavailable', running: 'Running', stopped: 'Stopped',
+  failed: 'Failed', containers_running: 'Containers running', containers_stopped: 'Containers stopped',
+  containers_not_all_running: 'Partially running', reported_online: 'Reported online',
+  healthy: 'Healthy', warning: 'Warning', unhealthy: 'Unhealthy', exited: 'Exited'
+};
+const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
+const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', timeStyle: 'medium' });
+const REFRESH_INTERVAL_MS = 15000;
+const reading = (value, unit = '') => Number.isFinite(value) ? [number.format(value), unit].filter(Boolean).join(' ') : 'Unavailable';
+const pct = (used, total) => Number.isFinite(used) && total > 0 && used >= 0 && used <= total ? used / total * 100 : null;
+const ratio = (used, total, unit) => pct(used, total) === null ? 'Unavailable' : reading(used, unit) + ' / ' + reading(total, unit);
+
+function Meter({ label, value, detail }) {
+  const measured = Number.isFinite(value) && value >= 0 && value <= 100;
+  return <div className="server-meter">
+    <div><span>{label}</span><strong>{measured ? reading(value, '%') : 'Unavailable'}</strong></div>
+    {measured && <progress aria-label={label} value={value} max={100} />}
+    {detail && <small>{detail}</small>}
+  </div>;
+}
+
+function Trend({ label, samples, field }) {
+  const values = samples.map(sample => sample[field]);
+  if (!values.some(Number.isFinite)) return null;
+  return <div className="server-trend">
+    <div><span>{label}</span><small>{samples.length === 1 ? 'Collecting samples' : 'Since opening this page'}</small></div>
+    <div className="server-trend-bars" role="img" aria-label={label + ', oldest to newest. ' + values.map(value => reading(value, '%')).join(', ')}>
+      {samples.map(({ at }, index) => <span key={at} title={time.format(new Date(at)) + ' · ' + reading(values[index], '%')}>
+        {Number.isFinite(values[index]) && <i style={{ height: Math.max(2, Math.min(100, values[index])) + '%' }} />}
+      </span>)}
+    </div>
+  </div>;
+}
+
+function Facts({ items }) {
+  return <dl className="server-facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
+
+function TelemetryClock({ sampledAt }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    function tick() {
+      if (!document.hidden) setNow(Date.now());
+    }
+    const interval = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+
+  const sampled = Date.parse(sampledAt);
+  const age = Number.isFinite(sampled) ? Math.max(0, Math.floor((now - sampled) / 1000)) : null;
+  const elapsed = age >= 60 ? Math.floor(age / 60) + 'm ' + age % 60 + 's' : age + 's';
+  return <>
+    <span>Current time <time className="server-clock" dateTime={new Date(now).toISOString()}>{time.format(now)} IST</time></span>
+    {age !== null && <span title={time.format(sampled) + ' IST'}>Sample age <strong className="server-clock">{elapsed}</strong></span>}
+  </>;
+}
 
 export default function ServerWorkspace({ refresh, readOnly }) {
   const [overview, setOverview] = useState(null);
-  const [logs, setLogs] = useState([]);
-  const [tab, setTab] = useState('services'); // services | host | containers | logs | backups | ops
+  const [history, setHistory] = useState([]);
+  const [captureVersion, setCaptureVersion] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [captureMessage, setCaptureMessage] = useState('');
 
-  const [backupForm, setBackupForm] = useState({ backup_name: '', target_scope: 'mysql-master', storage_location: '', byte_size: '0', checksum_sha256: '' });
-  const [opForm, setOpForm] = useState({ service_name: 'MySQL', operation_type: 'inspect_status', confirmed: false, reason: '' });
-
-  const loadAll = useCallback(async () => {
-    setError('');
-    try {
-      const [ov, lg] = await Promise.all([api('server/overview'), api('server/logs')]);
-      setOverview(ov);
-      setLogs(lg.data || []);
-    } catch (e) {
-      setError(e.message);
+  useEffect(() => {
+    const controller = new AbortController();
+    let polling = false;
+    async function load() {
+      if (document.hidden || polling) return;
+      polling = true;
+      try {
+        const data = await api('server/overview', { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setOverview(data);
+        setLoadError('');
+        const at = data.collector.updated_at;
+        if (data.collector.fresh && Number.isFinite(Date.parse(at))) {
+          setHistory(old => old.at(-1)?.at === at ? old : [...old.slice(-23), {
+            at, cpu: data.cpu.windows_host_percent, gpu: data.gpu.utilization_percent,
+            ram: pct(data.ram.windows_used_mib, data.ram.windows_total_mib)
+          }]);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) setLoadError(error.message);
+      } finally {
+        polling = false;
+      }
     }
-  }, []);
-
-  useEffect(() => { loadAll(); }, [loadAll, refresh]);
+    load();
+    const interval = setInterval(load, REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, [refresh, captureVersion]);
 
   async function captureNow() {
-    if (readOnly) return;
-    setBusy(true); setError(''); setNotice('');
+    if (readOnly || busy) return;
+    setBusy(true);
+    setCaptureMessage('');
     try {
-      const res = await api('server/capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      setNotice(`Captured read-only health snapshot (${res.status}, ${res.alerts.length} alert(s)).`);
-      await loadAll();
-    } catch (e) {
-      setError(e.message);
+      const snapshot = await api('server/capture', jsonRequest('POST', {}));
+      setCaptureMessage('Health snapshot captured · ' + snapshot.status + ' · ' + snapshot.alerts.length + ' alerts');
+      setCaptureVersion(version => version + 1);
+    } catch (error) {
+      setCaptureMessage(error.message);
     } finally {
       setBusy(false);
     }
   }
 
-  async function saveBackup(event) {
-    event.preventDefault();
-    if (readOnly) return;
-    setBusy(true); setError(''); setNotice('');
-    try {
-      await api('server/backups', jsonRequest('POST', { ...backupForm, byte_size: Number(backupForm.byte_size || 0) }));
-      setBackupForm({ backup_name: '', target_scope: 'mysql-master', storage_location: '', byte_size: '0', checksum_sha256: '' });
-      setNotice('Backup metadata recorded (fresh restoration remains unverified).');
-      await loadAll();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  if (!overview) return <p role={loadError ? 'alert' : 'status'}>{loadError || 'Loading server telemetry…'}</p>;
 
-  async function submitOp(event) {
-    event.preventDefault();
-    if (readOnly) return;
-    setBusy(true); setError(''); setNotice('');
-    try {
-      const res = await api('server/operations', jsonRequest('POST', opForm));
-      setOpForm(p => ({ ...p, confirmed: false, reason: '' }));
-      setNotice(`Controlled operation ${res.status}: ${res.service_name} (${res.operation_type}).`);
-      await loadAll();
-    } catch (e) {
-      setError(e.message);
-      await loadAll();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!overview) {
-    return (
-      <section className="md10-wrap" aria-label="Server Control workspace">
-        {error ? <p className="feedback error" role="alert">{error}</p> : <p className="su-muted">Loading read-only server diagnostics…</p>}
+  const { cpu, gpu, ram, collector, services, alerts, tunnel, origin_tls: tls } = overview;
+  const live = collector.fresh && !loadError;
+  return <section className="server-hardware" aria-label="Server Control workspace">
+    <header className="server-hardware-toolbar">
+      <div>
+        <strong className="server-feed" data-live={Boolean(live)}>{live ? 'Collector online' : 'Collector data delayed'}</strong>
+        <TelemetryClock sampledAt={collector.updated_at} />
+        <span>Read-only monitoring</span>
+      </div>
+      <button className="button secondary" type="button" disabled={readOnly || busy} onClick={captureNow}>{busy ? 'Capturing…' : 'Capture Health Snapshot'}</button>
+    </header>
+    {loadError && <p className="feedback error" role="alert">{loadError} · Showing the last response</p>}
+    {captureMessage && <p role="status">{captureMessage}</p>}
+    <div className="server-hardware-grid">
+      <section className="server-card">
+        <h3>CPU</h3>
+        {cpu.model && <p>{cpu.model}</p>}
+        <Meter label="Windows host load" value={cpu.windows_host_percent} />
+        <Trend label="Windows CPU trend" samples={history} field="cpu" />
+        <Meter label="WSL load" value={cpu.wsl_percent} />
+        <Facts items={[
+          ['Logical processors', reading(cpu.windows_logical_cores ?? cpu.container_logical_cores)],
+          ['Windows clock', reading(cpu.windows_clock_mhz, 'MHz')],
+          ['Dashboard process CPU', reading(cpu.process_percent, '%')]
+        ]} />
+        {cpu.wsl_cores_percent?.some(Number.isFinite) && <details className="server-cores">
+          <summary>WSL logical processors</summary>
+          <div>{cpu.wsl_cores_percent.map((value, index) => <Meter key={index} label={'CPU ' + index} value={value} />)}</div>
+        </details>}
       </section>
-    );
-  }
-
-  return (
-    <section className="md10-wrap" aria-label="Server Control workspace">
-      {error && <p className="feedback error" role="alert">{error}</p>}
-      {notice && <p className="feedback notice" role="status">{notice}</p>}
-
-      <div className="md10-toolbar">
-        <div className="md10-badges">
-          <span className="md10-badge accent">Read-Only Collector Mode</span>
-          <span className="md10-badge">Collector: {overview.collector.fresh ? 'Fresh' : 'Stale / Offline'}</span>
-          <span className="md10-badge">Shell/Docker Socket: Disabled</span>
-        </div>
-        <button type="button" className="button secondary" disabled={readOnly || busy} onClick={captureNow}>Capture Health Snapshot</button>
-      </div>
-
-      <div className="md10-metrics" aria-label="Server telemetry overview">
-        <div className="md10-metric"><span>MySQL Latency</span><strong>{overview.databases.mysql.latency_ms !== null ? `${overview.databases.mysql.latency_ms} ms` : 'Unavailable'}</strong></div>
-        <div className="md10-metric"><span>PostgreSQL</span><strong>{overview.databases.postgres.status}</strong></div>
-        <div className="md10-metric"><span>Cloudflare Tunnel</span><strong>{overview.tunnel.status}</strong></div>
-        <div className="md10-metric"><span>GPU VRAM</span><strong>{overview.gpu.available ? `${overview.gpu.used_mib ?? 0}/${overview.gpu.total_mib} MiB` : 'Stale/Unavailable'}</strong></div>
-        <div className="md10-metric"><span>App Process RAM</span><strong>{Math.round((overview.ram.process_rss_bytes || 0) / (1024 ** 2))} MiB</strong></div>
-        <div className="md10-metric"><span>Active Alerts</span><strong>{overview.alerts.length}</strong></div>
-      </div>
-
-      <div className="md10-tabs" role="tablist" aria-label="Server diagnostics sections">
-        {[
-          ['services', `Services (${overview.services.length})`],
-          ['host', 'CPU, RAM, GPU & Drives'],
-          ['containers', `Containers (${overview.docker_containers.length})`],
-          ['logs', `Redacted Logs (${logs.length})`],
-          ['backups', `Backups (${overview.backups.length})`],
-          ['ops', 'Controlled Ops Audit']
-        ].map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'button primary' : 'button secondary'} onClick={() => setTab(k)}>{l}</button>
-        ))}
-      </div>
-
-      {tab === 'services' && (
-        <div className="md10-metrics">
-          {overview.services.map(svc => (
-            <div key={svc.name} className="md10-metric">
-              <span>{svc.name}</span>
-              <strong>{svc.status}</strong>
-              <small>{svc.source}</small>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {tab === 'host' && (
-        <div className="md10-list">
-          <div className="md10-panel">
-            <h4>CPU & Memory Separation (Process vs WSL vs Windows Host)</h4>
-            <div className="md10-badges">
-              <span className="md10-badge">Process CPU: {overview.cpu.process_percent ?? 'Sampling'}% ({overview.cpu.container_logical_cores} cores)</span>
-              <span className="md10-badge">WSL CPU: {overview.cpu.wsl_percent ?? 'Unavailable'}</span>
-              <span className="md10-badge">Windows CPU: {overview.cpu.windows_host_percent ?? 'Unavailable'}</span>
-              <span className="md10-badge">WSL RAM: {overview.ram.wsl_used_mib !== null ? `${overview.ram.wsl_used_mib}/${overview.ram.wsl_total_mib} MiB` : 'Unavailable'}</span>
-              <span className="md10-badge">Windows RAM: {overview.ram.windows_used_mib !== null ? `${overview.ram.windows_used_mib}/${overview.ram.windows_total_mib} MiB` : 'Unavailable'}</span>
-            </div>
-            <small>{overview.cpu.scope_note}</small>
-          </div>
-          <div className="md10-panel">
-            <h4>Filesystems (C:, D:, E:, WSL reported independently)</h4>
-            {overview.storage_volumes.length === 0 ? <p className="su-muted">No filesystem volumes reported by collector.</p> : overview.storage_volumes.map(v => (
-              <div key={v.mount} className="md10-subitem">
-                <strong>{v.mount}</strong>
-                <small>Free: {v.free_gb ?? 'N/A'} GB / Total: {v.total_gb ?? 'N/A'} GB ({v.scope})</small>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {tab === 'containers' && (
-        <div className="md10-list">
-          {overview.docker_containers.length === 0 ? <p className="su-muted">No collector container telemetry present.</p> : overview.docker_containers.map(c => (
-            <div key={c.name} className="md10-subitem">
-              <div className="md10-toolbar">
-                <strong>{c.name}</strong>
-                <span className="md10-badge">{c.health} · {c.status}</span>
-              </div>
-              <small>{c.image} {c.uptime ? `· ${c.uptime}` : ''}</small>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {tab === 'logs' && (
-        <div className="md10-list">
-          {logs.map((l, idx) => (
-            <div key={idx} className="md10-subitem">
-              <div className="md10-toolbar"><strong>{l.source}</strong><span className="md10-badge">{l.level}</span></div>
-              <pre className="md10-pre">{l.message}</pre>
-            </div>
-          ))}
-          {logs.length === 0 && <p className="su-muted">No health logs recorded yet.</p>}
-        </div>
-      )}
-
-      {tab === 'backups' && (
-        <div className="md10-list">
-          <div className="md10-badge">Notice: Fresh backup restoration remains unverified.</div>
-          <form className="md10-panel" onSubmit={saveBackup}>
-            <h4>Record Backup Metadata Ledger (No Overwrite / Delete / Restore)</h4>
-            <div className="md10-grid-2">
-              <div className="md10-field"><label htmlFor="bk-name">Backup Name</label><input id="bk-name" required value={backupForm.backup_name} onChange={e => setBackupForm({ ...backupForm, backup_name: e.target.value })} /></div>
-              <div className="md10-field"><label htmlFor="bk-scope">Target Scope</label><input id="bk-scope" required value={backupForm.target_scope} onChange={e => setBackupForm({ ...backupForm, target_scope: e.target.value })} /></div>
-              <div className="md10-field"><label htmlFor="bk-loc">Storage Location</label><input id="bk-loc" value={backupForm.storage_location} onChange={e => setBackupForm({ ...backupForm, storage_location: e.target.value })} /></div>
-              <div className="md10-field"><label htmlFor="bk-size">Size (bytes)</label><input id="bk-size" type="number" min="0" value={backupForm.byte_size} onChange={e => setBackupForm({ ...backupForm, byte_size: e.target.value })} /></div>
-            </div>
-            <button type="submit" className="button primary" disabled={readOnly || busy}>Record Metadata</button>
-          </form>
-          {overview.backups.map(b => (
-            <div key={b.id} className="md10-subitem">
-              <strong>{b.backup_name} ({b.target_scope})</strong>
-              <small>{b.byte_size} bytes · Verified restore: {String(b.restoration_verified)} — {b.verification_note}</small>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {tab === 'ops' && (
-        <div className="md10-list">
-          <form className="md10-panel" onSubmit={submitOp}>
-            <h4>Controlled Service Operation (Restart / Stop / Deploy Disabled)</h4>
-            <div className="md10-grid-2">
-              <div className="md10-field">
-                <label htmlFor="op-svc">Allowlisted Service</label>
-                <select id="op-svc" value={opForm.service_name} onChange={e => setOpForm({ ...opForm, service_name: e.target.value })}>
-                  {['MySQL', 'PostgreSQL', 'n8n', 'SHIV OS Studio', 'shivpatel.in', 'Gaming V7', 'ServerOS', 'Traefik'].map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <div className="md10-field">
-                <label htmlFor="op-type">Action</label>
-                <select id="op-type" value={opForm.operation_type} onChange={e => setOpForm({ ...opForm, operation_type: e.target.value })}>
-                  <option value="inspect_status">inspect_status (Allowed)</option>
-                  <option value="restart">restart (Disabled in Acceptance)</option>
-                  <option value="stop">stop (Disabled in Acceptance)</option>
-                </select>
-              </div>
-            </div>
-            <div className="md10-field"><label htmlFor="op-rsn">Reason</label><input id="op-rsn" required value={opForm.reason} onChange={e => setOpForm({ ...opForm, reason: e.target.value })} /></div>
-            <label><input type="checkbox" checked={opForm.confirmed} onChange={e => setOpForm({ ...opForm, confirmed: e.target.checked })} /> Confirm audited operation</label>
-            <button type="submit" className="button primary" disabled={readOnly || busy}>Submit Controlled Action</button>
-          </form>
-          {overview.service_operations.map(o => (
-            <div key={o.id} className="md10-subitem">
-              <small>{o.service_name} · {o.operation_type} · {o.status} — {o.reason}</small>
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
-  );
+      <section className="server-card">
+        <h3>GPU</h3>
+        {gpu.model && <p>{gpu.model}</p>}
+        <Meter label="GPU utilization" value={gpu.utilization_percent} />
+        <Trend label="GPU utilization trend" samples={history} field="gpu" />
+        <Meter label="VRAM usage" value={pct(gpu.used_mib, gpu.total_mib)} detail={ratio(gpu.used_mib, gpu.total_mib, 'MiB')} />
+        <Meter label="Fan speed" value={gpu.fan_percent} />
+        <Facts items={[
+          ...(gpu.fans?.length ? gpu.fans.map(fan => ['GPU fan ' + fan.number, reading(fan.rpm, 'RPM')]) : [['GPU fan RPM', 'Unavailable']]),
+          ['Temperature', reading(gpu.temp_c, '°C')],
+          ['Power draw', reading(gpu.power_w, 'W')],
+          ['Power limit', reading(gpu.power_limit_w, 'W')],
+          ['Graphics clock', reading(gpu.graphics_clock_mhz, 'MHz')],
+          ['Memory clock', reading(gpu.memory_clock_mhz, 'MHz')],
+          ['Memory controller', reading(gpu.memory_controller_percent, '%')]
+        ]} />
+      </section>
+      <section className="server-card">
+        <h3>RAM</h3>
+        <Meter label="Windows host memory" value={pct(ram.windows_used_mib, ram.windows_total_mib)} detail={ratio(ram.windows_used_mib, ram.windows_total_mib, 'MiB')} />
+        <Trend label="Windows RAM trend" samples={history} field="ram" />
+        <Meter label="WSL memory" value={pct(ram.wsl_used_mib, ram.wsl_total_mib)} detail={ratio(ram.wsl_used_mib, ram.wsl_total_mib, 'MiB')} />
+        <Facts items={[['Dashboard process memory', reading(Number.isFinite(ram.process_rss_bytes) ? ram.process_rss_bytes / 1048576 : null, 'MiB')]]} />
+      </section>
+      <section className="server-card">
+        <h3>Storage</h3>
+        {!overview.storage_fresh && overview.storage_volumes.length > 0 && <p>Last available capacity readings</p>}
+        {overview.storage_volumes.some(volume => volume.total_gb > 0) ?
+          overview.storage_volumes.filter(volume => volume.total_gb > 0).map(volume => {
+            const drive = /^\/mnt\/([a-z])$/.exec(volume.mount);
+            const health = statusLabels[volume.health];
+            return <div key={volume.mount} className="server-volume">
+              <Meter label={drive ? 'Windows drive ' + drive[1].toUpperCase() + ':' : volume.scope + ' · ' + volume.mount}
+                value={pct(volume.used_gb, volume.total_gb)}
+                detail={ratio(volume.used_gb, volume.total_gb, 'GB') + ' used · ' + reading(volume.free_gb, 'GB') + ' free'} />
+              {drive && <small className="server-drive-health" data-health={volume.health || 'unknown'}>
+                {live && overview.storage_fresh ? 'Drive health' : 'Last reported drive health'} · <strong>{health || 'Unavailable'}</strong>
+              </small>}
+            </div>;
+          }) :
+          <p>Volume readings unavailable</p>}
+        <a href="https://cloud.shivpatel.in" target="_blank" rel="noopener noreferrer">Open Nextcloud ↗</a>
+      </section>
+    </div>
+    <details className="server-card server-services">
+      <summary>Service health <small>{alerts.length} alerts</small></summary>
+      <Facts items={[
+        ['Cloudflare Tunnel', statusLabels[tunnel.status] || 'Unknown'],
+        ['Origin TLS', tls.verified === true ? 'Verified' : tls.verified === false ? 'Failed' : 'Unknown'],
+        ['Certificate validity', reading(tls.days_remaining, 'days remaining')],
+        ...services.map(service => [service.name, (statusLabels[service.status] || 'Unknown') + (Number.isFinite(service.latency_ms) ? ' · ' + reading(service.latency_ms, 'ms') : '')])
+      ]} />
+    </details>
+  </section>;
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
-import { dateLabel, safeLink } from '../../../lib/dashboard.mjs';
+import { dateLabel } from '../../../lib/dashboard.mjs';
 import { Button, Card, DesignSurface, State, Status } from '../ui/primitives';
 import './experience-workspace.css';
 
@@ -30,8 +30,7 @@ function formatTenure(months) {
   return `${rem}m`;
 }
 
-export default function ExperienceWorkspace({ refresh = 0, readOnly = false }) {
-  const [tab, setTab] = useState('timeline');
+export default function ExperienceWorkspace({ refresh = 0, readOnly = false, onDelete }) {
   const [overview, setOverview] = useState(null);
   const [items, setItems] = useState([]);
   const [filters, setFilters] = useState({ search: '', employment_type: 'all', visibility: 'all', skill: '' });
@@ -73,58 +72,10 @@ export default function ExperienceWorkspace({ refresh = 0, readOnly = false }) {
             <div className="md05-metric"><span>Current / Past</span><strong>{overview.summary.current_roles} / {overview.summary.previous_roles}</strong></div>
             <div className="md05-metric"><span>Cumulative tenure</span><strong>{formatTenure(overview.summary.total_months_tenure)}</strong></div>
             <div className="md05-metric"><span>Distinct skills</span><strong>{overview.summary.distinct_skills_count}</strong></div>
-            <div className="md05-metric"><span>Achievements</span><strong>{overview.summary.achievements_count}</strong></div>
-            <div className="md05-metric"><span>Certifications</span><strong>{overview.summary.certifications_count}</strong></div>
           </section>
         )}
 
-        <Card title="Career Management, Skills, Achievements & Export" description="Chronological career timeline, structured achievements/certifications/references, portfolio preview controls, and CSV/JSON exports preserving public experience contracts.">
-          <div className="md05-toolbar" style={{ marginBottom: 12 }}>
-            <div className="md05-tabs" role="tablist">
-              {[
-                ['timeline', 'Career Timeline'],
-                ['skills', 'Skills Directory'],
-                ['achievements', 'Achievements & Certifications']
-              ].map(([id, label]) => (
-                <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? 'primary' : 'secondary'} onClick={() => setTab(id)}>
-                  {label}
-                </Button>
-              ))}
-            </div>
-            <div className="md05-tabs">
-              <a className="button secondary" href="/api/admin/experience-workspace/export?format=json">Export JSON</a>
-              <a className="button secondary" href="/api/admin/experience-workspace/export?format=csv">Export CSV</a>
-              <Button
-                variant="primary"
-                disabled={readOnly}
-                onClick={() => setModalExp({
-                  title: '',
-                  company: '',
-                  location: '',
-                  website: '',
-                  logo: '',
-                  start_date: '',
-                  end_date: '',
-                  is_current: false,
-                  description: '',
-                  summary: '',
-                  highlights: [],
-                  technologies: [],
-                  employment_type: 'full_time',
-                  responsibilities: [],
-                  measurable_achievements: [],
-                  certifications: [],
-                  supporting_references: [],
-                  portfolio_visibility: 'draft_private',
-                  preview_notes: '',
-                  order: 0
-                })}
-              >
-                New Extended Experience
-              </Button>
-            </div>
-          </div>
-
+        <Card title="Career timeline">
           <form
             className="md05-filters"
             onSubmit={e => { e.preventDefault(); setFilters(c => ({ ...c, search: searchInput.trim() })); }}
@@ -160,7 +111,7 @@ export default function ExperienceWorkspace({ refresh = 0, readOnly = false }) {
 
           {loading ? (
             <State kind="loading">Loading career timeline…</State>
-          ) : tab === 'timeline' ? (
+          ) : (
             items.length === 0 ? (
               <State kind="empty">No experience entries match the filter.</State>
             ) : (
@@ -192,61 +143,14 @@ export default function ExperienceWorkspace({ refresh = 0, readOnly = false }) {
                       </div>
                     )}
                     <div className="md05-toolbar">
-                      <small>
-                        {exp.measurable_achievements.length} achievements · {exp.certifications.length} certifications · {exp.supporting_references.length} internal refs
-                      </small>
+
                       <Button variant="secondary" onClick={() => setModalExp(exp)}>Edit & Preview</Button>
+                      {onDelete&&<Button variant="secondary" disabled={readOnly} onClick={()=>onDelete(exp)}>Delete</Button>}
                     </div>
                   </article>
                 ))}
               </div>
             )
-          ) : tab === 'skills' ? (
-            <div className="md05-skills-grid" style={{ marginTop: 14 }}>
-              {(overview?.skills || []).length === 0 ? (
-                <State kind="empty">No skills associated yet.</State>
-              ) : overview.skills.map(s => (
-                <button
-                  type="button"
-                  key={s.skill}
-                  className="md05-skill-chip"
-                  onClick={() => { setFilters(c => ({ ...c, skill: s.skill })); setTab('timeline'); }}
-                >
-                  <strong>{s.skill}</strong>
-                  <span>({s.count} {s.count === 1 ? 'role' : 'roles'})</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="md05-timeline" style={{ marginTop: 14 }}>
-              {items.map(exp => (
-                <article className="md05-timeline-item" key={exp.id}>
-                  <strong>{exp.title} @ {exp.company}</strong>
-                  {exp.measurable_achievements.length > 0 && (
-                    <ul>
-                      {exp.measurable_achievements.map((a, idx) => (
-                        <li key={idx}><strong>{a.metric}</strong> — {a.outcome}{a.impact_area ? ` (${a.impact_area})` : ''}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {exp.certifications.length > 0 && (
-                    <ul>
-                      {exp.certifications.map((c, idx) => (
-                        <li key={idx}>
-                          {c.name} ({c.issuer}{c.issued_date ? `, ${c.issued_date}` : ''})
-                          {safeLink(c.credential_url) && <> · <a href={c.credential_url} target="_blank" rel="noopener noreferrer">Credential</a></>}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {exp.supporting_references.length > 0 && (
-                    <small className="su-muted">
-                      Private References: {exp.supporting_references.map(r => `${r.name}${r.role ? ` (${r.role})` : ''}`).join(', ')}
-                    </small>
-                  )}
-                </article>
-              ))}
-            </div>
           )}
         </Card>
 

@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { adminApi as api, jsonRequest } from '../../../lib/dashboard-client.mjs';
 import { dateLabel } from '../../../lib/dashboard.mjs';
 import { Button, Card, DesignSurface, State, Status } from '../ui/primitives';
+import { Plus, Search } from './dashboard-icons';
 import './tasks-workspace.css';
+import './workspace-panels.css';
 
 const STAGES = [
   ['todo', 'To do'],
@@ -93,10 +95,20 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
     return { year: now.getUTCFullYear(), month: now.getUTCMonth() };
   });
 
+  function newTask(status='todo') {
+    setModalTask({title:'', description:'', project_name:'', project_id:'', lead_id:'', category:'',
+      tags:[], status, priority:'normal', start_date:'', due_date:'', estimated_minutes:'', recurrence_rule:null});
+  }
+  function searchTasks(event) {
+    event.preventDefault();
+    setPage(1);
+    setFilters(current=>({...current,search:searchInput.trim()}));
+  }
+
   const reload = () => setRevision(n => n + 1);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const qs = new URLSearchParams({
       view,
       page: String(page),
@@ -116,31 +128,38 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
 
     setLoading(true);
     setError('');
-    Promise.all([
-      api('tasks-v2/overview'),
-      api(`tasks-v2?${qs.toString()}`),
-      api('tasks-v2/saved-filters'),
-      api('tasks-v2/link-targets'),
-      view === 'analytics' ? api('tasks-v2/analytics?days=30') : Promise.resolve(null),
-      view === 'reminders' ? api('tasks-v2/reminders') : Promise.resolve(null)
-    ]).then(([ov, list, sf, tg, an, rem]) => {
-      if (!active) return;
-      setOverview(ov);
-      setTasks(list.data || []);
-      setCount(Number(list.count || 0));
-      setTotalPages(Number(list.totalPages || 1));
-      setTruncated(Boolean(list.truncated));
-      setSavedFilters(sf.data || []);
-      setTargets(tg || { projects: [], leads: [], tasks: [] });
-      if (an) setAnalytics(an);
-      if (rem) setReminders(rem);
-    }).catch(e => {
-      if (active) setError(e.message);
-    }).finally(() => {
-      if (active) setLoading(false);
+    const analyticsPath=view==='analytics'?'tasks-v2/analytics?days=30':view==='reminders'?'tasks-v2/reminders':null;
+    api(analyticsPath??`tasks-v2?${qs.toString()}`,{signal:controller.signal}).then(result=>{
+      if(controller.signal.aborted)return;
+      if(view==='analytics'){setAnalytics(result);return;}
+      if(view==='reminders'){setReminders(result);return;}
+      setTasks(result.data||[]);
+      setCount(Number(result.count||0));
+      setTotalPages(Number(result.totalPages||1));
+      setTruncated(Boolean(result.truncated));
+    }).catch(error=>{
+      if(!controller.signal.aborted)setError(error.message);
+    }).finally(()=>{
+      if(!controller.signal.aborted)setLoading(false);
     });
-    return () => { active = false; };
-  }, [view, page, filters, refresh, revision]);
+    return ()=>controller.abort();
+  },[view,page,filters,refresh,revision]);
+
+  const [supportError,setSupportError]=useState('');
+  useEffect(()=>{
+    const controller=new AbortController();
+    setSupportError('');
+    const options={signal:controller.signal};
+    const load=(path,apply)=>{
+      api(path,options).then(result=>{if(!controller.signal.aborted)apply(result);})
+        .catch(()=>{if(!controller.signal.aborted)setSupportError('Some task tools could not load.');});
+    };
+    load('tasks-v2/overview',setOverview);
+    load('tasks-v2/saved-filters',result=>setSavedFilters(result.data||[]));
+    load('tasks-v2/link-targets',result=>setTargets(result));
+    return ()=>controller.abort();
+  },[refresh,revision]);
+
 
   async function moveTask(task, nextStatus) {
     if (readOnly || busy || task.status === nextStatus) return;
@@ -279,8 +298,9 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         <div className="md03-toolbar">
           <div className="md03-tabs" role="tablist" aria-label="Task workspace views">
             {[
-              ['list', 'List view'],
-              ['kanban', 'Kanban board'],
+              ['kanban', 'Board'],
+              ['list', 'List'],
+              ['table', 'Table'],
               ['calendar', 'Calendar'],
               ['analytics', 'Productivity analytics'],
               ['reminders', 'Due reminders']
@@ -299,21 +319,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
           <Button
             variant="primary"
             disabled={readOnly}
-            onClick={() => setModalTask({
-              title: '',
-              description: '',
-              project_name: '',
-              project_id: '',
-              lead_id: '',
-              category: '',
-              tags: [],
-              status: 'todo',
-              priority: 'normal',
-              start_date: '',
-              due_date: '',
-              estimated_minutes: '',
-              recurrence_rule: null
-            })}
+            onClick={() => newTask()}
           >
             New task
           </Button>
@@ -321,25 +327,21 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
 
         {error && <p className="feedback error" role="alert">{error}</p>}
         {notice && <p className="feedback notice" role="status">{notice}</p>}
+        {supportError&&<p className="su-muted" role="status">{supportError}</p>}
 
-        {['list', 'kanban', 'calendar'].includes(view) && (
-          <Card title="Search, filter & presets" description="Filter across task titles, linked projects, CRM leads, dependencies, and date ranges.">
+        {['list', 'table', 'kanban', 'calendar'].includes(view) && (
+          <div className="sw-task-tools">
+            <form className="sw-search" role="search" onSubmit={searchTasks}>
+              <Search size={17} aria-hidden="true"/>
+              <input aria-label="Search tasks" placeholder="Search tasks…" value={searchInput} onChange={e=>setSearchInput(e.target.value)}/>
+              <Button type="submit" variant="secondary">Search</Button>
+            </form>
+          <details className="sw-filters">
+            <summary>Task filters</summary>
             <form
               className="md03-filters"
-              onSubmit={e => {
-                e.preventDefault();
-                setPage(1);
-                setFilters(cur => ({ ...cur, search: searchInput.trim() }));
-              }}
+              onSubmit={searchTasks}
             >
-              <label className="md03-field">
-                Search
-                <input
-                  value={searchInput}
-                  onChange={e => setSearchInput(e.target.value)}
-                  placeholder="Title, description, category..."
-                />
-              </label>
               <label className="md03-field">
                 Status
                 <select value={filters.status} onChange={e => { setPage(1); setFilters(c => ({ ...c, status: e.target.value })); }}>
@@ -457,13 +459,30 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
                 </span>
               ))}
             </div>
-          </Card>
+          </details>
+          </div>
         )}
 
         {loading && <State kind="loading">Loading task workspace…</State>}
 
+        {!loading && view==='table' && (
+          <Card title={`Tasks (${count})`}>
+            {tasks.length===0?<State kind="empty">No tasks match the current filters.</State>:
+              <div className="sw-table-scroll" role="region" aria-label="Task table" tabIndex={0}><table className="sw-table">
+                <thead><tr><th scope="col">Task</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Due</th><th scope="col">Checklist</th></tr></thead>
+                <tbody>{tasks.map(task=><tr key={task.id}>
+                  <td><button type="button" className="md03-task-title-btn" onClick={()=>setModalTask(task)}>{task.title}</button></td>
+                  <td><Status tone={statusTone(task.status)}>{STAGE_LABELS[task.status]||task.status}</Status></td>
+                  <td><Status tone={priorityTone(task.priority)}>{task.priority}</Status></td>
+                  <td>{task.due_date?dateLabel(task.due_date):'—'}</td>
+                  <td>{task.subtask_total>0?`${task.subtask_done} / ${task.subtask_total}`:'—'}</td>
+                </tr>)}</tbody>
+              </table></div>}
+          </Card>
+        )}
+
         {!loading && view === 'list' && (
-          <Card title={`Tasks (${count})`} description="Detailed task list with checklists, dependencies, links, and focus timers.">
+          <Card title={`Tasks (${count})`}>
             {tasks.length === 0 ? (
               <State kind="empty">No tasks match the current filters.</State>
             ) : (
@@ -508,18 +527,19 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
                 ))}
               </div>
             )}
-            {totalPages > 1 && (
+          </Card>
+        )}
+
+        {!loading && ['list','table'].includes(view) && totalPages>1 && (
               <div className="md03-toolbar" style={{ marginTop: 12 }}>
                 <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</Button>
                 <span>Page {page} of {totalPages}</span>
                 <Button variant="secondary" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
               </div>
-            )}
-          </Card>
         )}
 
         {!loading && view === 'kanban' && (
-          <Card title={`Kanban Pipeline (${tasks.length})`} description="Drag cards or use keyboard step buttons / stage dropdown. Blocked dependencies prevent moving directly to Done.">
+          <Card title={`Task board (${tasks.length})`}>
             {truncated && <p className="feedback error" role="status">Showing first 500 matching tasks. Narrow filters to view specific items.</p>}
             <div className="md03-kanban">
               {STAGES.map(([stageKey, stageLabel], idx) => {
@@ -540,7 +560,8 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
                   >
                     <header>
                       <strong>{stageLabel}</strong>
-                      <Status>{colTasks.length}</Status>
+                      <span className="sw-column-count">{colTasks.length}</span>
+                      <button className="sw-column-add" type="button" aria-label={`Add task to ${stageLabel}`} disabled={readOnly||busy} onClick={()=>newTask(stageKey)}><Plus size={16} aria-hidden="true"/></button>
                     </header>
                     {colTasks.length === 0 ? (
                       <p className="su-muted">No tasks in {stageLabel}.</p>
@@ -551,18 +572,19 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
                         draggable={!readOnly && !busy}
                         onDragStart={e => e.dataTransfer.setData('text/plain', task.id)}
                       >
-                        <div className="md03-meta-row">
-                          <Status tone={priorityTone(task.priority)}>{task.priority}</Status>
-                          {task.is_blocked && <Status tone="danger">Blocked</Status>}
-                        </div>
                         <button type="button" className="md03-task-title-btn" onClick={() => setModalTask(task)}>
                           {task.title}
                         </button>
                         <div className="md03-meta-row">
-                          {task.project_title && <span>{task.project_title}</span>}
-                          {task.subtask_total > 0 && <span>{task.subtask_done}/{task.subtask_total} checklist</span>}
-                          {task.due_date && <span>Due {dateLabel(task.due_date)}</span>}
+                          <Status tone={priorityTone(task.priority)}>{task.priority}</Status>
+                          {task.is_blocked&&<Status tone="danger">Blocked</Status>}
+                          {task.due_date&&<span>Due {dateLabel(task.due_date)}</span>}
                         </div>
+                        {task.description&&<p className="sw-task-description">{task.description}</p>}
+                        {task.subtask_total>0&&<div className="sw-task-progress">
+                          <progress aria-label={`${task.title} checklist`} value={task.subtask_done} max={task.subtask_total}/>
+                          <span>{task.subtask_done}/{task.subtask_total} · {Math.round(task.subtask_done/task.subtask_total*100)}%</span>
+                        </div>}
                         <div className="md03-kbd-moves">
                           <Button
                             variant="secondary"
@@ -636,7 +658,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         )}
 
         {!loading && view === 'analytics' && analytics && (
-          <Card title="Productivity Analytics (30 days)" description="Database-backed completion trends, distribution, time tracked vs estimated, and workload.">
+          <Card title="Productivity Analytics (30 days)">
             <div className="md03-analytics-grid">
               <div className="md03-subbox">
                 <h3>Status Distribution</h3>
@@ -678,7 +700,7 @@ export default function TasksWorkspace({ refresh = 0, readOnly = false }) {
         )}
 
         {!loading && view === 'reminders' && reminders && (
-          <Card title="Due & Overdue Task Reminders" description="Safe-mode notification integration. Real external email delivery remains disabled.">
+          <Card title="Due & Overdue Task Reminders" description="External email is disabled.">
             <div className="md03-meta-row" style={{ marginBottom: 12 }}>
               <Status tone="warning">Auto-scheduler: Disabled</Status>
               <Status tone={reminders.real_delivery_enabled ? 'info' : 'neutral'}>

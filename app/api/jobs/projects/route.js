@@ -1,6 +1,7 @@
 import { saveMedia } from '../../../../lib/local-media-storage.mjs';
 import { createHash } from 'node:crypto';
 import { assertWritable, body, handle, HttpError, query } from '../../../../lib/db.mjs';
+import { dialectSql } from '../../../../lib/dialect-sql.mjs';
 import { automationAuth, ingestAutomation } from '../../../../lib/project-automation.mjs';
 import { saveImageUpload } from '../../../../lib/image-upload.mjs';
 import {isLocalMaster} from '../../../../lib/master-dashboard.mjs';
@@ -15,7 +16,7 @@ export async function GET(request) {
     automationAuth(request);
     const search=new URL(request.url).searchParams;
     if(search.get('action')==='discover')return Response.json(await discoverRepositories(search),{headers:{'Cache-Control':'no-store'}});
-    const rows=await query("SELECT repository,revision,status,payload,provenance,JSON_UNQUOTE(JSON_EXTRACT(provenance,'$.cover_status')) AS cover_status FROM project_automation_drafts");
+    const rows=await query(dialectSql("SELECT repository,revision,status,payload,provenance,JSON_UNQUOTE(JSON_EXTRACT(provenance,'$.cover_status')) AS cover_status FROM project_automation_drafts","SELECT repository,revision,status,payload,provenance,(provenance::jsonb ->> 'cover_status') AS cover_status FROM project_automation_drafts"));
     for(const row of rows){
       if(['pending','published'].includes(row.status)){
         row.project=typeof row.payload==='string'?JSON.parse(row.payload):row.payload;

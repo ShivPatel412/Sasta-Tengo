@@ -95,7 +95,7 @@ export default function GamingStudioV2({ readOnly = false }) {
             <div className="md06-metric"><span>Sources (Intake + Staged)</span><strong>{data.overview.sources_total}</strong></div>
             <div className="md06-metric"><span>Generated reels</span><strong>{data.overview.generated_reels}</strong></div>
             <div className="md06-metric"><span>Pending review</span><strong>{data.overview.pending_reviews}</strong></div>
-            <div className="md06-metric"><span>Approved / HOLD / Rejected</span><strong>{data.overview.approved_reels} / {data.overview.hold_reels} / {data.overview.rejected_reels}</strong></div>
+            <div className="md06-metric"><span>Approved / On hold / Rejected</span><strong>{data.overview.approved_reels} / {data.overview.hold_reels} / {data.overview.rejected_reels}</strong></div>
             <div className="md06-metric"><span>Failed / held worker jobs</span><strong>{fmtVal(data.overview.failed_jobs)}</strong></div>
             <div className="md06-metric"><span>Published content</span><strong>{fmtVal(data.overview.published_total)}</strong></div>
           </section>
@@ -188,7 +188,7 @@ export default function GamingStudioV2({ readOnly = false }) {
         )}
 
         {!loading && data && subTab === 'sources' && (
-          <Card title="Source Management (Staged Only)" description="Inspect existing YouTube intake requests and stage validated YouTube/livestream URLs cleanly without auto-dispatching production jobs.">
+          <Card title="Staged sources" description="Inspect existing YouTube intake requests and stage validated YouTube/livestream URLs cleanly without auto-dispatching production jobs.">
             <form onSubmit={stageSource} className="md06-filters" style={{ marginBottom: 14 }}>
               <label className="md06-field">
                 YouTube / Livestream URL
@@ -241,7 +241,7 @@ export default function GamingStudioV2({ readOnly = false }) {
         )}
 
         {!loading && data && subTab === 'media' && (
-          <Card title="Media Library & Reel Assets" description="Inspect reel videos, thumbnails, resolutions, FPS, and byte sizes without altering existing files.">
+          <Card title="Media Library & Reel Assets">
             <div className="md06-grid">
               <section className="md06-card">
                 <h3>Generated Reel Assets ({data.media_library.reel_assets.length})</h3>

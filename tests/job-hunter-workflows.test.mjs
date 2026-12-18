@@ -110,3 +110,71 @@ test('reminders validate stored job state and deduplicate a batch before inserti
     assert.equal((await saveJobReminders(request({ reminders: [reminder] }))).status, 409);
   }
 });
+
+test('saveJobScore enforces JOB-02 category limits, totals, salary, eligibility, and recommendation thresholds', async t => {
+  process.env.SHIV_JOB_API_TOKEN = token;
+  process.env.SUPABASE_URL = 'https://example.supabase.co';
+  process.env.SUPABASE_SECRET_KEY = 'test-server-key';
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, options });
+    return Response.json([{ id: verificationJobId }]);
+  });
+
+  const validHigh = {
+    ...score,
+    score: 70,
+    breakdown: { skills: 25, experience: 15, location: 15, salary: 10, role: 5 },
+    eligibility: 'eligible',
+    salary_fit: 'match',
+    recommendation: 'high'
+  };
+  const validArchive = {
+    ...score,
+    score: 50,
+    breakdown: { skills: 25, experience: 15, location: 0, salary: 5, role: 5 },
+    eligibility: 'ineligible',
+    salary_fit: 'match',
+    recommendation: 'archive'
+  };
+
+  // Valid boundary cases succeed and preserve API contract
+  const okHigh = await saveJobScore(request(generated(validHigh)));
+  assert.equal(okHigh.status, 200);
+  assert.deepEqual(await okHigh.json(), { saved: true, job_id: verificationJobId, score: 70 });
+  assert.equal((await saveJobScore(request(generated(validArchive)))).status, 200);
+  assert.equal(calls.length, 2);
+
+  // Safeguard violations must be rejected with 422 before storage calls
+  const rejected = [
+    // Category limits exceeded or invented/missing categories
+    { ...validHigh, score: 71, breakdown: { ...validHigh.breakdown, skills: 36 } },
+    { ...validHigh, score: 76, breakdown: { ...validHigh.breakdown, experience: 21 } },
+    { ...validHigh, score: 76, breakdown: { ...validHigh.breakdown, location: 21 } },
+    { ...validHigh, score: 76, breakdown: { ...validHigh.breakdown, salary: 16 } },
+    { ...validHigh, score: 76, breakdown: { ...validHigh.breakdown, role: 11 } },
+    { ...validHigh, breakdown: { ...validHigh.breakdown, bonus: 0 } },
+    { ...validHigh, breakdown: { skills: 30, experience: 20, location: 20, salary: 0 } },
+    // Score total mismatch
+    { ...validHigh, score: 75 },
+    // Salary mismatch / unknown with non-zero salary points
+    { ...validHigh, salary_fit: 'mismatch', recommendation: 'review' },
+    { ...validHigh, salary_fit: 'unknown', recommendation: 'review' },
+    // Eligibility non-eligible with non-zero location points
+    { ...validHigh, eligibility: 'ineligible', recommendation: 'archive' },
+    { ...validHigh, eligibility: 'unknown', recommendation: 'review' },
+    // Ineligible must use recommendation 'archive'
+    { ...validArchive, recommendation: 'review' },
+    { ...validArchive, recommendation: 'high' },
+    // Unknown eligibility or salary mismatch cannot be 'high'
+    { ...validHigh, score: 75, breakdown: { skills: 35, experience: 20, location: 0, salary: 10, role: 10 }, eligibility: 'unknown', recommendation: 'high' },
+    { ...validHigh, score: 75, breakdown: { skills: 30, experience: 15, location: 20, salary: 0, role: 10 }, salary_fit: 'mismatch', recommendation: 'high' },
+    // Score < 70 cannot be 'high'
+    { ...validHigh, score: 69, breakdown: { skills: 24, experience: 15, location: 15, salary: 10, role: 5 }, recommendation: 'high' }
+  ];
+
+  for (const ai of rejected) {
+    assert.equal((await saveJobScore(request(generated(ai)))).status, 422);
+  }
+  assert.equal(calls.length, 2);
+});
