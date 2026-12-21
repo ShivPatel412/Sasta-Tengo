@@ -10,7 +10,7 @@ test('retired dashboard sections are absent and Gaming Studio uses configured ac
   assert(!workspace.includes('YouTube Shorts'));
   assert(!workspace.includes('youtube-studio'));
   assert.doesNotMatch(workspace,/['"](?:youtube|workflows|agents|services)['"]/);
-  assert.deepEqual(dashboardGroups,[['Workspace',['overview','forms','tasks']],['Portfolio',['projects','experiences']],['Automation',['funny-reels','gaming-v7','jobs']]]);
+  assert.deepEqual(dashboardGroups,[['Workspace',['overview','forms','tasks']],['Portfolio',['projects','experiences']],['Automation',['funny-reels','gaming-v7','jobs','desktop']]]);
   assert.equal(sections.settings.label,'Settings');
   for(const retired of ['youtube','workflows','agents','services','instagram','instagram-studio','photo-posts']) assert.equal(Object.hasOwn(sections,retired),false,retired);
   assert.ok(page.includes('!Object.hasOwn(sections,path[0])'));
