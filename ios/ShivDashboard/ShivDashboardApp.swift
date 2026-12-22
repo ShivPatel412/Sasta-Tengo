@@ -102,7 +102,7 @@ struct ShivDashboardApp: App {
             }
             .environmentObject(session)
             .environmentObject(appLock)
-            .tint(.indigo)
+            .tint(Color.primary)
             .privacySensitive()
             .overlay {
                 if phase != .active { Color(.systemBackground).ignoresSafeArea().overlay(Image(systemName: "lock.shield").font(.largeTitle)) }
@@ -126,7 +126,7 @@ struct UnlockView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "faceid").font(.system(size: 52)).foregroundStyle(.indigo)
+            Image(systemName: "faceid").font(.system(size: 52)).foregroundStyle(.primary)
             Text("Dashboard locked").font(.title2.bold())
             Text("Use Face ID or your device passcode to unlock. Touch ID works on supported devices.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -172,8 +172,8 @@ struct LoginView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     Image(systemName: "square.stack.3d.up.fill")
-                        .font(.system(size: 38)).foregroundStyle(.indigo)
-                        .padding(20).background(.indigo.opacity(0.1), in: RoundedRectangle(cornerRadius: 24))
+                        .font(.system(size: 38)).foregroundStyle(.primary)
+                        .padding(20).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 24))
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Your work.\nOne dashboard.").font(.system(.largeTitle, design: .rounded, weight: .bold))
                         Text("Manage leads, tasks, workflows and your portfolio for shivpatel.in.")
@@ -246,14 +246,11 @@ struct LoginView: View {
 }
 
 struct DashboardTabs: View {
+    @State private var selection = 0
     var body: some View {
-        TabView {
-            OverviewView().tabItem { Label("Overview", systemImage: "square.grid.2x2") }
-            CRMView().tabItem { Label("Lead CRM", systemImage: "person.2") }
-            TaskBoardView().tabItem { Label("Tasks", systemImage: "rectangle.split.3x1") }
-            GamingStudioView().tabItem { Label("Gaming Studio", systemImage: "gamecontroller") }
-            WorkflowView().tabItem { Label("Workflows", systemImage: "arrow.triangle.branch") }
-            PortfolioView().tabItem { Label("Portfolio", systemImage: "briefcase") }
+        TabView(selection: $selection) {
+            OverviewView().tabItem { Label("Dashboard", systemImage: "square.grid.2x2") }.tag(0)
+            InfrastructureView(isActive: selection == 1).tabItem { Label("PC", systemImage: "desktopcomputer") }.tag(1)
         }
     }
 }

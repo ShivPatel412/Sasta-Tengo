@@ -1,10 +1,15 @@
 import SwiftUI
 import WebKit
 
+private extension View {
+    func workspaceSurface() -> some View {
+        padding(18)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
 struct OverviewView: View {
     @EnvironmentObject private var session: DashboardSession
-    @Environment(\.openURL) private var openURL
-    @State private var alexaUnavailable = false
     @State private var counts: [String: JSON] = [:]
     @State private var pipeline: [JSON] = []
     @State private var loading = false
@@ -12,82 +17,107 @@ struct OverviewView: View {
     @State private var confirmLogout = false
     @State private var updated: Date?
     @State private var destination: OverviewDestination?
-    @State private var showHealth = false
     @State private var feature: DashboardFeature?
+    @State private var workspace: Workspace?
+    private enum Workspace: String, Identifiable {
+        case crm, tasks, portfolio, workflows
+        var id: String { rawValue }
+    }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Hello, \(session.user?.text("name").isEmpty == false ? session.user!.text("name") : "Shiv")")
-                            .font(.title2.bold())
-                        Text("Here’s what’s happening on your website.").foregroundStyle(.secondary)
-                    }.padding(.vertical, 8)
+                        Text("Welcome, \(session.user?.text("name").isEmpty == false ? session.user!.text("name") : "Shiv").")
+                            .font(.title3.weight(.medium))
+                        Text("A little clarity for your day.").foregroundStyle(.secondary)
+                    }.padding(.top, 4)
                     if session.readOnly { ReadOnlyNotice() }
                     if let notice = session.notice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
-                }
-                Section("Home PC") {
-                    Button { showHealth = true } label: {
-                        Label("Server & PC health", systemImage: "waveform.path.ecg")
+                    if let error {
+                        VStack(alignment: .leading, spacing: 12) {
+                            ErrorNotice(message: error)
+                            Button("Try again") { Task { await load() } }
+                        }.workspaceSurface()
                     }
-                    Button {
-                        openURL(URL(string: "alexa://")!) { opened in
-                            alexaUnavailable = !opened
-                        }
-                    } label: {
-                        Label("Open Alexa to wake Shiv", systemImage: "desktopcomputer")
-                    }
-                    .accessibilityIdentifier("overview.openAlexa")
-                    Text("In Alexa, turn on the device named Shiv, or ask “Alexa, turn on Shiv.” Your Echo must stay online at home. Opening Alexa does not send a wake command.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                Section("Connected workspace") {
-                    Menu {
-                        ForEach(DashboardFeature.allCases) { target in
-                            Button(target.title) { feature = target }
-                        }
-                    } label: { Label("Open dashboard tools", systemImage: "square.grid.3x3") }
-                }
-                if let error {
-                    Section { ErrorNotice(message: error); Button("Try again") { Task { await load() } } }
-                }
-                if loading && counts.isEmpty { ProgressView("Loading dashboard…") }
-                if !counts.isEmpty {
-                    Section("At a glance") {
-                        metric(.contacts, key: "contacts", icon: "envelope")
-                        metric(.unread, key: "unread_contacts", icon: "envelope.badge")
-                        metric(.inquiries, key: "appointments", icon: "bubble.left.and.bubble.right")
-                        metric(.pending, key: "pending_requests", icon: "clock")
+                    if loading && counts.isEmpty { ProgressView("Loading your workspace…") }
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                        metric(.contacts, key: "contacts", icon: "envelope", note: .unread, noteKey: "unread_contacts", noteLabel: "unread")
+                        metric(.inquiries, key: "appointments", icon: "bubble.left.and.bubble.right", note: .pending, noteKey: "pending_requests", noteLabel: "pending")
                         metric(.projects, key: "projects", icon: "square.stack.3d.up")
                         metric(.experience, key: "experience", icon: "briefcase")
                     }
-                    if !pipeline.isEmpty {
-                        Section("Lead pipeline") {
-                            ForEach(Array(pipeline.enumerated()), id: \.offset) { _, row in
-                                LabeledContent(row.object["lead_status"]?.text.capitalized ?? "Unknown",
-                                               value: row.object["total"]?.text ?? "0")
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("WORKSPACE").font(.caption.weight(.semibold)).tracking(1.4).foregroundStyle(.secondary)
+                        VStack(spacing: 0) {
+                            tool("Leads & CRM", detail: "Contacts, inquiries and follow-ups", icon: "person.2") { workspace = .crm }
+                            Divider()
+                            tool("Tasks", detail: "Your projects, one step at a time", icon: "checklist") { workspace = .tasks }
+                            Divider()
+                            tool("Gaming Studio", detail: "Executions, reels and publishing", icon: "gamecontroller") { feature = .gaming }
+                            Divider()
+                            tool("Portfolio", detail: "Projects and experience", icon: "square.stack") { workspace = .portfolio }
+                            Divider()
+                            Menu {
+                                Button("Workflows") { workspace = .workflows }
+                                ForEach(DashboardFeature.allCases) { target in
+                                    Button(target.title) { feature = target }
+                                }
+                            } label: {
+                                HStack {
+                                    Image(systemName: "square.grid.2x2").frame(width: 25)
+                                    Text("All dashboard tools")
+                                    Spacer()
+                                    Image(systemName: "chevron.down").font(.caption).foregroundStyle(.secondary)
+                                }.padding(.vertical, 16).contentShape(Rectangle())
                             }
-                        }
+                        }.workspaceSurface()
                     }
-                }
-                Section {
-                    Label("studio.shivpatel.in", systemImage: "network")
-                    if let updated { Text("Updated \(updated.formatted(date: .omitted, time: .shortened))").font(.footnote).foregroundStyle(.secondary) }
-                    Button("Sign out", role: .destructive) { confirmLogout = true }.disabled(loading)
-                }
+                    if !pipeline.isEmpty {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("Lead pipeline").font(.subheadline.weight(.semibold))
+                            HStack(alignment: .top, spacing: 10) {
+                                ForEach(["new", "contacted", "qualified", "closed"], id: \.self) { stage in
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(pipeline.first { $0.object["lead_status"]?.text == stage }?.object["total"]?.text ?? "0")
+                                            .font(.title3.weight(.semibold)).monospacedDigit()
+                                        Text(stage.capitalized).font(.caption2).foregroundStyle(.secondary)
+                                    }.frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                        }.workspaceSurface()
+                    }
+                    if let updated {
+                        Text("Updated \(updated.formatted(date: .omitted, time: .shortened)) · Pull to refresh")
+                            .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                    }
+                }.padding(20)
             }
-            .navigationTitle("Overview")
-            .sheet(isPresented: $showHealth) { InfrastructureView() }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Dashboard")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                Menu {
+                    Text("studio.shivpatel.in")
+                    Button("Sign out", role: .destructive) { confirmLogout = true }.disabled(loading)
+                } label: { Image(systemName: "person.crop.circle").font(.title3) }
+                .accessibilityLabel("Account")
+            }
             .sheet(item: $feature) { target in GamingStudioView(feature: target, presented: true) }
+            .sheet(item: $workspace) { target in
+                Group {
+                    switch target {
+                    case .crm: CRMView()
+                    case .tasks: TaskBoardView()
+                    case .portfolio: PortfolioView()
+                    case .workflows: WorkflowView()
+                    }
+                }.presentationDragIndicator(.visible)
+            }
             .sheet(item: $destination, onDismiss: { Task { await load() } }) { selected in
                 RecordList(resource: selected.resource, filter: selected.filter,
                            includeBookings: true, presented: true, listTitle: selected.title)
-            }
-            .alert("Couldn’t open Alexa", isPresented: $alexaUnavailable) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text("Install or open the Amazon Alexa app on your iPhone, then turn on the device named Shiv.")
             }
             .refreshable { await load() }
             .task { await load() }
@@ -103,17 +133,40 @@ struct OverviewView: View {
         }
     }
 
-    private func metric(_ target: OverviewDestination, key: String, icon: String) -> some View {
-        Button { destination = target } label: {
-        HStack {
-            Label(target.title, systemImage: icon).foregroundStyle(.primary)
-            Spacer()
-            Text(counts[key]?.text ?? "0").font(.title3.monospacedDigit().bold()).foregroundStyle(.indigo)
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
-        }.padding(.vertical, 3)
-        }
-        .accessibilityIdentifier("overview.\(target.rawValue)")
-        .accessibilityHint("Opens \(target.title.lowercased())")
+    private func metric(_ target: OverviewDestination, key: String, icon: String,
+                        note: OverviewDestination? = nil, noteKey: String = "", noteLabel: String = "") -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button { destination = target } label: {
+                VStack(alignment: .leading, spacing: 12) {
+                    Image(systemName: icon).font(.body).frame(height: 22).foregroundStyle(.secondary)
+                    Text(counts[key]?.text ?? "—").font(.largeTitle.weight(.semibold)).monospacedDigit()
+                    Text(target.title).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("overview.\(target.rawValue)")
+            if let note {
+                Button { destination = note } label: {
+                    HStack(spacing: 4) {
+                        Text("\(counts[noteKey]?.text ?? "—") \(noteLabel)").font(.caption)
+                        Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .medium))
+                    }.frame(minHeight: 44)
+                }.accessibilityIdentifier("overview.\(note.rawValue)")
+            }
+        }.frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading).workspaceSurface()
+    }
+
+    private func tool(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon).font(.title3).frame(width: 25)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.subheadline.weight(.medium))
+                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+            }.padding(.vertical, 16).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
 
     private func load() async {
@@ -132,43 +185,74 @@ struct OverviewView: View {
 
 struct InfrastructureView: View {
     @EnvironmentObject private var session: DashboardSession
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
+    var isActive = true
     @State private var data: [String: JSON] = [:]
     @State private var loading = false
     @State private var error: String?
     @State private var alexaUnavailable = false
+    @State private var showPowerSetup = false
+    @State private var healthScope = 0
 
     var body: some View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 10)) { tick in
                 List {
-                    Section("Wake home PC") {
-                        Button {
-                            openURL(URL(string: "alexa://")!) { alexaUnavailable = !$0 }
-                        } label: { Label("Wake PC with Alexa", systemImage: "power") }
-                        Text("In Alexa, turn on Shiv. Your Echo and router must stay online at home. Opening Alexa does not send the wake command.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                        Text("Direct one-tap wake needs an independent, always-on home relay. The PC’s own server cannot wake itself while asleep.")
-                            .font(.footnote).foregroundStyle(.secondary)
+                    Section {
+                        HStack(spacing: 18) {
+                            Image(systemName: "desktopcomputer").font(.system(size: 34, weight: .light))
+                                .frame(width: 68, height: 68)
+                                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+                            VStack(alignment: .leading, spacing: 7) {
+                                Text("Shiv").font(.title2.weight(.semibold))
+                                Text("Windows PC · Ubuntu server").font(.caption).foregroundStyle(.secondary)
+                                Text(collectorIsFresh(now: tick.date) ? "Reporting health" : "Waiting for a fresh reading")
+                                    .font(.caption.weight(.medium))
+                            }
+                        }.padding(.vertical, 8)
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                    Section {
+                        HStack(spacing: 10) {
+                            powerButton("Start", icon: "power", detail: "via Alexa", available: true) {
+                                openURL(URL(string: "alexa://")!) { alexaUnavailable = !$0 }
+                            }
+                            powerButton("Restart", icon: "arrow.clockwise", detail: "Setup needed", available: false) { }
+                            powerButton("Shut down", icon: "power.circle", detail: "Setup needed", available: false) { }
+                        }.padding(.vertical, 4)
+                        Text("Start opens Alexa; turn on Shiv there. Other power controls need setup.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Section {
+                        Picker("Health view", selection: $healthScope) {
+                            Text("PC health").tag(0)
+                            Text("Server health").tag(1)
+                        }.pickerStyle(.segmented)
+                    }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                     if let error { Section { ErrorNotice(message: error); Button("Try again") { Task { await load() } } } }
                     if loading && data.isEmpty { ProgressView("Reading server health…") }
                     if !data.isEmpty { healthSections(now: tick.date) }
-                    Section("Dashboard connections") {
+                    Section("Connections") {
                         Link("Open ServerOS", destination: URL(string: "https://serveros.shivpatel.in")!)
                         Link("Open n8n", destination: URL(string: "https://n8n.shivpatel.in")!)
-                        Text("These services have their own sign-in. Health refreshes every 30 seconds while this screen is active. A stale collector does not prove the PC is powered off.")
-                            .font(.footnote).foregroundStyle(.secondary)
                     }
-                }
+                    Text("Refreshes every 30 seconds. Missing readings don’t confirm the PC is off.")
+                        .font(.caption).foregroundStyle(.secondary).listRowBackground(Color.clear)
+                }.listSectionSpacing(.compact)
             }
-            .navigationTitle("Server & PC health")
-            .toolbar { Button("Done") { dismiss() } }
+            .navigationTitle("PC")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
+                    .disabled(loading).accessibilityLabel("Refresh health")
+                Button { showPowerSetup = true } label: { Image(systemName: "info.circle") }
+                    .accessibilityLabel("Power control setup")
+            }
             .refreshable { await load() }
-            .task(id: phase) {
-                guard phase == .active else { return }
+            .task(id: isActive && phase == .active) {
+                guard isActive, phase == .active else { return }
                 while !Task.isCancelled {
                     await load()
                     do { try await Task.sleep(for: .seconds(30)) } catch { return }
@@ -177,6 +261,7 @@ struct InfrastructureView: View {
             .alert("Couldn’t open Alexa", isPresented: $alexaUnavailable) {
                 Button("OK", role: .cancel) { }
             } message: { Text("Open or install Amazon Alexa, then turn on the device named Shiv.") }
+            .sheet(isPresented: $showPowerSetup) { PowerSetupView() }
         }
     }
 
@@ -187,25 +272,10 @@ struct InfrastructureView: View {
         let cpu = data["cpu"]?.object ?? [:]
         let ram = data["ram"]?.object ?? [:]
         let gpu = data["gpu"]?.object ?? [:]
-        Section("Reading status") {
-            LabeledContent("Application reading", value: current ? "Recent" : "Stale")
-            LabeledContent("Home PC collector", value: hostFresh ? "Recent telemetry" : "Not reporting fresh data")
-            if let date = HealthReading.date(collector["updated_at"]?.text ?? "") {
-                LabeledContent("PC sample", value: date.formatted(date: .abbreviated, time: .standard))
-            }
-            if let date = HealthReading.date(data["checked_at"]?.text ?? "") {
-                LabeledContent("API checked", value: date.formatted(date: .omitted, time: .standard))
-            }
-        }
-        Section("CPU") {
-            reading("Windows home PC", value: hostFresh ? cpu["windows_host_percent"] : nil, unit: "%")
-            reading("Ubuntu / WSL server", value: hostFresh ? cpu["wsl_percent"] : nil, unit: "%")
-            reading("Dashboard application process", value: current ? cpu["process_percent"] : nil, unit: "%")
-        }
-        Section("Memory") {
-            capacity("Windows RAM", used: hostFresh ? ram["windows_used_mib"] : nil, total: hostFresh ? ram["windows_total_mib"] : nil)
-            capacity("WSL RAM", used: hostFresh ? ram["wsl_used_mib"] : nil, total: hostFresh ? ram["wsl_total_mib"] : nil)
-            Text("Windows, WSL and application measurements cover different scopes.").font(.footnote).foregroundStyle(.secondary)
+        if healthScope == 0 {
+        Section("Windows PC") {
+            reading("CPU", value: hostFresh ? cpu["windows_host_percent"] : nil, unit: "%")
+            capacity("Memory", used: hostFresh ? ram["windows_used_mib"] : nil, total: hostFresh ? ram["windows_total_mib"] : nil)
         }
         Section("GPU") {
             if hostFresh, gpu["available"]?.flag == true {
@@ -213,7 +283,6 @@ struct InfrastructureView: View {
                 reading("Utilization", value: gpu["utilization_percent"], unit: "%")
                 reading("Temperature", value: gpu["temp_c"], unit: "°C")
                 capacity("Video memory", used: gpu["used_mib"], total: gpu["total_mib"])
-                reading("Power", value: gpu["power_w"], unit: "W")
             } else { Text("No fresh GPU telemetry").foregroundStyle(.secondary) }
         }
         Section("Storage volumes") {
@@ -229,6 +298,12 @@ struct InfrastructureView: View {
                 }
             } else { Text("No fresh storage telemetry").foregroundStyle(.secondary) }
         }
+        } else {
+        Section("Ubuntu server") {
+            reading("CPU", value: hostFresh ? cpu["wsl_percent"] : nil, unit: "%")
+            capacity("Memory", used: hostFresh ? ram["wsl_used_mib"] : nil, total: hostFresh ? ram["wsl_total_mib"] : nil)
+            reading("Dashboard process CPU", value: current ? cpu["process_percent"] : nil, unit: "%")
+        }
         Section("Service availability") {
             ForEach(Array((data["services"]?.array ?? []).enumerated()), id: \.offset) { _, item in
                 LabeledContent(item.object["name"]?.text ?? "Service", value: current ? label(item.object["status"]?.text) : "Stale")
@@ -237,12 +312,43 @@ struct InfrastructureView: View {
             Text("A running container alone does not verify application health.").font(.footnote).foregroundStyle(.secondary)
         }
         Section("Docker containers") {
+            DisclosureGroup("Reported containers") {
             if hostFresh {
                 ForEach(Array((data["docker_containers"]?.array ?? []).enumerated()), id: \.offset) { _, item in
                     LabeledContent(item.object["name"]?.text ?? "Container", value: label(item.object["state"]?.text))
                 }
             } else { Text("No fresh container telemetry").foregroundStyle(.secondary) }
+            }
         }
+        }
+        Section {
+            DisclosureGroup("Reading details") {
+                LabeledContent("Application reading", value: current ? "Recent" : "Stale")
+                LabeledContent("PC collector", value: hostFresh ? "Recent" : "Not reporting")
+                if let date = HealthReading.date(collector["updated_at"]?.text ?? "") {
+                    LabeledContent("PC sample", value: date.formatted(date: .abbreviated, time: .standard))
+                }
+                if let date = HealthReading.date(data["checked_at"]?.text ?? "") {
+                    LabeledContent("API checked", value: date.formatted(date: .omitted, time: .standard))
+                }
+            }
+        }
+    }
+
+    private func collectorIsFresh(now: Date) -> Bool {
+        let collector = data["collector"]?.object ?? [:]
+        return HealthReading.isFresh(data["checked_at"]?.text ?? "", now: now) && collector["fresh"]?.flag == true
+            && HealthReading.isFresh(collector["updated_at"]?.text ?? "", now: now)
+    }
+    private func powerButton(_ title: String, icon: String, detail: String, available: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 9) {
+                Image(systemName: icon).font(.title2.weight(.light))
+                Text(title).font(.caption.weight(.medium))
+                Text(detail).font(.caption2).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity, minHeight: 94).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(!available)
+            .foregroundStyle(available ? Color.primary : Color.secondary)
     }
 
     private func label(_ value: String?) -> String {
@@ -273,6 +379,32 @@ struct InfrastructureView: View {
             data = result
             error = nil
         } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    }
+}
+
+private struct PowerSetupView: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Start") {
+                    Label("Available through Alexa", systemImage: "power")
+                    Text("Tap Start, then turn on Shiv in Alexa. Your Echo and router must stay online. A direct start button needs an independent home wake relay.")
+                        .foregroundStyle(.secondary)
+                }
+                Section("Restart & shut down") {
+                    Label("Windows connection needed", systemImage: "lock")
+                    Text("The current connection provides health readings only. A secure Windows power service must be connected before these actions can run. The dashboard’s existing destructive-action restrictions remain in effect.")
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    Text("No restart or shutdown command has been sent. These actions will need confirmation when connected.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Power controls").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() } }
+        }
     }
 }
 
@@ -768,7 +900,7 @@ struct RecordList: View {
                             HStack {
                                 Text(resource.name(record)).font(.headline)
                                 if resource == .contacts && !record.flag("is_read") {
-                                    Text("Unread").font(.caption2.bold()).foregroundStyle(.indigo)
+                                    Text("Unread").font(.caption2.bold()).foregroundStyle(.primary)
                                 }
                             }
                             Text(resource.subtitle(record)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
