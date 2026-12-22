@@ -116,11 +116,56 @@ enum OverviewDestination: String, Identifiable, CaseIterable {
 enum StudioNavigation {
     static let home = URL(string: APIClient.origin + "/dashboard/funny-reels")!
     static func isWebsite(_ url: URL) -> Bool {
-        url.scheme == "https" && url.host == "www.shivpatel.in" && (url.port == nil || url.port == 443)
+        url.scheme == "https" && url.host == "studio.shivpatel.in" && (url.port == nil || url.port == 443)
             && url.user == nil && url.password == nil
     }
     static func isExternalLink(_ url: URL) -> Bool {
         url.scheme == "https" && url.host != nil && url.user == nil && url.password == nil
+    }
+}
+
+enum DashboardFeature: String, CaseIterable, Identifiable {
+    case server, automations, desktop, forms, projects, experiences
+    case gaming = "funny-reels", gamingV7 = "gaming-v7", jobs, ideas, knowledge, models, prompts, business, roadmap, calendar, money
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .server: return "Server Control"
+        case .automations: return "Automation Center"
+        case .desktop: return "Desktop Automation"
+        case .forms: return "Forms & CRM"
+        case .projects: return "Project workspace"
+        case .experiences: return "Experience workspace"
+        case .gaming: return "Gaming Studio"
+        case .gamingV7: return "Gaming Reel V7"
+        case .jobs: return "Job Hunter"
+        case .ideas: return "Idea Vault"
+        case .knowledge: return "Knowledge Base"
+        case .models: return "AI Model Lab"
+        case .prompts: return "Prompt Library"
+        case .business: return "Business Hub"
+        case .roadmap: return "Personal Roadmap"
+        case .calendar: return "Calendar"
+        case .money: return "Money"
+        }
+    }
+    var url: URL { URL(string: APIClient.origin + "/dashboard/" + rawValue)! }
+}
+
+enum HealthReading {
+    static func date(_ value: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: value) ?? ISO8601DateFormatter().date(from: value)
+    }
+    static func isFresh(_ value: String, now: Date = Date()) -> Bool {
+        guard let date = date(value) else { return false }
+        let age = now.timeIntervalSince(date)
+        return age >= -30 && age < 120
+    }
+    static func number(_ value: JSON?) -> Double? {
+        guard case .number(let number) = value, number.isFinite, number >= 0 else { return nil }
+        return number
     }
 }
 
@@ -137,7 +182,7 @@ final class SameOriginRedirects: NSObject, URLSessionTaskDelegate, @unchecked Se
 
 @MainActor
 final class APIClient {
-    nonisolated static let origin = "https://www.shivpatel.in"
+    nonisolated static let origin = "https://studio.shivpatel.in"
     private let session: URLSession
     var onUnauthorized: (() -> Void)?
 
@@ -161,6 +206,7 @@ final class APIClient {
 
     func restoreCookie(_ cookie: HTTPCookie) {
         clearCookies()
+        guard cookie.domain == URL(string: Self.origin)?.host, cookie.isSecure, cookie.name == "shiv_admin" else { return }
         session.configuration.httpCookieStorage?.setCookie(cookie)
     }
 

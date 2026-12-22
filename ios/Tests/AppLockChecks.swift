@@ -59,10 +59,15 @@ struct AppLockChecks {
 
         let now = Date()
         let saved = SavedLogin(email: "fixture@example.test", password: "fixture-only",
-            token: String(repeating: "a", count: 64), expires: now.addingTimeInterval(300))
+            token: String(repeating: "a", count: 64), expires: now.addingTimeInterval(300), origin: "https://studio.shivpatel.in")
         let cookie = saved.cookie(now: now)!
-        assert(cookie.name == "shiv_admin" && cookie.domain == "www.shivpatel.in" && cookie.path == "/" && cookie.isSecure)
+        assert(cookie.name == "shiv_admin" && cookie.domain == "studio.shivpatel.in" && cookie.path == "/" && cookie.isSecure)
         assert(saved.cookie(now: now.addingTimeInterval(301)) == nil)
+        var legacy = saved
+        legacy.origin = nil
+        assert(legacy.cookie() == nil, "A saved session without its original origin must not be reused")
+        legacy.origin = "https://www.shivpatel.in"
+        assert(legacy.cookie() == nil, "Do not replay the old public-site cookie to Studio")
         var invalid = saved
         invalid.token = "untrusted; token"
         assert(invalid.cookie() == nil)

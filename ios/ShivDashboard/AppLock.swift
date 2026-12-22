@@ -61,11 +61,13 @@ struct SavedLogin: Codable {
     var password: String
     var token: String?
     var expires: Date?
+    var origin: String? = nil
 
     func cookie(now: Date = Date()) -> HTTPCookie? {
-        guard let token, token.count == 64, token.allSatisfy({ "0123456789abcdef".contains($0) }),
+        guard origin == "https://studio.shivpatel.in",
+              let token, token.count == 64, token.allSatisfy({ "0123456789abcdef".contains($0) }),
               let expires, expires > now else { return nil }
-        return HTTPCookie(properties: [.name: "shiv_admin", .value: token, .domain: "www.shivpatel.in",
+        return HTTPCookie(properties: [.name: "shiv_admin", .value: token, .domain: "studio.shivpatel.in",
                                       .path: "/", .secure: "TRUE", .expires: expires])
     }
 }

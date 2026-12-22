@@ -1,6 +1,6 @@
 # Shiv Dashboard for iPhone and iPad
 
-Native SwiftUI dashboard for the existing website at `https://www.shivpatel.in`. Requires iOS 17 or newer. No additional packages, database, or backend changes.
+Native SwiftUI dashboard for the private dashboard at `https://studio.shivpatel.in`. The public portfolio remains at `https://www.shivpatel.in`. Requires iOS 17 or newer. No additional packages, database, or backend changes.
 
 ## Run in Xcode
 
@@ -12,6 +12,9 @@ For your physical iPhone, select your Apple development team under the app targe
 
 ## Included
 
+- Overview → **Server & PC health** reads the existing `/api/admin/server/overview` API every 30 seconds while visible. It shows Windows/WSL/application CPU separately, RAM, GPU usage/temperature/video memory, storage volumes, service availability, tunnel and Docker status. Host readings expire after two minutes, even when a refresh fails. Missing/stale values are labeled rather than inferred from a reachable website. The existing server collector must provide fresh data.
+- Health → **Wake PC with Alexa** opens Alexa for the owner to turn on **Shiv**. With only an Echo and the stock Airtel router, no supported independent relay is configured for one-tap remote wake. The Studio backend and ServerOS run on the target PC and cannot wake themselves. No wake request is reported as sent just because Alexa opened. See [remote wake requirements](REMOTE-PC.md).
+- Overview → **Open dashboard tools** opens the current Server Control, Automation Center, Desktop Automation, Forms/CRM, project/experience workspaces, both Gaming studios, Job Hunter, Idea Vault, Knowledge Base, AI Model Lab, Prompt Library, Business Hub, Roadmap, Calendar and Money pages using the same authenticated, memory-only browser. Website confirmations and prompts are handled inside the app. Permissions and action availability follow the website.
 - Overview counts open their corresponding record lists. Unread contacts and pending requests use the server’s filters; inquiry and pending lists include bookings so records match the displayed totals. Tap Done to return and refresh the counts.
 - Gaming Studio opens the existing responsive website studio inside the app, reusing the current website session. Execution tracking, segments, reel library, publishing calendar and logs match the website; controls unavailable on the website remain unavailable here. Its web cookies/cache stay in a nonpersistent, memory-only web view. Expired login returns to native sign-in; network errors offer retry. External HTTPS links open outside the embedded studio. The native app does not receive worker credentials or start a second dispatcher.
 - Overview → Home PC → **Open Alexa to wake Shiv** opens the installed Amazon Alexa app. Turn on the device named **Shiv** there, or ask “Alexa, turn on Shiv.” The button only opens Alexa; it does not send a wake command or confirm that the PC is awake. The linked RemoteRelay skill and your home Echo must remain available. Sleep wake has been tested by the owner; shutdown wake and wake over mobile data still need separate verification. If Alexa cannot open, the dashboard shows installation/opening instructions. Uses Amazon’s documented [`alexa://` iOS link](https://developer.amazon.com/en-GB/blogs/alexa/device-makers/2020/06/creating-a-great-out-of-the-box-experience).
@@ -24,6 +27,8 @@ For your physical iPhone, select your Apple development team under the app targe
 - Website read-only mode disables saving. Failed saves keep the editor open. Cancel requires confirmation when edits exist.
 
 ## Connection and privacy
+
+Origin migration: older app versions used the retired public-site admin API. This version pins native requests, embedded navigation and cookies to `https://studio.shivpatel.in`, confirmed against the running app’s `APP_ORIGIN`. Old saved credentials/cookies are not automatically forwarded to the new origin: sign in once, then save a new Face ID login. The saved Keychain record includes its origin. External dashboard links open outside the authenticated web view.
 
 Sign in once with **Save login for Face ID** enabled. After restarting the app, tap **Sign in with Face ID** instead of entering your email and password. iOS authenticates you and unlocks a protected Keychain item containing your login and latest session cookie. The app reuses an unexpired session after checking it with the website, or obtains a fresh session using the saved login when the eight-hour session expires or is rejected. A changed/invalid password requires manual sign-in again. Network failures preserve the saved login and allow retry. The website’s authentication, session duration and login rate limits are unchanged.
 

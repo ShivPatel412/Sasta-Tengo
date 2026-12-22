@@ -33,7 +33,21 @@ struct ContractChecks {
         assert(!pendingQuery.contains { $0.name == "kind" })
         assert(Resource.appointments.listQuery(page: 1, search: "").contains(URLQueryItem(name: "kind", value: "requests")))
         assert(StudioNavigation.isWebsite(StudioNavigation.home))
-        for rejected in ["http://www.shivpatel.in/dashboard", "https://www.shivpatel.in.evil.test/dashboard", "https://evil.test/dashboard", "https://www.shivpatel.in:444/dashboard", "https://user:pass@www.shivpatel.in/dashboard"] {
+        assert(!StudioNavigation.isWebsite(URL(string: "https://www.shivpatel.in/dashboard")!))
+        for feature in DashboardFeature.allCases {
+            assert(StudioNavigation.isWebsite(feature.url))
+            assert(feature.url.path == "/dashboard/" + feature.rawValue)
+        }
+        let healthNow = Date(timeIntervalSince1970: 1_800_000_000)
+        let healthStamp = ISO8601DateFormatter().string(from: healthNow)
+        assert(HealthReading.isFresh(healthStamp, now: healthNow.addingTimeInterval(119)))
+        assert(!HealthReading.isFresh(healthStamp, now: healthNow.addingTimeInterval(120)))
+        assert(!HealthReading.isFresh(healthStamp, now: healthNow.addingTimeInterval(-31)))
+        assert(!HealthReading.isFresh("unavailable", now: healthNow))
+        assert(HealthReading.number(.number(0)) == 0)
+        assert(HealthReading.number(.null) == nil && HealthReading.number(.bool(false)) == nil)
+        assert(HealthReading.number(.number(-1)) == nil && HealthReading.number(.number(.infinity)) == nil)
+        for rejected in ["http://studio.shivpatel.in/dashboard", "https://studio.shivpatel.in.evil.test/dashboard", "https://evil.test/dashboard", "https://studio.shivpatel.in:444/dashboard", "https://user:pass@studio.shivpatel.in/dashboard"] {
             assert(!StudioNavigation.isWebsite(URL(string: rejected)!))
         }
         assert(StudioNavigation.isExternalLink(URL(string: "https://www.youtube.com/watch?v=fixture")!))
@@ -98,13 +112,18 @@ struct ContractChecks {
         config.protocolClasses = [StubProtocol.self]
         let api = APIClient(configuration: config)
         let restored = HTTPCookie(properties: [.name: "shiv_admin", .value: String(repeating: "a", count: 64),
-            .domain: "www.shivpatel.in", .path: "/", .secure: "TRUE", .expires: Date().addingTimeInterval(300)])!
+            .domain: "studio.shivpatel.in", .path: "/", .secure: "TRUE", .expires: Date().addingTimeInterval(300)])!
         api.restoreCookie(restored)
         assert(api.loginCookie?.value == restored.value)
+        let foreignCookie = HTTPCookie(properties: [.name: "shiv_admin", .value: restored.value,
+            .domain: "www.shivpatel.in", .path: "/", .secure: "TRUE"])!
+        api.restoreCookie(foreignCookie)
+        assert(api.loginCookie == nil, "Old public-site sessions must not transfer to the Studio origin")
+        api.restoreCookie(restored)
         api.clearCookies()
         assert(api.loginCookie == nil)
         StubProtocol.handler = { request in
-            assert(request.url?.absoluteString == "https://www.shivpatel.in/api/admin/login")
+            assert(request.url?.absoluteString == "https://studio.shivpatel.in/api/admin/login")
             assert(request.httpMethod == "POST")
             assert(request.value(forHTTPHeaderField: "Origin") == APIClient.origin)
             assert(request.value(forHTTPHeaderField: "Content-Type") == "application/json")

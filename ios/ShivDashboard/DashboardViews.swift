@@ -12,6 +12,8 @@ struct OverviewView: View {
     @State private var confirmLogout = false
     @State private var updated: Date?
     @State private var destination: OverviewDestination?
+    @State private var showHealth = false
+    @State private var feature: DashboardFeature?
 
     var body: some View {
         NavigationStack {
@@ -26,6 +28,9 @@ struct OverviewView: View {
                     if let notice = session.notice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                 }
                 Section("Home PC") {
+                    Button { showHealth = true } label: {
+                        Label("Server & PC health", systemImage: "waveform.path.ecg")
+                    }
                     Button {
                         openURL(URL(string: "alexa://")!) { opened in
                             alexaUnavailable = !opened
@@ -36,6 +41,13 @@ struct OverviewView: View {
                     .accessibilityIdentifier("overview.openAlexa")
                     Text("In Alexa, turn on the device named Shiv, or ask “Alexa, turn on Shiv.” Your Echo must stay online at home. Opening Alexa does not send a wake command.")
                         .font(.footnote).foregroundStyle(.secondary)
+                }
+                Section("Connected workspace") {
+                    Menu {
+                        ForEach(DashboardFeature.allCases) { target in
+                            Button(target.title) { feature = target }
+                        }
+                    } label: { Label("Open dashboard tools", systemImage: "square.grid.3x3") }
                 }
                 if let error {
                     Section { ErrorNotice(message: error); Button("Try again") { Task { await load() } } }
@@ -60,12 +72,14 @@ struct OverviewView: View {
                     }
                 }
                 Section {
-                    Label("www.shivpatel.in", systemImage: "network")
+                    Label("studio.shivpatel.in", systemImage: "network")
                     if let updated { Text("Updated \(updated.formatted(date: .omitted, time: .shortened))").font(.footnote).foregroundStyle(.secondary) }
                     Button("Sign out", role: .destructive) { confirmLogout = true }.disabled(loading)
                 }
             }
             .navigationTitle("Overview")
+            .sheet(isPresented: $showHealth) { InfrastructureView() }
+            .sheet(item: $feature) { target in GamingStudioView(feature: target, presented: true) }
             .sheet(item: $destination, onDismiss: { Task { await load() } }) { selected in
                 RecordList(resource: selected.resource, filter: selected.filter,
                            includeBookings: true, presented: true, listTitle: selected.title)
@@ -116,27 +130,188 @@ struct OverviewView: View {
     }
 }
 
+struct InfrastructureView: View {
+    @EnvironmentObject private var session: DashboardSession
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
+    @State private var data: [String: JSON] = [:]
+    @State private var loading = false
+    @State private var error: String?
+    @State private var alexaUnavailable = false
+
+    var body: some View {
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 10)) { tick in
+                List {
+                    Section("Wake home PC") {
+                        Button {
+                            openURL(URL(string: "alexa://")!) { alexaUnavailable = !$0 }
+                        } label: { Label("Wake PC with Alexa", systemImage: "power") }
+                        Text("In Alexa, turn on Shiv. Your Echo and router must stay online at home. Opening Alexa does not send the wake command.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        Text("Direct one-tap wake needs an independent, always-on home relay. The PC’s own server cannot wake itself while asleep.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if let error { Section { ErrorNotice(message: error); Button("Try again") { Task { await load() } } } }
+                    if loading && data.isEmpty { ProgressView("Reading server health…") }
+                    if !data.isEmpty { healthSections(now: tick.date) }
+                    Section("Dashboard connections") {
+                        Link("Open ServerOS", destination: URL(string: "https://serveros.shivpatel.in")!)
+                        Link("Open n8n", destination: URL(string: "https://n8n.shivpatel.in")!)
+                        Text("These services have their own sign-in. Health refreshes every 30 seconds while this screen is active. A stale collector does not prove the PC is powered off.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("Server & PC health")
+            .toolbar { Button("Done") { dismiss() } }
+            .refreshable { await load() }
+            .task(id: phase) {
+                guard phase == .active else { return }
+                while !Task.isCancelled {
+                    await load()
+                    do { try await Task.sleep(for: .seconds(30)) } catch { return }
+                }
+            }
+            .alert("Couldn’t open Alexa", isPresented: $alexaUnavailable) {
+                Button("OK", role: .cancel) { }
+            } message: { Text("Open or install Amazon Alexa, then turn on the device named Shiv.") }
+        }
+    }
+
+    @ViewBuilder private func healthSections(now: Date) -> some View {
+        let current = HealthReading.isFresh(data["checked_at"]?.text ?? "", now: now)
+        let collector = data["collector"]?.object ?? [:]
+        let hostFresh = current && collector["fresh"]?.flag == true && HealthReading.isFresh(collector["updated_at"]?.text ?? "", now: now)
+        let cpu = data["cpu"]?.object ?? [:]
+        let ram = data["ram"]?.object ?? [:]
+        let gpu = data["gpu"]?.object ?? [:]
+        Section("Reading status") {
+            LabeledContent("Application reading", value: current ? "Recent" : "Stale")
+            LabeledContent("Home PC collector", value: hostFresh ? "Recent telemetry" : "Not reporting fresh data")
+            if let date = HealthReading.date(collector["updated_at"]?.text ?? "") {
+                LabeledContent("PC sample", value: date.formatted(date: .abbreviated, time: .standard))
+            }
+            if let date = HealthReading.date(data["checked_at"]?.text ?? "") {
+                LabeledContent("API checked", value: date.formatted(date: .omitted, time: .standard))
+            }
+        }
+        Section("CPU") {
+            reading("Windows home PC", value: hostFresh ? cpu["windows_host_percent"] : nil, unit: "%")
+            reading("Ubuntu / WSL server", value: hostFresh ? cpu["wsl_percent"] : nil, unit: "%")
+            reading("Dashboard application process", value: current ? cpu["process_percent"] : nil, unit: "%")
+        }
+        Section("Memory") {
+            capacity("Windows RAM", used: hostFresh ? ram["windows_used_mib"] : nil, total: hostFresh ? ram["windows_total_mib"] : nil)
+            capacity("WSL RAM", used: hostFresh ? ram["wsl_used_mib"] : nil, total: hostFresh ? ram["wsl_total_mib"] : nil)
+            Text("Windows, WSL and application measurements cover different scopes.").font(.footnote).foregroundStyle(.secondary)
+        }
+        Section("GPU") {
+            if hostFresh, gpu["available"]?.flag == true {
+                Text(gpu["model"]?.text ?? "GPU")
+                reading("Utilization", value: gpu["utilization_percent"], unit: "%")
+                reading("Temperature", value: gpu["temp_c"], unit: "°C")
+                capacity("Video memory", used: gpu["used_mib"], total: gpu["total_mib"])
+                reading("Power", value: gpu["power_w"], unit: "W")
+            } else { Text("No fresh GPU telemetry").foregroundStyle(.secondary) }
+        }
+        Section("Storage volumes") {
+            if hostFresh && data["storage_fresh"]?.flag == true {
+                ForEach(Array((data["storage_volumes"]?.array ?? []).enumerated()), id: \.offset) { _, item in
+                    let row = item.object
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(row["mount"]?.text ?? "Volume").font(.headline)
+                        Text(row["scope"]?.text ?? "Filesystem").font(.caption).foregroundStyle(.secondary)
+                        reading("Used", value: row["used_gb"], unit: "GB")
+                        reading("Free", value: row["free_gb"], unit: "GB")
+                    }
+                }
+            } else { Text("No fresh storage telemetry").foregroundStyle(.secondary) }
+        }
+        Section("Service availability") {
+            ForEach(Array((data["services"]?.array ?? []).enumerated()), id: \.offset) { _, item in
+                LabeledContent(item.object["name"]?.text ?? "Service", value: current ? label(item.object["status"]?.text) : "Stale")
+            }
+            LabeledContent("Cloudflare tunnel", value: hostFresh ? label(data["tunnel"]?.object["status"]?.text) : "Not reporting")
+            Text("A running container alone does not verify application health.").font(.footnote).foregroundStyle(.secondary)
+        }
+        Section("Docker containers") {
+            if hostFresh {
+                ForEach(Array((data["docker_containers"]?.array ?? []).enumerated()), id: \.offset) { _, item in
+                    LabeledContent(item.object["name"]?.text ?? "Container", value: label(item.object["state"]?.text))
+                }
+            } else { Text("No fresh container telemetry").foregroundStyle(.secondary) }
+        }
+    }
+
+    private func label(_ value: String?) -> String {
+        guard let value, !value.isEmpty else { return "Not reported" }
+        return value.replacingOccurrences(of: "_", with: " ").capitalized
+    }
+    private func reading(_ title: String, value: JSON?, unit: String) -> some View {
+        LabeledContent(title, value: HealthReading.number(value).map { String(format: "%.1f %@", $0, unit) } ?? "Not reported")
+    }
+    @ViewBuilder private func capacity(_ title: String, used: JSON?, total: JSON?) -> some View {
+        if let used = HealthReading.number(used), let total = HealthReading.number(total), total > 0, used <= total {
+            VStack(alignment: .leading, spacing: 6) {
+                LabeledContent(title, value: String(format: "%.1f / %.1f GiB", used / 1024, total / 1024))
+                ProgressView(value: used, total: total).accessibilityLabel(title)
+            }
+        } else { LabeledContent(title, value: "Not reported") }
+    }
+    private func load() async {
+        guard !loading else { return }
+        loading = true
+        defer { loading = false }
+        do {
+            let result = try await session.api.request("server/overview").object
+            guard result["checked_at"] != nil, result["collector"] != nil else {
+                throw APIError(status: 0, message: "The dashboard did not return a server-health reading.")
+            }
+            guard !Task.isCancelled else { return }
+            data = result
+            error = nil
+        } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    }
+}
+
 struct GamingStudioView: View {
     @EnvironmentObject private var session: DashboardSession
     @StateObject private var browser = GamingStudioBrowser()
+    var feature: DashboardFeature = .gaming
+    var presented = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                if browser.loading { ProgressView("Loading Gaming Studio…").padding() }
+                if browser.loading { ProgressView("Loading \(feature.title)…").padding() }
                 if let error = browser.error {
                     ErrorNotice(message: error).padding()
                     Button("Try again") { Task { await openStudio() } }.padding(.bottom)
                 }
                 GamingStudioWebView(browser: browser)
             }
-            .navigationTitle("Gaming Studio")
+            .navigationTitle(feature.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button { Task { await openStudio() } } label: { Label("Reload Gaming Studio", systemImage: "arrow.clockwise") }
+                if presented { Button("Done") { dismiss() } }
+                Button { Task { await openStudio() } } label: { Label("Reload \(feature.title)", systemImage: "arrow.clockwise") }
                     .disabled(browser.loading)
             }
             .task { await openStudio() }
+            .onDisappear { browser.finishDialog(accepted: false) }
+            .alert("Dashboard message", isPresented: Binding(
+                get: { browser.dialog != nil },
+                set: { if !$0 { browser.finishDialog(accepted: false) } }
+            )) {
+                if browser.dialog?.kind == .prompt { TextField("Response", text: $browser.dialogText) }
+                if browser.dialog?.kind != .alert {
+                    Button("Cancel", role: .cancel) { browser.finishDialog(accepted: false) }
+                }
+                Button("OK") { browser.finishDialog(accepted: true) }
+            } message: { Text(browser.dialog?.message ?? "") }
         }
     }
 
@@ -148,13 +323,21 @@ struct GamingStudioView: View {
         }
         do {
             try await session.refreshSession()
-            await browser.load(cookie: session.api.loginCookie)
+            await browser.load(cookie: session.api.loginCookie, url: feature.url)
         } catch { browser.error = error.localizedDescription }
     }
 }
 
 @MainActor
 final class GamingStudioBrowser: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+    struct Dialog {
+        enum Kind { case alert, confirm, prompt }
+        let kind: Kind
+        let message: String
+        let reply: (String?) -> Void
+    }
+    @Published var dialog: Dialog?
+    @Published var dialogText = ""
     @Published var loading = false
     @Published var error: String?
     var onUnauthorized: (() -> Void)?
@@ -171,17 +354,17 @@ final class GamingStudioBrowser: NSObject, ObservableObject, WKNavigationDelegat
         webView.allowsBackForwardNavigationGestures = true
     }
 
-    func load(cookie: HTTPCookie?) async {
+    func load(cookie: HTTPCookie?, url: URL = StudioNavigation.home) async {
         error = nil
-        guard let cookie, cookie.isSecure, cookie.domain == "www.shivpatel.in",
+        guard StudioNavigation.isWebsite(url), let cookie, cookie.isSecure, cookie.domain == "studio.shivpatel.in",
               cookie.name == "shiv_admin", cookie.expiresDate.map({ $0 > Date() }) != false else {
-            error = "Sign in again to open Gaming Studio."
+            error = "Sign in again to open your dashboard."
             return
         }
         loading = true
         await webView.configuration.websiteDataStore.httpCookieStore.setCookie(cookie)
         guard !Task.isCancelled else { loading = false; return }
-        webView.load(URLRequest(url: StudioNavigation.home, cachePolicy: .reloadIgnoringLocalCacheData))
+        webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -207,7 +390,7 @@ final class GamingStudioBrowser: NSObject, ObservableObject, WKNavigationDelegat
             decisionHandler(.cancel)
             loading = false
             if http.statusCode == 401 { onUnauthorized?() }
-            else { error = "Gaming Studio returned HTTP \(http.statusCode). Try refreshing." }
+            else { error = "The dashboard returned HTTP \(http.statusCode). Try refreshing." }
         } else { decisionHandler(.allow) }
     }
 
@@ -216,12 +399,35 @@ final class GamingStudioBrowser: NSObject, ObservableObject, WKNavigationDelegat
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         loading = false
-        error = "Gaming Studio stopped loading. Tap Try again to reload."
+        error = "The dashboard stopped loading. Tap Try again to reload."
     }
     private func failed(_ failure: Error) {
         guard (failure as NSError).code != NSURLErrorCancelled else { return }
         loading = false
         error = failure.localizedDescription
+    }
+    func finishDialog(accepted: Bool) {
+        let pending = dialog
+        dialog = nil
+        pending?.reply(accepted ? dialogText : nil)
+    }
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        finishDialog(accepted: false)
+        dialogText = ""
+        dialog = Dialog(kind: .alert, message: message, reply: { _ in completionHandler() })
+    }
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        finishDialog(accepted: false)
+        dialogText = ""
+        dialog = Dialog(kind: .confirm, message: message, reply: { completionHandler($0 != nil) })
+    }
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        finishDialog(accepted: false)
+        dialogText = defaultText ?? ""
+        dialog = Dialog(kind: .prompt, message: prompt, reply: completionHandler)
     }
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {

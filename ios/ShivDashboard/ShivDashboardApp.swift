@@ -32,7 +32,7 @@ final class DashboardSession: ObservableObject {
         do {
             if remember {
                 try LoginKeychain.save(SavedLogin(email: email, password: password,
-                    token: api.loginCookie?.value, expires: api.loginCookie?.expiresDate))
+                    token: api.loginCookie?.value, expires: api.loginCookie?.expiresDate, origin: APIClient.origin))
                 setSavedLogin(true)
             } else {
                 try LoginKeychain.remove()
@@ -50,6 +50,10 @@ final class DashboardSession: ObservableObject {
         catch {
             if (error as NSError).code == Int(errSecItemNotFound) { setSavedLogin(false) }
             throw error
+        }
+        guard saved.origin == APIClient.origin else {
+            setSavedLogin(false)
+            throw APIError(status: 0, message: "Your dashboard moved to studio.shivpatel.in. Sign in once with your email and password to enable Face ID here.")
         }
         if let cookie = saved.cookie() {
             api.restoreCookie(cookie)
