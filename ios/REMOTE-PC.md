@@ -4,7 +4,9 @@ The home PC uses Ethernet MAC `18:C0:4D:38:90:BB`. The owner has verified wake f
 
 The PC tab’s **Start · via Alexa** button opens Amazon Alexa. The owner must turn on **Shiv** there. This is a handoff, not an automatic wake packet or a claim that the PC is running.
 
-**Restart** and **Shut down** are visible but disabled with **Setup needed** status. No verified Windows power API is currently connected, and `requestServiceOperation` in the existing backend explicitly blocks destructive operations. The app does not work around that policy by submitting arbitrary desktop commands. Enabling these actions requires a reviewed Windows power connection, explicit server-side authorization/allowlisting, and a per-action confirmation. No restart/shutdown was executed during UI work.
+**Restart** and **Shut down** use a dedicated, explicitly enabled Windows power connection. They stay disabled until the authenticated backend reports a fresh live worker. Each action requires confirmation and Face ID/device passcode; a persisted request UUID prevents automatic resubmission after network loss. An acknowledgement means accepted, not verified completion. Windows can block power-off when an application needs attention.
+
+The implementation and installer are prepared, but the home connection is **not activated**: ServerOS showed Cloudflare Tunnel error 1033 and the owner could not access the PC. See [Windows activation and rollback](../control-room/pc-power/README.md). The existing backend’s service-operation restrictions are unchanged; no arbitrary desktop commands are submitted and no real restart/shutdown was executed.
 
 The only always-on home devices currently reported by the owner are the Echo and Airtel AOT-5221ZY router. No supported remote control API for Echo wake or authenticated router wake was verified. The Studio app, n8n and ServerOS all run on this PC: routing a wake request through any of those fails when the PC sleeps. An internet-hosted service by itself cannot send a LAN broadcast into the home network.
 

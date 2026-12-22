@@ -47,6 +47,14 @@ struct ContractChecks {
         assert(HealthReading.number(.number(0)) == 0)
         assert(HealthReading.number(.null) == nil && HealthReading.number(.bool(false)) == nil)
         assert(HealthReading.number(.number(-1)) == nil && HealthReading.number(.number(.infinity)) == nil)
+        let powerReady = PCPowerCapabilities(fields: ["enabled": .bool(true), "restart": .bool(true), "shutdown": .bool(true), "checked_at": .string(healthStamp)])
+        assert(powerReady.allows(.restart, now: healthNow))
+        assert(!powerReady.allows(.shutdown, now: healthNow.addingTimeInterval(45)))
+        assert(!powerReady.allows(.restart, now: healthNow.addingTimeInterval(-6)))
+        assert(!PCPowerCapabilities().allows(.restart, now: healthNow))
+        let powerPayload = PCPowerAction.shutdown.payload(requestID: "fixture-request")
+        assert(powerPayload["action"] == .string("shutdown") && powerPayload["confirmed"] == .bool(true))
+        assert(Set(powerPayload.keys) == ["action", "confirmed", "request_id"])
         for rejected in ["http://studio.shivpatel.in/dashboard", "https://studio.shivpatel.in.evil.test/dashboard", "https://evil.test/dashboard", "https://studio.shivpatel.in:444/dashboard", "https://user:pass@studio.shivpatel.in/dashboard"] {
             assert(!StudioNavigation.isWebsite(URL(string: rejected)!))
         }

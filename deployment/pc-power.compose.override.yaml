@@ -1,0 +1,14 @@
+# Prepared override only; merge into the EXISTING Studio compose project after review.
+# Match the app container UID with the worker's non-root WSL UID first.
+# Only the queue is mounted. No Windows drive, private ledger, Docker socket or new port.
+services:
+  app:
+    environment:
+      PC_POWER_ENABLED: "1"
+      PC_POWER_QUEUE_DIR: /run/shiv-pc-power
+    volumes:
+      - type: bind
+        source: /var/lib/shiv-pc-power/queue
+        target: /run/shiv-pc-power
+        bind:
+          create_host_path: false

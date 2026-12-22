@@ -169,6 +169,26 @@ enum HealthReading {
     }
 }
 
+enum PCPowerAction: String, Identifiable, CaseIterable {
+    case restart, shutdown
+    var id: String { rawValue }
+    var title: String { self == .restart ? "Restart" : "Shut down" }
+    func payload(requestID: String) -> [String: JSON] {
+        ["action": .string(rawValue), "request_id": .string(requestID), "confirmed": .bool(true)]
+    }
+}
+
+struct PCPowerCapabilities {
+    var fields: [String: JSON] = [:]
+    func allows(_ action: PCPowerAction, now: Date = Date()) -> Bool {
+        guard fields["enabled"]?.flag == true, fields[action.rawValue]?.flag == true,
+              let date = HealthReading.date(fields["checked_at"]?.text ?? "") else { return false }
+        let age = now.timeIntervalSince(date)
+        return age >= -5 && age < 45
+    }
+    var message: String { fields["message"]?.text ?? "Windows power connection is not configured." }
+}
+
 // Never forward a login body or session to a redirected host or downgrade HTTPS.
 final class SameOriginRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, task: URLSessionTask,

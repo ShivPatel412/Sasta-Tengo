@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import LocalAuthentication
 
 private extension View {
     func workspaceSurface() -> some View {
@@ -194,6 +195,16 @@ struct InfrastructureView: View {
     @State private var alexaUnavailable = false
     @State private var showPowerSetup = false
     @State private var healthScope = 0
+    @State private var power = PCPowerCapabilities()
+    @State private var confirmingPower: PCPowerAction?
+    @State private var powerBusy = false
+    @State private var powerContext: LAContext?
+    @State private var powerState = ""
+    @State private var powerMessage: String?
+    @State private var clearPowerStatus = false
+    @AppStorage("pcPowerPendingID") private var pendingPowerID = ""
+    @AppStorage("pcPowerPendingAction") private var pendingPowerAction = ""
+    @AppStorage("pcPowerPendingAt") private var pendingPowerAt = 0.0
 
     var body: some View {
         NavigationStack {
@@ -219,11 +230,28 @@ struct InfrastructureView: View {
                             powerButton("Start", icon: "power", detail: "via Alexa", available: true) {
                                 openURL(URL(string: "alexa://")!) { alexaUnavailable = !$0 }
                             }
-                            powerButton("Restart", icon: "arrow.clockwise", detail: "Setup needed", available: false) { }
-                            powerButton("Shut down", icon: "power.circle", detail: "Setup needed", available: false) { }
+                            powerButton("Restart", icon: "arrow.clockwise", detail: power.allows(.restart, now: tick.date) ? "Connected" : "Setup needed",
+                                        available: power.allows(.restart, now: tick.date) && !session.readOnly && !powerBusy && pendingPowerID.isEmpty) { confirmingPower = .restart }
+                            powerButton("Shut down", icon: "power.circle", detail: power.allows(.shutdown, now: tick.date) ? "Connected" : "Setup needed",
+                                        available: power.allows(.shutdown, now: tick.date) && !session.readOnly && !powerBusy && pendingPowerID.isEmpty) { confirmingPower = .shutdown }
                         }.padding(.vertical, 4)
-                        Text("Start opens Alexa; turn on Shiv there. Other power controls need setup.")
+                        Text("Start opens Alexa; turn on Shiv there. Restart and shutdown require confirmation and Face ID or your device passcode.")
                             .font(.caption).foregroundStyle(.secondary)
+                        if !power.fields.isEmpty && !power.allows(.restart, now: tick.date) {
+                            Text(power.message).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    if !pendingPowerID.isEmpty || powerMessage != nil {
+                        Section("Power request") {
+                            Text(powerMessage ?? "A previous power request needs checking. It will not be resubmitted automatically.")
+                                .font(.footnote)
+                            if !pendingPowerID.isEmpty {
+                                Button("Check request status") { Task { await checkPowerStatus() } }.disabled(powerBusy)
+                                if ["failed", "expired", "simulated"].contains(powerState) || tick.date.timeIntervalSince1970 - pendingPowerAt > 60 {
+                                    Button("Clear status") { clearPowerStatus = true }.disabled(powerBusy)
+                                }
+                            }
+                        }
                     }
                     Section {
                         Picker("Health view", selection: $healthScope) {
@@ -262,6 +290,24 @@ struct InfrastructureView: View {
                 Button("OK", role: .cancel) { }
             } message: { Text("Open or install Amazon Alexa, then turn on the device named Shiv.") }
             .sheet(isPresented: $showPowerSetup) { PowerSetupView() }
+            .onDisappear { powerContext?.invalidate(); powerContext = nil }
+            .confirmationDialog("\(confirmingPower?.title ?? "Power action") Shiv?",
+                                isPresented: Binding(get: { confirmingPower != nil }, set: { if !$0 { confirmingPower = nil } }),
+                                titleVisibility: .visible, presenting: confirmingPower) { action in
+                Button("\(action.title) PC", role: .destructive) {
+                    confirmingPower = nil
+                    Task { await sendPower(action) }
+                }
+                Button("Cancel", role: .cancel) { confirmingPower = nil }
+            } message: { _ in
+                Text("Save your work first. This can interrupt every workflow and server on this PC. Windows may block the action if an application needs attention.")
+            }
+            .confirmationDialog("Clear this request status?", isPresented: $clearPowerStatus, titleVisibility: .visible) {
+                Button("Clear status") {
+                    pendingPowerID = ""; pendingPowerAction = ""; pendingPowerAt = 0
+                    powerState = ""; powerMessage = nil
+                }
+            } message: { Text("This does not cancel a request already accepted by Windows. Check the PC before requesting another action.") }
         }
     }
 
@@ -370,8 +416,10 @@ struct InfrastructureView: View {
         guard !loading else { return }
         loading = true
         defer { loading = false }
+        async let healthRead = session.api.request("server/overview")
+        async let powerRead = session.api.request("pc-power")
         do {
-            let result = try await session.api.request("server/overview").object
+            let result = try await healthRead.object
             guard result["checked_at"] != nil, result["collector"] != nil else {
                 throw APIError(status: 0, message: "The dashboard did not return a server-health reading.")
             }
@@ -379,6 +427,67 @@ struct InfrastructureView: View {
             data = result
             error = nil
         } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+        do {
+            let result = try await powerRead.object
+            if !Task.isCancelled { power = PCPowerCapabilities(fields: result) }
+        } catch { if !Task.isCancelled { power = PCPowerCapabilities() } }
+        if !pendingPowerID.isEmpty && !Task.isCancelled { _ = await checkPowerStatus() }
+    }
+
+    private func sendPower(_ action: PCPowerAction) async {
+        guard !powerBusy, pendingPowerID.isEmpty, !session.readOnly, power.allows(action) else { return }
+        powerBusy = true
+        let context = LAContext()
+        powerContext = context
+        defer { powerBusy = false; if powerContext === context { powerContext = nil } }
+        do {
+            let accepted = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Confirm \(action.title.lowercased()) of your home PC.")
+            guard accepted, powerContext === context else { return }
+            let id = UUID().uuidString.lowercased()
+            pendingPowerID = id; pendingPowerAction = action.rawValue; pendingPowerAt = Date().timeIntervalSince1970
+            let response = try await session.api.request("pc-power", method: "POST", payload: action.payload(requestID: id))
+            showPowerResult(response)
+            for _ in 0..<8 where powerState == "queued" {
+                try await Task.sleep(for: .milliseconds(500))
+                guard powerContext === context else { return }
+                if !(await checkPowerStatus()) { break }
+            }
+        } catch {
+            if (error as NSError).domain == LAError.errorDomain {
+                powerMessage = "Authentication cancelled or failed. No power request was submitted."
+            } else {
+                powerMessage = pendingPowerID.isEmpty ? error.localizedDescription : "The request could not be confirmed. Check its status before requesting another power action."
+            }
+        }
+    }
+
+    private func checkPowerStatus() async -> Bool {
+        guard !pendingPowerID.isEmpty else { return false }
+        do {
+            let response = try await session.api.request("pc-power", query: [URLQueryItem(name: "request_id", value: pendingPowerID)])
+            showPowerResult(response)
+            return true
+        } catch {
+            powerMessage = "Request status is unavailable. Nothing was resubmitted. Check the PC before clearing this status."
+            return false
+        }
+    }
+
+    private func showPowerResult(_ response: JSON) {
+        guard response.object["request_id"]?.text == pendingPowerID,
+              response.object["action"]?.text == pendingPowerAction else {
+            powerMessage = "The request acknowledgement did not match. Check the PC before trying another action."
+            return
+        }
+        powerState = response.object["state"]?.text ?? "uncertain"
+        switch powerState {
+        case "queued": powerMessage = "Waiting for Windows. This request expires after 45 seconds."
+        case "accepted": powerMessage = "Windows accepted the power request. Completion is not verified; the PC may go offline."
+        case "failed": powerMessage = "Windows could not accept this power request."
+        case "expired": powerMessage = "The request expired. No new command will be sent."
+        case "simulated": powerMessage = "Dry-run only. No Windows power command was executed."
+        default: powerMessage = "The outcome is uncertain. Check the PC before requesting another action."
+        }
     }
 }
 
@@ -394,11 +503,11 @@ private struct PowerSetupView: View {
                 }
                 Section("Restart & shut down") {
                     Label("Windows connection needed", systemImage: "lock")
-                    Text("The current connection provides health readings only. A secure Windows power service must be connected before these actions can run. The dashboard’s existing destructive-action restrictions remain in effect.")
+                    Text("These buttons activate only when the Windows power worker reports ready. Each request needs confirmation and Face ID or the device passcode. The worker accepts only restart or shutdown, and does not force-close applications.")
                         .foregroundStyle(.secondary)
                 }
                 Section {
-                    Text("No restart or shutdown command has been sent. These actions will need confirmation when connected.")
+                    Text("If the buttons show Setup needed, the worker or its private queue has not been connected. No power request is sent from this setup screen.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
